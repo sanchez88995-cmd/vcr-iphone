@@ -25,6 +25,7 @@ targets:
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         NSMicrophoneUsageDescription: "La voz se usa para validar y digitar los datos de la orden."
+        NSLocationWhenInUseUsageDescription: "Para poner un poste en tu ubicación en el dibujo de red."
         NSSpeechRecognitionUsageDescription: "Para entender lo que dices: «lectura…», «altura uno», «observación…»."
     settings:
       base:
