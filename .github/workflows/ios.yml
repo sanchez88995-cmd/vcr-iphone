@@ -1,0 +1,26 @@
+name: Compilar app iPhone (IPA)
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  ipa:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+      - name: Generar proyecto
+        run: xcodegen generate
+      - name: Compilar
+        run: |
+          xcodebuild -project VCR.xcodeproj -target VCR -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Armar IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/VCR.app Payload/
+          zip -qry VCR.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VCR-iPhone
+          path: VCR.ipa

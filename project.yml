@@ -1,0 +1,40 @@
+name: VCR
+options:
+  bundleIdPrefix: co.vcr
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  VCR:
+    type: application
+    platform: iOS
+    sources:
+      - path: VCR
+      - path: web
+        type: folder
+        buildPhase: resources
+    info:
+      path: VCR/Info.plist
+      properties:
+        CFBundleDisplayName: VCR
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIViewControllerBasedStatusBarAppearance: true
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSMicrophoneUsageDescription: "La voz se usa para validar y digitar los datos de la orden."
+        NSSpeechRecognitionUsageDescription: "Para entender lo que dices: «lectura…», «altura uno», «observación…»."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: co.vcr.app
+        PRODUCT_NAME: VCR
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""

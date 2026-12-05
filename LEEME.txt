@@ -1,0 +1,17 @@
+VCR para iPhone (sin Mac)
+
+A) Compilar (gratis, en GitHub):
+1. Crea una cuenta en github.com (si no tienes).
+2. Botón "+" > New repository > nombre: vcr-iphone > Private > Create.
+3. En el repositorio: "uploading an existing file" > arrastra TODO lo que hay dentro de esta carpeta
+   VCR_iOS (incluida la carpeta .github) > Commit changes.
+4. Pestaña "Actions": se compila solo (5-10 min). Al terminar en verde, entra a la ejecución
+   y descarga "VCR-iPhone" (zip que trae VCR.ipa).
+
+B) Instalar en el iPhone desde Windows:
+1. Instala iTunes (de apple.com) y Sideloadly (sideloadly.io).
+2. Conecta el iPhone por cable y toca "Confiar".
+3. Abre Sideloadly, arrastra VCR.ipa, escribe tu Apple ID y dale Start.
+4. En el iPhone: Ajustes > General > VPN y gestión de dispositivos > confía en tu Apple ID.
+   Si pide "Modo de desarrollador": Ajustes > Privacidad y seguridad > Modo de desarrollador > activar.
+5. Con Apple ID gratis la app dura 7 días: se vuelve a instalar igual (no se pierde lo revisado).
