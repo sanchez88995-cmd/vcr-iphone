@@ -2,6 +2,8 @@ name: Compilar app iPhone (IPA)
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   ipa:
     runs-on: macos-latest
@@ -24,3 +26,15 @@ jobs:
         with:
           name: VCR-iPhone
           path: VCR.ipa
+      - name: Guardar IPA en la rama "ipa" (para descargarla fácil)
+        run: |
+          mkdir -p /tmp/out && cp VCR.ipa /tmp/out/
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan ipa
+          git rm -rf --cached . > /dev/null
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/out/VCR.ipa .
+          git add VCR.ipa
+          git commit -m "VCR.ipa"
+          git push -f origin ipa
