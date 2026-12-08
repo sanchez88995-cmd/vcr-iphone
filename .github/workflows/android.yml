@@ -1,0 +1,40 @@
+name: Compilar app Android (APK)
+on:
+  push:
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compilar APK de prueba (se instala al lado de la VCR normal)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug -PvcrPrueba=true
+          cp app/build/outputs/apk/debug/app-debug.apk ../VCR_prueba.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VCR-Android
+          path: VCR_prueba.apk
+      - name: Guardar APK en la rama "apk" (para descargarla fácil)
+        run: |
+          mkdir -p /tmp/out && cp VCR_prueba.apk /tmp/out/
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan apk
+          git rm -rf --cached . > /dev/null
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/out/VCR_prueba.apk .
+          git add VCR_prueba.apk
+          git commit -m "VCR_prueba.apk"
+          git push -f origin apk

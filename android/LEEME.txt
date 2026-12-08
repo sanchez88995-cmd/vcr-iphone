@@ -1,0 +1,5 @@
+VCR para Android - cómo compilar
+1. Android Studio > File > Open > elige esta carpeta VCRApp (la que tiene settings.gradle.kts).
+2. Espera que termine "Gradle sync" (abajo). Si pide actualizar algo, acepta.
+3. Build > Generate App Bundles or APKs > Generate APKs.
+4. Clic en "locate": app/build/outputs/apk/debug/app-debug.apk -> pásalo al celular e instálalo.

@@ -394,7 +394,7 @@ final class MainVC: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNa
         barraPlat.layoutMargins = UIEdgeInsets(top: 4, left: 6, bottom: 4, right: 6)
         let favs: [(String, String, UInt32, UInt32)] = [
             ("⬇ Amarre VCR", "BOOKMARKLET", 0x16A34A, 0xFFFFFF), ("🔗 Puente VCR", "BOOKMARKLET_PUENTE", 0x2563EB, 0xFFFFFF),
-            ("⚡ kWh VCR", "BOOKMARKLET_KWH", 0xF2C230, 0x0F2A3D), ("📋 Control", "BOOKMARKLET_CTRL", 0x7C3AED, 0xFFFFFF), ("⟳", "", 0x334155, 0xFFFFFF)]
+            ("⚡ kWh VCR", "BOOKMARKLET_KWH", 0xF2C230, 0x0F2A3D), ("📋 Control", "BOOKMARKLET_CTRL", 0x7C3AED, 0xFFFFFF), ("📊 Mi trabajo", "BOOKMARKLET_TRAB", 0x0E7490, 0xFFFFFF), ("⟳", "", 0x334155, 0xFFFFFF)]
         for (i, f) in favs.enumerated() {
             let b = UIButton(type: .system)
             estilo(b, f.0, f.2, f.3)
@@ -540,7 +540,7 @@ final class MainVC: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNa
 
     // ---------------- botones (favoritos)
     @objc private func tocarFavorito(_ b: UIButton) {
-        let nombres = ["BOOKMARKLET", "BOOKMARKLET_PUENTE", "BOOKMARKLET_KWH", "BOOKMARKLET_CTRL", ""]
+        let nombres = ["BOOKMARKLET", "BOOKMARKLET_PUENTE", "BOOKMARKLET_KWH", "BOOKMARKLET_CTRL", "BOOKMARKLET_TRAB", ""]
         let n = nombres[b.tag]
         if n.isEmpty { hijos.last?.reload(); return }
         guard let hijo = hijos.last else { mostrarPlat(); return }
