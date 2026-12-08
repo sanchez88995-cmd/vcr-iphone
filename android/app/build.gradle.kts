@@ -11,8 +11,8 @@ android {
         applicationId = "co.vcr.app"
         minSdk = 29
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
         manifestPlaceholders["appLabel"] = "VCR"
         // -PvcrPrueba=true : app aparte «VCR prueba» que se instala al lado de la VCR normal (no la reemplaza)
         if (project.hasProperty("vcrPrueba")) {
