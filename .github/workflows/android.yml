@@ -16,11 +16,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
       - name: Compilar APK de prueba (se instala al lado de la VCR normal)
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug -PvcrPrueba=true
+          # si Maven Central contesta 429 (demasiadas descargas), se reintenta
+          for i in 1 2 3 4; do ./gradlew --no-daemon assembleDebug -PvcrPrueba=true && break; [ $i = 4 ] && exit 1; echo "Reintento $i en 60 s"; sleep 60; done
           cp app/build/outputs/apk/debug/app-debug.apk ../VCR_prueba.apk
       - uses: actions/upload-artifact@v4
         with:
