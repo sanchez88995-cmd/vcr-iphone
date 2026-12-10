@@ -216,14 +216,14 @@ class MainActivity : ComponentActivity() {
                 val v = ContentValues().apply {
                     put(MediaStore.Downloads.DISPLAY_NAME, nombre)
                     put(MediaStore.Downloads.MIME_TYPE, tipo.ifBlank { "application/octet-stream" })
-                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Red VCR")
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Deteccion VCR")
                     put(MediaStore.Downloads.IS_PENDING, 1)
                 }
                 val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: throw Exception("sin espacio")
                 contentResolver.openOutputStream(uri)?.use { it.write(datos) }
                 v.clear(); v.put(MediaStore.Downloads.IS_PENDING, 0); contentResolver.update(uri, v, null, null)
                 runOnUiThread {
-                    Toast.makeText(this@MainActivity, "Guardado en Descargas/Red VCR: $nombre", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@MainActivity, "Guardado en Descargas/Deteccion VCR: $nombre", Toast.LENGTH_LONG).show()
                     try {
                         val s = Intent(Intent.ACTION_SEND).apply { type = tipo; putExtra(Intent.EXTRA_STREAM, uri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                         startActivity(Intent.createChooser(s, "Compartir $nombre"))

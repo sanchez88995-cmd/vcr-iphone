@@ -1,4 +1,4 @@
-name: Compilar Red VCR (APK)
+name: Compilar Detección VCR (APK)
 on:
   push:
     paths:
@@ -22,20 +22,20 @@ jobs:
         run: |
           chmod +x gradlew
           for i in 1 2 3 4; do ./gradlew --no-daemon assembleRelease && break; [ $i = 4 ] && exit 1; echo "Reintento $i en 60 s"; sleep 60; done
-          cp app/build/outputs/apk/release/app-release.apk ../RedVCR.apk
+          cp app/build/outputs/apk/release/app-release.apk ../DeteccionVCR.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: RedVCR
-          path: RedVCR.apk
+          name: DeteccionVCR
+          path: DeteccionVCR.apk
       - name: Guardar APK en la rama "apk-redvcr"
         run: |
-          mkdir -p /tmp/out && cp RedVCR.apk /tmp/out/
+          mkdir -p /tmp/out && cp DeteccionVCR.apk /tmp/out/
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git checkout --orphan apk-redvcr
           git rm -rf --cached . > /dev/null
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp /tmp/out/RedVCR.apk .
-          git add RedVCR.apk
-          git commit -m "RedVCR.apk"
+          cp /tmp/out/DeteccionVCR.apk .
+          git add DeteccionVCR.apk
+          git commit -m "DeteccionVCR.apk"
           git push -f origin apk-redvcr

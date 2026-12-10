@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2A2E33"><title>Red VCR · levantamiento de redes</title>
+<meta name="theme-color" content="#2A2E33"><title>Detección VCR</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1028,6 +1028,79 @@ header,footer,#fab,#hoja{transform:translateZ(0)}
 .redsvg{will-change:transform}
 .tb-row button,.hb,.acc button{transition:transform .1s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><script>window.DV_TEMAS={"naranja": "/* =====================================================================\n   RED VCR \u00b7 TEMA EMCALI  (azul EMCALI + verde energ\u00eda + cian) \u00b7 vidrio flotante sobre el mapa\n   ===================================================================== */\n:root{\n  --em0:#1C1F23;--em1:#2A2E33;--em2:#3A3F46;--em3:#FF8A1F;--emg:#FF7A00;--emg2:#F25C05;--emy:#FFC72C;\n  --az:#2A2E33;--az2:#3A3F46;--az3:#4B525A;--ac:#FF7A00;--sel:#FF8A1F;\n  --glass:rgba(36,40,45,.95);--glass2:rgba(36,40,45,.85);--gline:rgba(255,255,255,.10);\n  --grad:linear-gradient(135deg,#FF8A1F 0%,#F25C05 100%);--gradV:linear-gradient(135deg,#FF9A2E 0%,#F26A0A 100%);\n  --neon:0 4px 14px rgba(242,92,5,.38);\n  --top:calc(env(safe-area-inset-top,0px) + 76px);--bot:calc(env(safe-area-inset-bottom,0px) + 88px);\n}\nhtml,body{background:#1C1F23;font-feature-settings:\"tnum\" 1}\n/* ---------- todo flota sobre el mapa ---------- */\n#app{display:block!important;position:relative}\n#mapw{position:absolute!important;inset:0}\nheader{position:absolute!important;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);height:58px;padding:0 8px!important;border-radius:18px;\n  background:linear-gradient(120deg,#2A2E33,#363B41)!important;-webkit-\n  border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)!important;z-index:900!important;overflow:visible!important}\nheader::after{content:\"\";position:absolute;left:18px;right:18px;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#FF7A00 20%,#FFB061 50%,#FF7A00 80%,transparent);opacity:.95;}\n@keyframes emLine{to{background-position:200% 0}}\n.lg .mk{width:38px!important;height:38px!important;border-radius:12px!important;background:linear-gradient(135deg,#FF9A2E,#F25C05)!important;color:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.14),0 3px 10px rgba(242,92,5,.45);position:relative}\n.lg .mk .ic{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}\n.lg b{font-size:17px!important;font-weight:900!important;letter-spacing:.02em}.lg b em{font-style:normal;background:linear-gradient(90deg,#FF9A2E,#FFC072);-webkit-background-clip:text;background-clip:text;color:transparent}\n.lg small{color:#C7CCD2!important;letter-spacing:.12em!important;font-size:9.5px!important}\n#nom{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px!important;font-weight:700!important;letter-spacing:.02em}\n#nom:focus{outline:2px solid #FF8A1F!important;box-shadow:0 0 0 4px rgba(255,138,31,.22)}\n.hb{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px!important;transition:transform .12s,background .15s}\n.hb:hover{background:rgba(255,255,255,.16)!important}.hb:active{transform:scale(.94)}\n.hb.am{background:var(--gradV)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 14px rgba(242,92,5,.4)}\n#bTraf{background:rgba(255,138,31,.16)!important;border-color:rgba(255,138,31,.5)!important}\n/* ---------- dock de herramientas ---------- */\nfooter{position:absolute!important;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);padding:6px!important;border-radius:22px;\n  background:var(--glass)!important;-webkit-border:1px solid var(--gline)!important;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);z-index:900!important}\n.tb-row button{color:#C3C8CE!important;border-radius:16px!important;transition:transform .12s,color .15s,background .2s;position:relative}\n.tb-row button:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}\n.tb-row button:active{transform:scale(.92)}\n.tb-row button.on{background:var(--grad)!important;color:#fff!important;box-shadow:var(--neon)}\n.tb-row button.on::after{content:\"\";position:absolute;top:5px;right:7px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8)}\n.tb-row .sep{background:rgba(255,255,255,.14)!important}\n/* ---------- botones flotantes y chips ---------- */\n#fab{top:var(--top)!important;right:8px!important}\n#fab .grp{background:var(--glass)!important;-webkit-border:1px solid var(--gline);border-radius:16px!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}\n#fab button{background:transparent!important;color:#E3E6EA!important;border-bottom:1px solid rgba(255,255,255,.08)!important}\n#fab button:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}\n#fab button.on{background:var(--grad)!important;color:#fff!important}\n#cnt,#chipEsc,#chipCat,#net{background:var(--glass)!important;-webkit-border:1px solid var(--gline);box-shadow:0 4px 12px rgba(0,0,0,.28)!important;border-radius:14px!important}\n#cnt{top:var(--top)!important;left:8px!important;font-weight:800!important;letter-spacing:.01em}\n#net{position:absolute;left:8px;top:calc(var(--top) + 38px);z-index:500;color:#fff;font:700 11.5px var(--f,inherit);padding:5px 10px;display:flex;align-items:center;gap:6px;pointer-events:none}\n#net i{width:8px;height:8px;border-radius:50%;background:#3DDC84;box-shadow:0 0 6px #3DDC84}\n#net.off i{background:#FFC72C;box-shadow:0 0 8px #FFC72C}\n#net.off{color:#FFE7A3}\n@keyframes emBlink{50%{opacity:.35}}\n#chipCat{top:var(--top)!important}\n#chipEsc{bottom:calc(var(--bot) + 6px)!important;left:8px!important;color:#fff}\n#chipEsc.plano{background:var(--gradV)!important;color:#fff!important}\n.leaflet-bottom{bottom:var(--bot)!important}\n.leaflet-control-scale{margin-bottom:44px!important;margin-left:10px!important}\n.leaflet-control-attribution{background:rgba(255,255,255,.55)!important;border-radius:8px 0 0 0;font-size:9px!important}\n#alc{top:calc(var(--top) + 72px)!important;left:8px!important;border-left:4px solid #FF7A00!important;border-radius:16px!important;box-shadow:0 8px 22px rgba(0,0,0,.22)!important}\n#ctx{bottom:var(--bot)!important}\n#tipos{background:none!important;padding:8px 10px!important}\n.ch{background:#fff!important;border:1px solid #DADDE1!important;box-shadow:0 3px 10px rgba(0,0,0,.18)!important;font-weight:700!important}\n.ch.on{background:#fff!important;border-color:transparent!important;box-shadow:0 0 0 2px #FF7A00,0 4px 14px rgba(242,92,5,.3)!important}\n.ch.fin{background:var(--gradV)!important;color:#fff!important;border:0!important}\n#mover{bottom:var(--bot)!important;border-radius:18px!important;border-left:4px solid #FF7A00!important}\n#mvOk{background:var(--gradV)!important;color:#fff!important}\n#casaBar{border-radius:16px 16px 0 0}\n/* ---------- pantalla de inicio ---------- */\n#vacio{background:radial-gradient(120% 90% at 50% 0%,#4A4F57 0%,#2A2E33 55%,#1C1F23 100%)!important;border:1px solid rgba(255,255,255,.12)!important;color:#fff;border-radius:26px!important;padding:24px 18px 18px!important;width:min(92vw,400px)!important;top:50%!important;box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)!important;overflow:hidden}\n#vacio::before{content:\"\";position:absolute;inset:0;background-image:linear-gradient(rgba(255,138,31,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,138,31,.09) 1px,transparent 1px);background-size:22px 22px;mask-image:radial-gradient(circle at 50% 22%,#000 0,transparent 75%);-webkit-mask-image:radial-gradient(circle at 50% 22%,#000 0,transparent 75%);pointer-events:none}\n#vacio .vx{position:relative}\n#vacio .radar{width:84px;height:84px;margin:0 auto 12px;position:relative;display:flex;align-items:center;justify-content:center;color:#fff}\n#vacio .radar i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,138,31,.7);animation:emRadar 2.6s ease-out infinite}\n#vacio .radar i:nth-child(2){animation-delay:.85s;border-color:rgba(255,190,120,.6)}#vacio .radar i:nth-child(3){animation-delay:1.7s}\n#vacio .radar span{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#FF9A2E,#F25C05);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(242,92,5,.5);z-index:1}\n@keyframes emRadar{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.55);opacity:0}}\n#vacio b{font-size:21px!important;font-weight:900;letter-spacing:.01em}\n#vacio p{color:#C9CED4!important;font-size:13.5px!important;line-height:1.45}\n#vacio button{margin-top:0!important}\n#vacio .vp{margin-top:16px!important;height:54px!important;border-radius:16px!important;background:var(--gradV)!important;color:#fff!important;font-weight:900!important;box-shadow:0 6px 18px rgba(242,92,5,.45);display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0}\n#vacio .vg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}\n#vacio .vg button{height:auto!important;min-height:66px;flex-direction:column;gap:5px!important;border-radius:14px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;color:#EEF0F2!important;font:700 12px inherit!important;padding:8px 4px;display:flex;align-items:center;justify-content:center;width:auto}\n#vacio .vg button:active,#vacio .vp:active{transform:scale(.95)}\n/* ---------- paneles ---------- */\n#hoja{border-radius:24px 24px 0 0!important;box-shadow:0 -10px 30px rgba(0,0,0,.3)!important;z-index:1200!important}\n#hoja::after{content:\"\";position:absolute;left:0;right:0;top:0;height:4px;border-radius:24px 24px 0 0;background:linear-gradient(90deg,#F25C05,#FF8A1F,#FFB061)}\n.hd .tt{color:#2A2E33;font-weight:900!important}\n.hd .tt .ic{color:#F26A0A}\n.sec{color:#E0600B!important}.sec .ic{color:#FF8A1F!important}\n.kb.on,.tb.on,.tc.on,.bs.on{border-color:#FF7A00!important;background:#FFF3E8!important;box-shadow:inset 0 0 0 1px #FF7A00!important}\n.acc .pri,.ok{background:var(--grad)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 12px rgba(242,92,5,.28)}\n.acc button{border-radius:14px!important;transition:transform .12s}.acc button:active{transform:scale(.96)}\n.add{border-color:#FF8A1F!important;color:#E0600B!important}\n.tip{background:#F3F4F6!important;border-color:#DDE0E4!important;color:#3A3F46!important;border-radius:14px!important}\n.fo.on{border-left-color:#FF7A00!important;background:#FFF3E8!important}\n.garm{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:8px 10px;border-radius:14px;background:linear-gradient(120deg,#2A2E33,#3F454C);color:#fff;font-size:14px}\n.garm .gl{font:900 10px inherit;letter-spacing:.12em;padding:3px 6px;border-radius:6px;background:#FF7A00;color:#fff}\n.garm b{flex:1;font:800 15.5px ui-monospace,Consolas,monospace;letter-spacing:.02em}\n.garm span:not(.gl){flex:1;font-size:12.5px}\n.garm button{display:flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;height:32px;padding:0 9px;font:700 12px inherit}\n.garm.orig{background:#F1F5F9;color:#334155;margin-top:4px}.garm.orig .gl{background:#CBD5E1}.garm.orig button{color:#E0600B;border-color:#BFD3EA;background:#fff}\n.trl{display:flex;flex-direction:column;gap:6px;margin:10px 0}\n.tri{display:flex;align-items:stretch;gap:6px;border:1px solid #DCE6F0;border-radius:16px;padding:4px;background:#fff}\n.tri.on{border-color:#FF7A00;box-shadow:0 0 0 1px #FF7A00;background:#FFF6EE}\n.trn{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;text-align:left;padding:7px 9px;color:#0F172A;min-width:0}\n.trn b{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trn span{font-size:12px;color:#5E6E7C}.trn i{color:#F26A0A;font-style:normal;font-weight:800}\n.trb{flex:none;width:46px;border:0;border-radius:12px;background:#F1F2F4;color:#3A3F46;display:flex;align-items:center;justify-content:center}\n.trb.bad{background:#FDECEA;color:#B42318}\n#hoja textarea{text-transform:none}\n/* ---------- men\u00fa y avisos ---------- */\n#menu{top:calc(var(--top) - 4px)!important;background:#2A2E33!important;-webkit-border:1px solid var(--gline)!important;border-radius:20px!important;box-shadow:0 16px 40px rgba(0,0,0,.4)!important}\n#menu button{color:#EEF0F2!important;border-radius:12px!important}\n#menu button .ic{color:#FF9A2E!important}\n#menu button:hover{background:rgba(255,138,31,.14)!important}\n#menu .tit{color:#FF9A2E!important}\n#menu hr{border-color:rgba(255,255,255,.1)!important}\n#aviso{top:calc(var(--top) + 4px)!important;background:#2A2E33!important;border:1px solid rgba(255,138,31,.6);box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:16px!important}\n/* ---------- PC: barra superior flotante y dock vertical a la izquierda ---------- */\nbody.pc{--top:86px;--bot:14px}\nbody.pc header{left:12px;right:12px;top:12px;height:62px;padding:0 12px!important}\nbody.pc footer{left:12px;right:auto;top:88px;bottom:auto;width:86px;padding:8px!important;max-height:calc(100% - 110px);overflow:auto}\nbody.pc .tb-row{height:auto!important}\nbody.pc .tb-row button{min-height:66px!important;color:#C3C8CE!important}\nbody.pc .tb-row button.on{color:#fff!important}\nbody.pc #cnt{left:110px!important;top:88px!important}\nbody.pc #net{left:110px;top:126px}\nbody.pc #chipEsc{left:110px!important;bottom:14px!important}\nbody.pc .leaflet-bottom{bottom:0!important}\nbody.pc .leaflet-bottom.leaflet-left{left:100px}\nbody.pc .leaflet-control-scale{margin-bottom:56px!important}\nbody.pc #alc{left:110px!important;top:160px!important}\nbody.pc #ctx{top:88px!important;bottom:auto!important}\nbody.pc #tipos{background:var(--glass)!important;border:1px solid var(--gline);border-radius:30px!important}\nbody.pc #mover{left:110px;bottom:16px!important}\nbody.pc #hoja{top:88px!important;right:76px!important;border-radius:22px!important;max-height:calc(100% - 104px)!important}\nbody.pc #hoja::after{border-radius:22px 22px 0 0}\nbody.pc #fab{top:88px!important;right:12px!important}\nbody.pc #menu{top:82px!important;right:12px!important}\nbody.pc #aviso{top:90px!important}\n/* celular: encabezado compacto */\nbody.cel #nom{min-width:60px}\nbody.cel #bTraf .tx{display:none}\nbody.cel #chipCat{left:auto!important;right:64px;transform:none!important;font-size:11px!important}\n@media (max-width:380px){body.cel #bPlano{display:none}}\nbody.pc #chipCat{bottom:auto!important;top:88px!important;height:auto}\n#hoja:not(.on){visibility:hidden;opacity:0;transition:transform .18s,opacity .18s,visibility 0s .18s}\n#hoja.on{visibility:visible;opacity:1;transition:transform .2s cubic-bezier(.2,.9,.3,1.15),opacity .15s}\n\n.pasos{margin:4px 0 8px;padding-left:20px;font-size:14px;line-height:1.45}.pasos li{margin:4px 0}\n/* fluidez: capas propias para lo que flota y sin transiciones caras */\nheader,footer,#fab,#hoja{transform:translateZ(0)}\n.redsvg{will-change:transform}\n.tb-row button,.hb,.acc button{transition:transform .1s}\n@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n", "verde": "/* =====================================================================\n   RED VCR \u00b7 TEMA EMCALI  (azul EMCALI + verde energ\u00eda + cian) \u00b7 vidrio flotante sobre el mapa\n   ===================================================================== */\n:root{\n  --em0:#121820;--em1:#1B2420;--em2:#2A362E;--em3:#7AC143;--emg:#5BAA3C;--emg2:#3A8A3A;--emy:#FFC72C;\n  --az:#1B2420;--az2:#2A362E;--az3:#3D4C42;--ac:#5BAA3C;--sel:#7AC143;\n  --glass:rgba(24,32,28,.95);--glass2:rgba(24,32,28,.85);--gline:rgba(255,255,255,.10);\n  --grad:linear-gradient(135deg,#7AC143 0%,#3A8A3A 100%);--gradV:linear-gradient(135deg,#8CCB52 0%,#438F3B 100%);\n  --neon:0 4px 14px rgba(58,138,58,.38);\n  --top:calc(env(safe-area-inset-top,0px) + 76px);--bot:calc(env(safe-area-inset-bottom,0px) + 88px);\n}\nhtml,body{background:#121820;font-feature-settings:\"tnum\" 1}\n/* ---------- todo flota sobre el mapa ---------- */\n#app{display:block!important;position:relative}\n#mapw{position:absolute!important;inset:0}\nheader{position:absolute!important;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);height:58px;padding:0 8px!important;border-radius:18px;\n  background:linear-gradient(120deg,#1B2420,#243029)!important;-webkit-\n  border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)!important;z-index:900!important;overflow:visible!important}\nheader::after{content:\"\";position:absolute;left:18px;right:18px;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#5BAA3C 20%,#A5D67A 50%,#5BAA3C 80%,transparent);opacity:.95;}\n@keyframes emLine{to{background-position:200% 0}}\n.lg .mk{width:38px!important;height:38px!important;border-radius:12px!important;background:linear-gradient(135deg,#8CCB52,#3A8A3A)!important;color:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.14),0 3px 10px rgba(58,138,58,.45);position:relative}\n.lg .mk .ic{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}\n.lg b{font-size:17px!important;font-weight:900!important;letter-spacing:.02em}.lg b em{font-style:normal;background:linear-gradient(90deg,#8CCB52,#BFE39C);-webkit-background-clip:text;background-clip:text;color:transparent}\n.lg small{color:#C7CCD2!important;letter-spacing:.12em!important;font-size:9.5px!important}\n#nom{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px!important;font-weight:700!important;letter-spacing:.02em}\n#nom:focus{outline:2px solid #7AC143!important;box-shadow:0 0 0 4px rgba(122,193,67,.22)}\n.hb{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px!important;transition:transform .12s,background .15s}\n.hb:hover{background:rgba(255,255,255,.16)!important}.hb:active{transform:scale(.94)}\n.hb.am{background:var(--gradV)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 14px rgba(58,138,58,.4)}\n#bTraf{background:rgba(122,193,67,.16)!important;border-color:rgba(122,193,67,.5)!important}\n/* ---------- dock de herramientas ---------- */\nfooter{position:absolute!important;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);padding:6px!important;border-radius:22px;\n  background:var(--glass)!important;-webkit-border:1px solid var(--gline)!important;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);z-index:900!important}\n.tb-row button{color:#C3C8CE!important;border-radius:16px!important;transition:transform .12s,color .15s,background .2s;position:relative}\n.tb-row button:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}\n.tb-row button:active{transform:scale(.92)}\n.tb-row button.on{background:var(--grad)!important;color:#fff!important;box-shadow:var(--neon)}\n.tb-row button.on::after{content:\"\";position:absolute;top:5px;right:7px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8)}\n.tb-row .sep{background:rgba(255,255,255,.14)!important}\n/* ---------- botones flotantes y chips ---------- */\n#fab{top:var(--top)!important;right:8px!important}\n#fab .grp{background:var(--glass)!important;-webkit-border:1px solid var(--gline);border-radius:16px!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}\n#fab button{background:transparent!important;color:#E3E6EA!important;border-bottom:1px solid rgba(255,255,255,.08)!important}\n#fab button:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}\n#fab button.on{background:var(--grad)!important;color:#fff!important}\n#cnt,#chipEsc,#chipCat,#net{background:var(--glass)!important;-webkit-border:1px solid var(--gline);box-shadow:0 4px 12px rgba(0,0,0,.28)!important;border-radius:14px!important}\n#cnt{top:var(--top)!important;left:8px!important;font-weight:800!important;letter-spacing:.01em}\n#net{position:absolute;left:8px;top:calc(var(--top) + 38px);z-index:500;color:#fff;font:700 11.5px var(--f,inherit);padding:5px 10px;display:flex;align-items:center;gap:6px;pointer-events:none}\n#net i{width:8px;height:8px;border-radius:50%;background:#3DDC84;box-shadow:0 0 6px #3DDC84}\n#net.off i{background:#FFC72C;box-shadow:0 0 8px #FFC72C}\n#net.off{color:#FFE7A3}\n@keyframes emBlink{50%{opacity:.35}}\n#chipCat{top:var(--top)!important}\n#chipEsc{bottom:calc(var(--bot) + 6px)!important;left:8px!important;color:#fff}\n#chipEsc.plano{background:var(--gradV)!important;color:#fff!important}\n.leaflet-bottom{bottom:var(--bot)!important}\n.leaflet-control-scale{margin-bottom:44px!important;margin-left:10px!important}\n.leaflet-control-attribution{background:rgba(255,255,255,.55)!important;border-radius:8px 0 0 0;font-size:9px!important}\n#alc{top:calc(var(--top) + 72px)!important;left:8px!important;border-left:4px solid #5BAA3C!important;border-radius:16px!important;box-shadow:0 8px 22px rgba(0,0,0,.22)!important}\n#ctx{bottom:var(--bot)!important}\n#tipos{background:none!important;padding:8px 10px!important}\n.ch{background:#fff!important;border:1px solid #DADDE1!important;box-shadow:0 3px 10px rgba(0,0,0,.18)!important;font-weight:700!important}\n.ch.on{background:#fff!important;border-color:transparent!important;box-shadow:0 0 0 2px #5BAA3C,0 4px 14px rgba(58,138,58,.3)!important}\n.ch.fin{background:var(--gradV)!important;color:#fff!important;border:0!important}\n#mover{bottom:var(--bot)!important;border-radius:18px!important;border-left:4px solid #5BAA3C!important}\n#mvOk{background:var(--gradV)!important;color:#fff!important}\n#casaBar{border-radius:16px 16px 0 0}\n/* ---------- pantalla de inicio ---------- */\n#vacio{background:radial-gradient(120% 90% at 50% 0%,#3B4A40 0%,#1B2420 55%,#121820 100%)!important;border:1px solid rgba(255,255,255,.12)!important;color:#fff;border-radius:26px!important;padding:24px 18px 18px!important;width:min(92vw,400px)!important;top:50%!important;box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)!important;overflow:hidden}\n#vacio::before{content:\"\";position:absolute;inset:0;background-image:linear-gradient(rgba(122,193,67,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(122,193,67,.09) 1px,transparent 1px);background-size:22px 22px;mask-image:radial-gradient(circle at 50% 22%,#000 0,transparent 75%);-webkit-mask-image:radial-gradient(circle at 50% 22%,#000 0,transparent 75%);pointer-events:none}\n#vacio .vx{position:relative}\n#vacio .radar{width:84px;height:84px;margin:0 auto 12px;position:relative;display:flex;align-items:center;justify-content:center;color:#fff}\n#vacio .radar i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(122,193,67,.7);animation:emRadar 2.6s ease-out infinite}\n#vacio .radar i:nth-child(2){animation-delay:.85s;border-color:rgba(165,214,122,.6)}#vacio .radar i:nth-child(3){animation-delay:1.7s}\n#vacio .radar span{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#8CCB52,#3A8A3A);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(58,138,58,.5);z-index:1}\n@keyframes emRadar{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.55);opacity:0}}\n#vacio b{font-size:21px!important;font-weight:900;letter-spacing:.01em}\n#vacio p{color:#C9CED4!important;font-size:13.5px!important;line-height:1.45}\n#vacio button{margin-top:0!important}\n#vacio .vp{margin-top:16px!important;height:54px!important;border-radius:16px!important;background:var(--gradV)!important;color:#fff!important;font-weight:900!important;box-shadow:0 6px 18px rgba(58,138,58,.45);display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0}\n#vacio .vg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}\n#vacio .vg button{height:auto!important;min-height:66px;flex-direction:column;gap:5px!important;border-radius:14px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;color:#EEF0F2!important;font:700 12px inherit!important;padding:8px 4px;display:flex;align-items:center;justify-content:center;width:auto}\n#vacio .vg button:active,#vacio .vp:active{transform:scale(.95)}\n/* ---------- paneles ---------- */\n#hoja{border-radius:24px 24px 0 0!important;box-shadow:0 -10px 30px rgba(0,0,0,.3)!important;z-index:1200!important}\n#hoja::after{content:\"\";position:absolute;left:0;right:0;top:0;height:4px;border-radius:24px 24px 0 0;background:linear-gradient(90deg,#3A8A3A,#7AC143,#A5D67A)}\n.hd .tt{color:#1B2420;font-weight:900!important}\n.hd .tt .ic{color:#438F3B}\n.sec{color:#2F7A31!important}.sec .ic{color:#7AC143!important}\n.kb.on,.tb.on,.tc.on,.bs.on{border-color:#5BAA3C!important;background:#EEF7E6!important;box-shadow:inset 0 0 0 1px #5BAA3C!important}\n.acc .pri,.ok{background:var(--grad)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 12px rgba(58,138,58,.28)}\n.acc button{border-radius:14px!important;transition:transform .12s}.acc button:active{transform:scale(.96)}\n.add{border-color:#7AC143!important;color:#2F7A31!important}\n.tip{background:#F3F4F6!important;border-color:#DDE0E4!important;color:#2A362E!important;border-radius:14px!important}\n.fo.on{border-left-color:#5BAA3C!important;background:#EEF7E6!important}\n.garm{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:8px 10px;border-radius:14px;background:linear-gradient(120deg,#1B2420,#314036);color:#fff;font-size:14px}\n.garm .gl{font:900 10px inherit;letter-spacing:.12em;padding:3px 6px;border-radius:6px;background:#5BAA3C;color:#fff}\n.garm b{flex:1;font:800 15.5px ui-monospace,Consolas,monospace;letter-spacing:.02em}\n.garm span:not(.gl){flex:1;font-size:12.5px}\n.garm button{display:flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;height:32px;padding:0 9px;font:700 12px inherit}\n.garm.orig{background:#F1F5F9;color:#334155;margin-top:4px}.garm.orig .gl{background:#CBD5E1}.garm.orig button{color:#2F7A31;border-color:#BFD3EA;background:#fff}\n.trl{display:flex;flex-direction:column;gap:6px;margin:10px 0}\n.tri{display:flex;align-items:stretch;gap:6px;border:1px solid #DCE6F0;border-radius:16px;padding:4px;background:#fff}\n.tri.on{border-color:#5BAA3C;box-shadow:0 0 0 1px #5BAA3C;background:#F2F9EC}\n.trn{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;text-align:left;padding:7px 9px;color:#0F172A;min-width:0}\n.trn b{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trn span{font-size:12px;color:#5E6E7C}.trn i{color:#438F3B;font-style:normal;font-weight:800}\n.trb{flex:none;width:46px;border:0;border-radius:12px;background:#F1F2F4;color:#2A362E;display:flex;align-items:center;justify-content:center}\n.trb.bad{background:#FDECEA;color:#B42318}\n#hoja textarea{text-transform:none}\n/* ---------- men\u00fa y avisos ---------- */\n#menu{top:calc(var(--top) - 4px)!important;background:#1B2420!important;-webkit-border:1px solid var(--gline)!important;border-radius:20px!important;box-shadow:0 16px 40px rgba(0,0,0,.4)!important}\n#menu button{color:#EEF0F2!important;border-radius:12px!important}\n#menu button .ic{color:#8CCB52!important}\n#menu button:hover{background:rgba(122,193,67,.14)!important}\n#menu .tit{color:#8CCB52!important}\n#menu hr{border-color:rgba(255,255,255,.1)!important}\n#aviso{top:calc(var(--top) + 4px)!important;background:#1B2420!important;border:1px solid rgba(122,193,67,.6);box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:16px!important}\n/* ---------- PC: barra superior flotante y dock vertical a la izquierda ---------- */\nbody.pc{--top:86px;--bot:14px}\nbody.pc header{left:12px;right:12px;top:12px;height:62px;padding:0 12px!important}\nbody.pc footer{left:12px;right:auto;top:88px;bottom:auto;width:86px;padding:8px!important;max-height:calc(100% - 110px);overflow:auto}\nbody.pc .tb-row{height:auto!important}\nbody.pc .tb-row button{min-height:66px!important;color:#C3C8CE!important}\nbody.pc .tb-row button.on{color:#fff!important}\nbody.pc #cnt{left:110px!important;top:88px!important}\nbody.pc #net{left:110px;top:126px}\nbody.pc #chipEsc{left:110px!important;bottom:14px!important}\nbody.pc .leaflet-bottom{bottom:0!important}\nbody.pc .leaflet-bottom.leaflet-left{left:100px}\nbody.pc .leaflet-control-scale{margin-bottom:56px!important}\nbody.pc #alc{left:110px!important;top:160px!important}\nbody.pc #ctx{top:88px!important;bottom:auto!important}\nbody.pc #tipos{background:var(--glass)!important;border:1px solid var(--gline);border-radius:30px!important}\nbody.pc #mover{left:110px;bottom:16px!important}\nbody.pc #hoja{top:88px!important;right:76px!important;border-radius:22px!important;max-height:calc(100% - 104px)!important}\nbody.pc #hoja::after{border-radius:22px 22px 0 0}\nbody.pc #fab{top:88px!important;right:12px!important}\nbody.pc #menu{top:82px!important;right:12px!important}\nbody.pc #aviso{top:90px!important}\n/* celular: encabezado compacto */\nbody.cel #nom{min-width:60px}\nbody.cel #bTraf .tx{display:none}\nbody.cel #chipCat{left:auto!important;right:64px;transform:none!important;font-size:11px!important}\n@media (max-width:380px){body.cel #bPlano{display:none}}\nbody.pc #chipCat{bottom:auto!important;top:88px!important;height:auto}\n#hoja:not(.on){visibility:hidden;opacity:0;transition:transform .18s,opacity .18s,visibility 0s .18s}\n#hoja.on{visibility:visible;opacity:1;transition:transform .2s cubic-bezier(.2,.9,.3,1.15),opacity .15s}\n\n.pasos{margin:4px 0 8px;padding-left:20px;font-size:14px;line-height:1.45}.pasos li{margin:4px 0}\n/* fluidez: capas propias para lo que flota y sin transiciones caras */\nheader,footer,#fab,#hoja{transform:translateZ(0)}\n.redsvg{will-change:transform}\n.tb-row button,.hb,.acc button{transition:transform .1s}\n@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n", "vino": "/* =====================================================================\n   RED VCR \u00b7 TEMA EMCALI  (azul EMCALI + verde energ\u00eda + cian) \u00b7 vidrio flotante sobre el mapa\n   ===================================================================== */\n:root{\n  --em0:#1A1214;--em1:#2A1C20;--em2:#3B282E;--em3:#C8374F;--emg:#B0283F;--emg2:#7A1426;--emy:#FFC72C;\n  --az:#2A1C20;--az2:#3B282E;--az3:#503A41;--ac:#B0283F;--sel:#C8374F;\n  --glass:rgba(38,27,31,.95);--glass2:rgba(38,27,31,.85);--gline:rgba(255,255,255,.10);\n  --grad:linear-gradient(135deg,#C8374F 0%,#7A1426 100%);--gradV:linear-gradient(135deg,#D04A62 0%,#8A1A2E 100%);\n  --neon:0 4px 14px rgba(122,20,38,.38);\n  --top:calc(env(safe-area-inset-top,0px) + 76px);--bot:calc(env(safe-area-inset-bottom,0px) + 88px);\n}\nhtml,body{background:#1A1214;font-feature-settings:\"tnum\" 1}\n/* ---------- todo flota sobre el mapa ---------- */\n#app{display:block!important;position:relative}\n#mapw{position:absolute!important;inset:0}\nheader{position:absolute!important;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);height:58px;padding:0 8px!important;border-radius:18px;\n  background:linear-gradient(120deg,#2A1C20,#35242A)!important;-webkit-\n  border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)!important;z-index:900!important;overflow:visible!important}\nheader::after{content:\"\";position:absolute;left:18px;right:18px;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#B0283F 20%,#E07D8E 50%,#B0283F 80%,transparent);opacity:.95;}\n@keyframes emLine{to{background-position:200% 0}}\n.lg .mk{width:38px!important;height:38px!important;border-radius:12px!important;background:linear-gradient(135deg,#D04A62,#7A1426)!important;color:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.14),0 3px 10px rgba(122,20,38,.45);position:relative}\n.lg .mk .ic{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}\n.lg b{font-size:17px!important;font-weight:900!important;letter-spacing:.02em}.lg b em{font-style:normal;background:linear-gradient(90deg,#D04A62,#EBA3AF);-webkit-background-clip:text;background-clip:text;color:transparent}\n.lg small{color:#C7CCD2!important;letter-spacing:.12em!important;font-size:9.5px!important}\n#nom{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px!important;font-weight:700!important;letter-spacing:.02em}\n#nom:focus{outline:2px solid #C8374F!important;box-shadow:0 0 0 4px rgba(200,55,79,.22)}\n.hb{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px!important;transition:transform .12s,background .15s}\n.hb:hover{background:rgba(255,255,255,.16)!important}.hb:active{transform:scale(.94)}\n.hb.am{background:var(--gradV)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 14px rgba(122,20,38,.4)}\n#bTraf{background:rgba(200,55,79,.16)!important;border-color:rgba(200,55,79,.5)!important}\n/* ---------- dock de herramientas ---------- */\nfooter{position:absolute!important;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);padding:6px!important;border-radius:22px;\n  background:var(--glass)!important;-webkit-border:1px solid var(--gline)!important;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);z-index:900!important}\n.tb-row button{color:#C3C8CE!important;border-radius:16px!important;transition:transform .12s,color .15s,background .2s;position:relative}\n.tb-row button:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}\n.tb-row button:active{transform:scale(.92)}\n.tb-row button.on{background:var(--grad)!important;color:#fff!important;box-shadow:var(--neon)}\n.tb-row button.on::after{content:\"\";position:absolute;top:5px;right:7px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8)}\n.tb-row .sep{background:rgba(255,255,255,.14)!important}\n/* ---------- botones flotantes y chips ---------- */\n#fab{top:var(--top)!important;right:8px!important}\n#fab .grp{background:var(--glass)!important;-webkit-border:1px solid var(--gline);border-radius:16px!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}\n#fab button{background:transparent!important;color:#E3E6EA!important;border-bottom:1px solid rgba(255,255,255,.08)!important}\n#fab button:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}\n#fab button.on{background:var(--grad)!important;color:#fff!important}\n#cnt,#chipEsc,#chipCat,#net{background:var(--glass)!important;-webkit-border:1px solid var(--gline);box-shadow:0 4px 12px rgba(0,0,0,.28)!important;border-radius:14px!important}\n#cnt{top:var(--top)!important;left:8px!important;font-weight:800!important;letter-spacing:.01em}\n#net{position:absolute;left:8px;top:calc(var(--top) + 38px);z-index:500;color:#fff;font:700 11.5px var(--f,inherit);padding:5px 10px;display:flex;align-items:center;gap:6px;pointer-events:none}\n#net i{width:8px;height:8px;border-radius:50%;background:#3DDC84;box-shadow:0 0 6px #3DDC84}\n#net.off i{background:#FFC72C;box-shadow:0 0 8px #FFC72C}\n#net.off{color:#FFE7A3}\n@keyframes emBlink{50%{opacity:.35}}\n#chipCat{top:var(--top)!important}\n#chipEsc{bottom:calc(var(--bot) + 6px)!important;left:8px!important;color:#fff}\n#chipEsc.plano{background:var(--gradV)!important;color:#fff!important}\n.leaflet-bottom{bottom:var(--bot)!important}\n.leaflet-control-scale{margin-bottom:44px!important;margin-left:10px!important}\n.leaflet-control-attribution{background:rgba(255,255,255,.55)!important;border-radius:8px 0 0 0;font-size:9px!important}\n#alc{top:calc(var(--top) + 72px)!important;left:8px!important;border-left:4px solid #B0283F!important;border-radius:16px!important;box-shadow:0 8px 22px rgba(0,0,0,.22)!important}\n#ctx{bottom:var(--bot)!important}\n#tipos{background:none!important;padding:8px 10px!important}\n.ch{background:#fff!important;border:1px solid #DADDE1!important;box-shadow:0 3px 10px rgba(0,0,0,.18)!important;font-weight:700!important}\n.ch.on{background:#fff!important;border-color:transparent!important;box-shadow:0 0 0 2px #B0283F,0 4px 14px rgba(122,20,38,.3)!important}\n.ch.fin{background:var(--gradV)!important;color:#fff!important;border:0!important}\n#mover{bottom:var(--bot)!important;border-radius:18px!important;border-left:4px solid #B0283F!important}\n#mvOk{background:var(--gradV)!important;color:#fff!important}\n#casaBar{border-radius:16px 16px 0 0}\n/* ---------- pantalla de inicio ---------- */\n#vacio{background:radial-gradient(120% 90% at 50% 0%,#4E3940 0%,#2A1C20 55%,#1A1214 100%)!important;border:1px solid rgba(255,255,255,.12)!important;color:#fff;border-radius:26px!important;padding:24px 18px 18px!important;width:min(92vw,400px)!important;top:50%!important;box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)!important;overflow:hidden}\n#vacio::before{content:\"\";position:absolute;inset:0;background-image:linear-gradient(rgba(200,55,79,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(200,55,79,.09) 1px,transparent 1px);background-size:22px 22px;mask-image:radial-gradient(circle at 50% 22%,#000 0,transparent 75%);-webkit-mask-image:radial-gradient(circle at 50% 22%,#000 0,transparent 75%);pointer-events:none}\n#vacio .vx{position:relative}\n#vacio .radar{width:84px;height:84px;margin:0 auto 12px;position:relative;display:flex;align-items:center;justify-content:center;color:#fff}\n#vacio .radar i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(200,55,79,.7);animation:emRadar 2.6s ease-out infinite}\n#vacio .radar i:nth-child(2){animation-delay:.85s;border-color:rgba(224,125,142,.6)}#vacio .radar i:nth-child(3){animation-delay:1.7s}\n#vacio .radar span{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#D04A62,#7A1426);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(122,20,38,.5);z-index:1}\n@keyframes emRadar{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.55);opacity:0}}\n#vacio b{font-size:21px!important;font-weight:900;letter-spacing:.01em}\n#vacio p{color:#C9CED4!important;font-size:13.5px!important;line-height:1.45}\n#vacio button{margin-top:0!important}\n#vacio .vp{margin-top:16px!important;height:54px!important;border-radius:16px!important;background:var(--gradV)!important;color:#fff!important;font-weight:900!important;box-shadow:0 6px 18px rgba(122,20,38,.45);display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0}\n#vacio .vg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}\n#vacio .vg button{height:auto!important;min-height:66px;flex-direction:column;gap:5px!important;border-radius:14px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;color:#EEF0F2!important;font:700 12px inherit!important;padding:8px 4px;display:flex;align-items:center;justify-content:center;width:auto}\n#vacio .vg button:active,#vacio .vp:active{transform:scale(.95)}\n/* ---------- paneles ---------- */\n#hoja{border-radius:24px 24px 0 0!important;box-shadow:0 -10px 30px rgba(0,0,0,.3)!important;z-index:1200!important}\n#hoja::after{content:\"\";position:absolute;left:0;right:0;top:0;height:4px;border-radius:24px 24px 0 0;background:linear-gradient(90deg,#7A1426,#C8374F,#E07D8E)}\n.hd .tt{color:#2A1C20;font-weight:900!important}\n.hd .tt .ic{color:#8A1A2E}\n.sec{color:#6A1222!important}.sec .ic{color:#C8374F!important}\n.kb.on,.tb.on,.tc.on,.bs.on{border-color:#B0283F!important;background:#FBEDEF!important;box-shadow:inset 0 0 0 1px #B0283F!important}\n.acc .pri,.ok{background:var(--grad)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 12px rgba(122,20,38,.28)}\n.acc button{border-radius:14px!important;transition:transform .12s}.acc button:active{transform:scale(.96)}\n.add{border-color:#C8374F!important;color:#6A1222!important}\n.tip{background:#F3F4F6!important;border-color:#DDE0E4!important;color:#3B282E!important;border-radius:14px!important}\n.fo.on{border-left-color:#B0283F!important;background:#FBEDEF!important}\n.garm{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:8px 10px;border-radius:14px;background:linear-gradient(120deg,#2A1C20,#432F35);color:#fff;font-size:14px}\n.garm .gl{font:900 10px inherit;letter-spacing:.12em;padding:3px 6px;border-radius:6px;background:#B0283F;color:#fff}\n.garm b{flex:1;font:800 15.5px ui-monospace,Consolas,monospace;letter-spacing:.02em}\n.garm span:not(.gl){flex:1;font-size:12.5px}\n.garm button{display:flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;height:32px;padding:0 9px;font:700 12px inherit}\n.garm.orig{background:#F1F5F9;color:#334155;margin-top:4px}.garm.orig .gl{background:#CBD5E1}.garm.orig button{color:#6A1222;border-color:#BFD3EA;background:#fff}\n.trl{display:flex;flex-direction:column;gap:6px;margin:10px 0}\n.tri{display:flex;align-items:stretch;gap:6px;border:1px solid #DCE6F0;border-radius:16px;padding:4px;background:#fff}\n.tri.on{border-color:#B0283F;box-shadow:0 0 0 1px #B0283F;background:#FCF1F3}\n.trn{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;text-align:left;padding:7px 9px;color:#0F172A;min-width:0}\n.trn b{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trn span{font-size:12px;color:#5E6E7C}.trn i{color:#8A1A2E;font-style:normal;font-weight:800}\n.trb{flex:none;width:46px;border:0;border-radius:12px;background:#F1F2F4;color:#3B282E;display:flex;align-items:center;justify-content:center}\n.trb.bad{background:#FDECEA;color:#B42318}\n#hoja textarea{text-transform:none}\n/* ---------- men\u00fa y avisos ---------- */\n#menu{top:calc(var(--top) - 4px)!important;background:#2A1C20!important;-webkit-border:1px solid var(--gline)!important;border-radius:20px!important;box-shadow:0 16px 40px rgba(0,0,0,.4)!important}\n#menu button{color:#EEF0F2!important;border-radius:12px!important}\n#menu button .ic{color:#D04A62!important}\n#menu button:hover{background:rgba(200,55,79,.14)!important}\n#menu .tit{color:#D04A62!important}\n#menu hr{border-color:rgba(255,255,255,.1)!important}\n#aviso{top:calc(var(--top) + 4px)!important;background:#2A1C20!important;border:1px solid rgba(200,55,79,.6);box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:16px!important}\n/* ---------- PC: barra superior flotante y dock vertical a la izquierda ---------- */\nbody.pc{--top:86px;--bot:14px}\nbody.pc header{left:12px;right:12px;top:12px;height:62px;padding:0 12px!important}\nbody.pc footer{left:12px;right:auto;top:88px;bottom:auto;width:86px;padding:8px!important;max-height:calc(100% - 110px);overflow:auto}\nbody.pc .tb-row{height:auto!important}\nbody.pc .tb-row button{min-height:66px!important;color:#C3C8CE!important}\nbody.pc .tb-row button.on{color:#fff!important}\nbody.pc #cnt{left:110px!important;top:88px!important}\nbody.pc #net{left:110px;top:126px}\nbody.pc #chipEsc{left:110px!important;bottom:14px!important}\nbody.pc .leaflet-bottom{bottom:0!important}\nbody.pc .leaflet-bottom.leaflet-left{left:100px}\nbody.pc .leaflet-control-scale{margin-bottom:56px!important}\nbody.pc #alc{left:110px!important;top:160px!important}\nbody.pc #ctx{top:88px!important;bottom:auto!important}\nbody.pc #tipos{background:var(--glass)!important;border:1px solid var(--gline);border-radius:30px!important}\nbody.pc #mover{left:110px;bottom:16px!important}\nbody.pc #hoja{top:88px!important;right:76px!important;border-radius:22px!important;max-height:calc(100% - 104px)!important}\nbody.pc #hoja::after{border-radius:22px 22px 0 0}\nbody.pc #fab{top:88px!important;right:12px!important}\nbody.pc #menu{top:82px!important;right:12px!important}\nbody.pc #aviso{top:90px!important}\n/* celular: encabezado compacto */\nbody.cel #nom{min-width:60px}\nbody.cel #bTraf .tx{display:none}\nbody.cel #chipCat{left:auto!important;right:64px;transform:none!important;font-size:11px!important}\n@media (max-width:380px){body.cel #bPlano{display:none}}\nbody.pc #chipCat{bottom:auto!important;top:88px!important;height:auto}\n#hoja:not(.on){visibility:hidden;opacity:0;transition:transform .18s,opacity .18s,visibility 0s .18s}\n#hoja.on{visibility:visible;opacity:1;transition:transform .2s cubic-bezier(.2,.9,.3,1.15),opacity .15s}\n\n.pasos{margin:4px 0 8px;padding-left:20px;font-size:14px;line-height:1.45}.pasos li{margin:4px 0}\n/* fluidez: capas propias para lo que flota y sin transiciones caras */\nheader,footer,#fab,#hoja{transform:translateZ(0)}\n.redsvg{will-change:transform}\n.tb-row button,.hb,.acc button{transition:transform .1s}\n@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n", "azul": "/* =====================================================================\n   RED VCR \u00b7 TEMA EMCALI  (azul EMCALI + verde energ\u00eda + cian) \u00b7 vidrio flotante sobre el mapa\n   ===================================================================== */\n:root{\n  --em0:#0F1724;--em1:#172338;--em2:#22324B;--em3:#2F95EA;--emg:#1E7FD8;--emg2:#0E5CB0;--emy:#FFC72C;\n  --az:#172338;--az2:#22324B;--az3:#344868;--ac:#1E7FD8;--sel:#2F95EA;\n  --glass:rgba(21,33,52,.95);--glass2:rgba(21,33,52,.85);--gline:rgba(255,255,255,.10);\n  --grad:linear-gradient(135deg,#2F95EA 0%,#0E5CB0 100%);--gradV:linear-gradient(135deg,#45A3F0 0%,#1366BC 100%);\n  --neon:0 4px 14px rgba(14,92,176,.38);\n  --top:calc(env(safe-area-inset-top,0px) + 76px);--bot:calc(env(safe-area-inset-bottom,0px) + 88px);\n}\nhtml,body{background:#0F1724;font-feature-settings:\"tnum\" 1}\n/* ---------- todo flota sobre el mapa ---------- */\n#app{display:block!important;position:relative}\n#mapw{position:absolute!important;inset:0}\nheader{position:absolute!important;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);height:58px;padding:0 8px!important;border-radius:18px;\n  background:linear-gradient(120deg,#172338,#1E2C44)!important;-webkit-\n  border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)!important;z-index:900!important;overflow:visible!important}\nheader::after{content:\"\";position:absolute;left:18px;right:18px;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#1E7FD8 20%,#7FC0F5 50%,#1E7FD8 80%,transparent);opacity:.95;}\n@keyframes emLine{to{background-position:200% 0}}\n.lg .mk{width:38px!important;height:38px!important;border-radius:12px!important;background:linear-gradient(135deg,#45A3F0,#0E5CB0)!important;color:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.14),0 3px 10px rgba(14,92,176,.45);position:relative}\n.lg .mk .ic{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}\n.lg b{font-size:17px!important;font-weight:900!important;letter-spacing:.02em}.lg b em{font-style:normal;background:linear-gradient(90deg,#45A3F0,#A8D4F8);-webkit-background-clip:text;background-clip:text;color:transparent}\n.lg small{color:#C7CCD2!important;letter-spacing:.12em!important;font-size:9.5px!important}\n#nom{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px!important;font-weight:700!important;letter-spacing:.02em}\n#nom:focus{outline:2px solid #2F95EA!important;box-shadow:0 0 0 4px rgba(47,149,234,.22)}\n.hb{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px!important;transition:transform .12s,background .15s}\n.hb:hover{background:rgba(255,255,255,.16)!important}.hb:active{transform:scale(.94)}\n.hb.am{background:var(--gradV)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 14px rgba(14,92,176,.4)}\n#bTraf{background:rgba(47,149,234,.16)!important;border-color:rgba(47,149,234,.5)!important}\n/* ---------- dock de herramientas ---------- */\nfooter{position:absolute!important;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);padding:6px!important;border-radius:22px;\n  background:var(--glass)!important;-webkit-border:1px solid var(--gline)!important;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);z-index:900!important}\n.tb-row button{color:#C3C8CE!important;border-radius:16px!important;transition:transform .12s,color .15s,background .2s;position:relative}\n.tb-row button:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}\n.tb-row button:active{transform:scale(.92)}\n.tb-row button.on{background:var(--grad)!important;color:#fff!important;box-shadow:var(--neon)}\n.tb-row button.on::after{content:\"\";position:absolute;top:5px;right:7px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8)}\n.tb-row .sep{background:rgba(255,255,255,.14)!important}\n/* ---------- botones flotantes y chips ---------- */\n#fab{top:var(--top)!important;right:8px!important}\n#fab .grp{background:var(--glass)!important;-webkit-border:1px solid var(--gline);border-radius:16px!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}\n#fab button{background:transparent!important;color:#E3E6EA!important;border-bottom:1px solid rgba(255,255,255,.08)!important}\n#fab button:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}\n#fab button.on{background:var(--grad)!important;color:#fff!important}\n#cnt,#chipEsc,#chipCat,#net{background:var(--glass)!important;-webkit-border:1px solid var(--gline);box-shadow:0 4px 12px rgba(0,0,0,.28)!important;border-radius:14px!important}\n#cnt{top:var(--top)!important;left:8px!important;font-weight:800!important;letter-spacing:.01em}\n#net{position:absolute;left:8px;top:calc(var(--top) + 38px);z-index:500;color:#fff;font:700 11.5px var(--f,inherit);padding:5px 10px;display:flex;align-items:center;gap:6px;pointer-events:none}\n#net i{width:8px;height:8px;border-radius:50%;background:#3DDC84;box-shadow:0 0 6px #3DDC84}\n#net.off i{background:#FFC72C;box-shadow:0 0 8px #FFC72C}\n#net.off{color:#FFE7A3}\n@keyframes emBlink{50%{opacity:.35}}\n#chipCat{top:var(--top)!important}\n#chipEsc{bottom:calc(var(--bot) + 6px)!important;left:8px!important;color:#fff}\n#chipEsc.plano{background:var(--gradV)!important;color:#fff!important}\n.leaflet-bottom{bottom:var(--bot)!important}\n.leaflet-control-scale{margin-bottom:44px!important;margin-left:10px!important}\n.leaflet-control-attribution{background:rgba(255,255,255,.55)!important;border-radius:8px 0 0 0;font-size:9px!important}\n#alc{top:calc(var(--top) + 72px)!important;left:8px!important;border-left:4px solid #1E7FD8!important;border-radius:16px!important;box-shadow:0 8px 22px rgba(0,0,0,.22)!important}\n#ctx{bottom:var(--bot)!important}\n#tipos{background:none!important;padding:8px 10px!important}\n.ch{background:#fff!important;border:1px solid #DADDE1!important;box-shadow:0 3px 10px rgba(0,0,0,.18)!important;font-weight:700!important}\n.ch.on{background:#fff!important;border-color:transparent!important;box-shadow:0 0 0 2px #1E7FD8,0 4px 14px rgba(14,92,176,.3)!important}\n.ch.fin{background:var(--gradV)!important;color:#fff!important;border:0!important}\n#mover{bottom:var(--bot)!important;border-radius:18px!important;border-left:4px solid #1E7FD8!important}\n#mvOk{background:var(--gradV)!important;color:#fff!important}\n#casaBar{border-radius:16px 16px 0 0}\n/* ---------- pantalla de inicio ---------- */\n#vacio{background:radial-gradient(120% 90% at 50% 0%,#324664 0%,#172338 55%,#0F1724 100%)!important;border:1px solid rgba(255,255,255,.12)!important;color:#fff;border-radius:26px!important;padding:24px 18px 18px!important;width:min(92vw,400px)!important;top:50%!important;box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)!important;overflow:hidden}\n#vacio::before{content:\"\";position:absolute;inset:0;background-image:linear-gradient(rgba(47,149,234,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(47,149,234,.09) 1px,transparent 1px);background-size:22px 22px;mask-image:radial-gradient(circle at 50% 22%,#000 0,transparent 75%);-webkit-mask-image:radial-gradient(circle at 50% 22%,#000 0,transparent 75%);pointer-events:none}\n#vacio .vx{position:relative}\n#vacio .radar{width:84px;height:84px;margin:0 auto 12px;position:relative;display:flex;align-items:center;justify-content:center;color:#fff}\n#vacio .radar i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(47,149,234,.7);animation:emRadar 2.6s ease-out infinite}\n#vacio .radar i:nth-child(2){animation-delay:.85s;border-color:rgba(127,192,245,.6)}#vacio .radar i:nth-child(3){animation-delay:1.7s}\n#vacio .radar span{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#45A3F0,#0E5CB0);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(14,92,176,.5);z-index:1}\n@keyframes emRadar{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.55);opacity:0}}\n#vacio b{font-size:21px!important;font-weight:900;letter-spacing:.01em}\n#vacio p{color:#C9CED4!important;font-size:13.5px!important;line-height:1.45}\n#vacio button{margin-top:0!important}\n#vacio .vp{margin-top:16px!important;height:54px!important;border-radius:16px!important;background:var(--gradV)!important;color:#fff!important;font-weight:900!important;box-shadow:0 6px 18px rgba(14,92,176,.45);display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0}\n#vacio .vg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}\n#vacio .vg button{height:auto!important;min-height:66px;flex-direction:column;gap:5px!important;border-radius:14px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;color:#EEF0F2!important;font:700 12px inherit!important;padding:8px 4px;display:flex;align-items:center;justify-content:center;width:auto}\n#vacio .vg button:active,#vacio .vp:active{transform:scale(.95)}\n/* ---------- paneles ---------- */\n#hoja{border-radius:24px 24px 0 0!important;box-shadow:0 -10px 30px rgba(0,0,0,.3)!important;z-index:1200!important}\n#hoja::after{content:\"\";position:absolute;left:0;right:0;top:0;height:4px;border-radius:24px 24px 0 0;background:linear-gradient(90deg,#0E5CB0,#2F95EA,#7FC0F5)}\n.hd .tt{color:#172338;font-weight:900!important}\n.hd .tt .ic{color:#1366BC}\n.sec{color:#0B4F98!important}.sec .ic{color:#2F95EA!important}\n.kb.on,.tb.on,.tc.on,.bs.on{border-color:#1E7FD8!important;background:#EAF4FD!important;box-shadow:inset 0 0 0 1px #1E7FD8!important}\n.acc .pri,.ok{background:var(--grad)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 12px rgba(14,92,176,.28)}\n.acc button{border-radius:14px!important;transition:transform .12s}.acc button:active{transform:scale(.96)}\n.add{border-color:#2F95EA!important;color:#0B4F98!important}\n.tip{background:#F3F4F6!important;border-color:#DDE0E4!important;color:#22324B!important;border-radius:14px!important}\n.fo.on{border-left-color:#1E7FD8!important;background:#EAF4FD!important}\n.garm{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:8px 10px;border-radius:14px;background:linear-gradient(120deg,#172338,#283A55);color:#fff;font-size:14px}\n.garm .gl{font:900 10px inherit;letter-spacing:.12em;padding:3px 6px;border-radius:6px;background:#1E7FD8;color:#fff}\n.garm b{flex:1;font:800 15.5px ui-monospace,Consolas,monospace;letter-spacing:.02em}\n.garm span:not(.gl){flex:1;font-size:12.5px}\n.garm button{display:flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;height:32px;padding:0 9px;font:700 12px inherit}\n.garm.orig{background:#F1F5F9;color:#334155;margin-top:4px}.garm.orig .gl{background:#CBD5E1}.garm.orig button{color:#0B4F98;border-color:#BFD3EA;background:#fff}\n.trl{display:flex;flex-direction:column;gap:6px;margin:10px 0}\n.tri{display:flex;align-items:stretch;gap:6px;border:1px solid #DCE6F0;border-radius:16px;padding:4px;background:#fff}\n.tri.on{border-color:#1E7FD8;box-shadow:0 0 0 1px #1E7FD8;background:#F0F7FE}\n.trn{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;text-align:left;padding:7px 9px;color:#0F172A;min-width:0}\n.trn b{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trn span{font-size:12px;color:#5E6E7C}.trn i{color:#1366BC;font-style:normal;font-weight:800}\n.trb{flex:none;width:46px;border:0;border-radius:12px;background:#F1F2F4;color:#22324B;display:flex;align-items:center;justify-content:center}\n.trb.bad{background:#FDECEA;color:#B42318}\n#hoja textarea{text-transform:none}\n/* ---------- men\u00fa y avisos ---------- */\n#menu{top:calc(var(--top) - 4px)!important;background:#172338!important;-webkit-border:1px solid var(--gline)!important;border-radius:20px!important;box-shadow:0 16px 40px rgba(0,0,0,.4)!important}\n#menu button{color:#EEF0F2!important;border-radius:12px!important}\n#menu button .ic{color:#45A3F0!important}\n#menu button:hover{background:rgba(47,149,234,.14)!important}\n#menu .tit{color:#45A3F0!important}\n#menu hr{border-color:rgba(255,255,255,.1)!important}\n#aviso{top:calc(var(--top) + 4px)!important;background:#172338!important;border:1px solid rgba(47,149,234,.6);box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:16px!important}\n/* ---------- PC: barra superior flotante y dock vertical a la izquierda ---------- */\nbody.pc{--top:86px;--bot:14px}\nbody.pc header{left:12px;right:12px;top:12px;height:62px;padding:0 12px!important}\nbody.pc footer{left:12px;right:auto;top:88px;bottom:auto;width:86px;padding:8px!important;max-height:calc(100% - 110px);overflow:auto}\nbody.pc .tb-row{height:auto!important}\nbody.pc .tb-row button{min-height:66px!important;color:#C3C8CE!important}\nbody.pc .tb-row button.on{color:#fff!important}\nbody.pc #cnt{left:110px!important;top:88px!important}\nbody.pc #net{left:110px;top:126px}\nbody.pc #chipEsc{left:110px!important;bottom:14px!important}\nbody.pc .leaflet-bottom{bottom:0!important}\nbody.pc .leaflet-bottom.leaflet-left{left:100px}\nbody.pc .leaflet-control-scale{margin-bottom:56px!important}\nbody.pc #alc{left:110px!important;top:160px!important}\nbody.pc #ctx{top:88px!important;bottom:auto!important}\nbody.pc #tipos{background:var(--glass)!important;border:1px solid var(--gline);border-radius:30px!important}\nbody.pc #mover{left:110px;bottom:16px!important}\nbody.pc #hoja{top:88px!important;right:76px!important;border-radius:22px!important;max-height:calc(100% - 104px)!important}\nbody.pc #hoja::after{border-radius:22px 22px 0 0}\nbody.pc #fab{top:88px!important;right:12px!important}\nbody.pc #menu{top:82px!important;right:12px!important}\nbody.pc #aviso{top:90px!important}\n/* celular: encabezado compacto */\nbody.cel #nom{min-width:60px}\nbody.cel #bTraf .tx{display:none}\nbody.cel #chipCat{left:auto!important;right:64px;transform:none!important;font-size:11px!important}\n@media (max-width:380px){body.cel #bPlano{display:none}}\nbody.pc #chipCat{bottom:auto!important;top:88px!important;height:auto}\n#hoja:not(.on){visibility:hidden;opacity:0;transition:transform .18s,opacity .18s,visibility 0s .18s}\n#hoja.on{visibility:visible;opacity:1;transition:transform .2s cubic-bezier(.2,.9,.3,1.15),opacity .15s}\n\n.pasos{margin:4px 0 8px;padding-left:20px;font-size:14px;line-height:1.45}.pasos li{margin:4px 0}\n/* fluidez: capas propias para lo que flota y sin transiciones caras */\nheader,footer,#fab,#hoja{transform:translateZ(0)}\n.redsvg{will-change:transform}\n.tb-row button,.hb,.acc button{transition:transform .1s}\n@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n"};(function(){try{var t=JSON.parse(localStorage.getItem("dvcr_tema")||'"naranja"');var s=document.getElementById("emcali");if(window.DV_TEMAS[t])s.textContent=window.DV_TEMAS[t];}catch(e){}})();</script><style id="dvcss">/* ===== DETECCIÓN VCR · inicio y módulos (usa las variables del tema) ===== */
+#dvIni,.dvMod{position:fixed;inset:0;z-index:5000;background:var(--em0);color:#EEF0F2;display:flex;flex-direction:column;overflow:auto;-webkit-overflow-scrolling:touch;font-family:inherit}
+#dvIni.off,.dvMod:not(.on){display:none}
+#dvIni{padding:calc(env(safe-area-inset-top,0px) + 22px) 18px calc(env(safe-area-inset-bottom,0px) + 18px);background:radial-gradient(120% 60% at 50% 0%,var(--em2) 0%,var(--em0) 70%)}
+.dvTop{display:flex;align-items:center;gap:14px;margin:6px 2px 22px}
+.dvLogo{width:58px;height:58px;border-radius:18px;background:var(--grad);display:grid;place-items:center;color:#fff;box-shadow:var(--neon);flex:none}
+.dvLogo svg{width:32px;height:32px}
+.dvTop h1{margin:0;font-size:25px;font-weight:900;letter-spacing:.03em;line-height:1.05}
+.dvTop h1 em{font-style:normal;color:var(--sel)}
+.dvTop p{margin:4px 0 0;color:#AEB4BB;font-size:12.5px;letter-spacing:.06em}
+.dvGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dvCard{position:relative;text-align:left;border:1px solid rgba(255,255,255,.08);background:var(--em1);color:#EEF0F2;border-radius:20px;padding:16px 14px 15px;min-height:148px;display:flex;flex-direction:column;gap:8px;cursor:pointer;font:inherit;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .12s ease,border-color .12s}
+.dvCard:active{transform:scale(.97)}
+.dvCard:hover{border-color:var(--sel)}
+.dvCard .ci{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--grad);color:#fff}
+.dvCard .ci svg{width:26px;height:26px}
+.dvCard b{font-size:15.5px;line-height:1.15}
+.dvCard span{font-size:12px;color:#AEB4BB;line-height:1.3}
+.dvCard.big{grid-column:1 / -1;min-height:120px;flex-direction:row;align-items:center;gap:14px}
+.dvCard.big .ci{width:62px;height:62px;border-radius:18px;flex:none}.dvCard.big .ci svg{width:34px;height:34px}
+.dvCard.big b{font-size:18px}
+.dvTemas{margin:22px 2px 6px}
+.dvTemas h3{margin:0 0 10px;font-size:12px;letter-spacing:.12em;color:#AEB4BB;font-weight:800}
+.dvTemas .row{display:flex;gap:10px;flex-wrap:wrap}
+.dvTema{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#EEF0F2;border-radius:999px;padding:7px 13px 7px 7px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.dvTema i{width:24px;height:24px;border-radius:50%;display:block;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.dvTema.on{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel)}
+.dvPie{margin-top:auto;padding-top:20px;text-align:center;font-size:11px;color:#7F868E}
+body.pc .dvGrid{grid-template-columns:repeat(4,1fr);max-width:1100px}
+body.pc .dvCard.big{grid-column:auto;flex-direction:column;align-items:flex-start;min-height:180px}
+body.pc #dvIni{align-items:center;justify-content:center}
+body.pc .dvTop,body.pc .dvTemas{width:100%;max-width:1100px}
+/* ---------- módulos ---------- */
+.dvBar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;background:var(--em1);border-bottom:2px solid var(--sel)}
+.dvBar button{width:42px;height:42px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer}
+.dvBar button svg{width:22px;height:22px}
+.dvBar b{font-size:17px;font-weight:900}
+.dvBody{padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 30px);display:flex;flex-direction:column;gap:12px;max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}
+.dvBox{background:var(--em1);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:14px}
+.dvBox h4{margin:0 0 10px;font-size:12px;letter-spacing:.1em;color:#AEB4BB;font-weight:800}
+.dvSeg{display:flex;background:rgba(0,0,0,.25);border-radius:12px;padding:3px;gap:3px}
+.dvSeg button{flex:1;border:0;border-radius:10px;padding:10px 4px;background:transparent;color:#C7CCD2;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
+.dvSeg button.on{background:var(--grad);color:#fff}
+.dvIn{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;margin-top:10px}
+.dvIn label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#AEB4BB;font-weight:700}
+.dvIn input,.dvIn select{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);color:#fff;border-radius:11px;padding:12px 10px;font:inherit;font-size:18px;font-weight:800}
+.dvIn select{font-size:15px}
+.dvIn input:focus,.dvIn select:focus{outline:2px solid var(--sel);border-color:transparent}
+.dvChips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.dvChips button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#EEF0F2;border-radius:999px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.dvChips button.on{background:var(--grad);border-color:transparent;color:#fff}
+.dvRes{background:var(--grad);border-radius:16px;padding:14px 16px;color:#fff;box-shadow:var(--neon)}
+.dvRes .k{font-size:12px;letter-spacing:.08em;opacity:.9;font-weight:800}
+.dvRes .v{font-size:34px;font-weight:900;line-height:1.1}
+.dvRes .v small{font-size:15px;font-weight:800;opacity:.9}
+.dvRes .s{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:13px;font-weight:700;opacity:.95}
+.dvRes.warn{background:#3A2A12;box-shadow:none;border:1px solid #FFC72C;color:#FFE7A3}
+.dvBtn{border:0;border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.dvBtn.pri{background:var(--grad)}
+.dvRow{display:flex;gap:8px;flex-wrap:wrap}
+.dvTbl{width:100%;border-collapse:collapse;font-size:13px}
+.dvTbl th{position:sticky;top:0;background:var(--em2);color:#DDE0E4;font-size:11px;letter-spacing:.04em;padding:8px 6px;text-align:center}
+.dvTbl td{padding:8px 6px;text-align:center;border-bottom:1px solid rgba(255,255,255,.06)}
+.dvTbl tr.on td{background:rgba(255,255,255,.12);font-weight:900;color:#fff}
+.dvTbl tr{cursor:pointer}
+.dvScroll{overflow:auto;max-height:52vh;border-radius:12px;border:1px solid rgba(255,255,255,.07)}
+.dvNota{font-size:12px;color:#AEB4BB;line-height:1.45}
+.dvNota b{color:#EEF0F2}
+.dvLista .it{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13.5px}
+.dvLista .it span{flex:1}
+.dvLista .it button{border:0;background:transparent;color:#F3B4BD;font-size:18px;cursor:pointer}
+#bHome{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;margin-right:6px}
+#bHome svg{width:21px;height:21px}
 </style>
 </head>
 <body>
@@ -1160,10 +1233,12 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   // ===================================================================
   const KIND = {
     TRAFO: { n: 'Transformador' }, MT: { n: 'Poste primario (MT)' }, BT: { n: 'Poste secundario (BT)' },
-    CAJA: { n: 'Caja / cámara' }, SIN: { n: 'Sin tipificar' }, A8: { n: 'Clandestino (A8)' }, CLI: { n: 'Cliente' }
+    CAJA: { n: 'Caja / cámara' }, SIN: { n: 'Sin tipificar' }, A8: { n: 'Clandestino (A8)' }, CLI: { n: 'Cliente' }, PV: { n: 'Poda verde (PV)' }
   };
   const KPOSTE = ['TRAFO', 'MT', 'BT', 'CAJA', 'SIN'];
   const esCasa = k => k === 'A8' || k === 'CLI';
+  const esPV = k => k === 'PV';
+  const noPoste = k => esCasa(k) || esPV(k);
   const TIPOS = {
     BTT: { n: 'BT trenzada (preensamblada)', c: 'BT trenzada' },
     BTA: { n: 'BT abierta', c: 'BT abierta' },
@@ -1211,6 +1286,16 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     if (k === 'TRAFO') { const s = 1.9 * u; return '<polygon points="' + f2(x) + ',' + f2(y - s) + ' ' + f2(x + s * 1.05) + ',' + f2(y + s * 0.8) + ' ' + f2(x - s * 1.05) + ',' + f2(y + s * 0.8) + '" fill="#000" stroke="#fff" stroke-width="' + f2(sw * 0.8) + '"' + extra + '/>'; }
     if (k === 'MT') return '<circle cx="' + f2(x) + '" cy="' + f2(y) + '" r="' + f2(r) + '" fill="#000" stroke="#fff" stroke-width="' + f2(sw * 0.6) + '"' + extra + '/>';
     if (k === 'BT') return '<circle cx="' + f2(x) + '" cy="' + f2(y) + '" r="' + f2(r) + '" fill="#fff" stroke="#000" stroke-width="' + f2(sw) + '"' + extra + '/><circle cx="' + f2(x) + '" cy="' + f2(y) + '" r="' + f2(0.42 * u) + '" fill="#000"/>';
+    // PV: árbol como en AutoCAD (copa festoneada con tronco al centro) = poda verde
+    if (k === 'PV') {
+      const R = 2.3 * u, n = 9; let d = '';
+      for (let i = 0; i < n; i++) { const a0 = i / n * 2 * Math.PI, a1 = (i + 1) / n * 2 * Math.PI, am = (a0 + a1) / 2;
+        const p0 = [x + R * Math.cos(a0), y + R * Math.sin(a0)], p1 = [x + R * Math.cos(a1), y + R * Math.sin(a1)], c = [x + R * 1.32 * Math.cos(am), y + R * 1.32 * Math.sin(am)];
+        d += (i ? '' : 'M' + f2(p0[0]) + ' ' + f2(p0[1])) + 'Q' + f2(c[0]) + ' ' + f2(c[1]) + ' ' + f2(p1[0]) + ' ' + f2(p1[1]); }
+      return '<path d="' + d + 'Z" fill="#DDEFD9" fill-opacity=".85" stroke="#1E6B2E" stroke-width="' + f2(sw * 0.9) + '" stroke-linejoin="round"' + extra + '/>' +
+        '<circle cx="' + f2(x) + '" cy="' + f2(y) + '" r="' + f2(0.55 * u) + '" fill="none" stroke="#1E6B2E" stroke-width="' + f2(sw * 0.8) + '"/>' +
+        '<path d="M' + f2(x - 1.1 * u) + ' ' + f2(y) + 'H' + f2(x + 1.1 * u) + 'M' + f2(x) + ' ' + f2(y - 1.1 * u) + 'V' + f2(y + 1.1 * u) + '" stroke="#1E6B2E" stroke-width="' + f2(sw * 0.6) + '"/>';
+    }
     if (k === 'CAJA') { const s = 1.25 * u; return '<rect x="' + f2(x - s) + '" y="' + f2(y - s) + '" width="' + f2(2 * s) + '" height="' + f2(2 * s) + '" fill="#000"' + extra + '/>'; }
     if (esCasa(k)) {
       const c = k === 'A8' ? '#D7261E' : '#000', s = 1.5 * u;
@@ -1305,7 +1390,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   function libGuardarActual() {
     if (!ST.pts.length) return;
     const m = libLeer();
-    m[ST.tid] = { id: ST.tid, nombre: nombreTrafo(ST), t: Date.now(), np: ST.pts.filter(p => !esCasa(p.k)).length, ns: ST.seg.length, d: ST };
+    m[ST.tid] = { id: ST.tid, nombre: nombreTrafo(ST), t: Date.now(), np: ST.pts.filter(p => !noPoste(p.k)).length, ns: ST.seg.length, d: ST };
     libEscribir(m);
   }
   function cambio(fn) { HIS.push(JSON.stringify(ST)); if (HIS.length > 200) HIS.shift(); REH = []; fn(); normal(); guardar(); pintar(); }
@@ -1337,7 +1422,16 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   }
   const fm = m => m >= 1000 ? (m / 1000).toFixed(2).replace('.', ',') + ' km' : Math.round(m) + ' m';
 
+  function kindDeSym(sym) {
+    const y = String(sym || '').toLowerCase(); if (!y) return '';
+    if (/triang/.test(y)) return 'TRAFO';
+    if (/block|cube|cubo|box/.test(y)) return 'CAJA';
+    if (/(navaid|circle|dot|c[ií]rculo|punto|oval)/.test(y) && /black|negro/.test(y)) return 'MT';
+    if (/(navaid|circle|dot|c[ií]rculo|punto|oval)/.test(y) && /white|blanco/.test(y)) return 'BT';
+    return '';
+  }
   function kindDe(nombre, sym) {
+    const ks = kindDeSym(sym); if (ks) return ks;
     const n = String(nombre || '').trim().toUpperCase();
     if (/TRAFO|TRANSF|^T\s*[-_]?\d{2,}/.test(n) || /^E\d{3,6}[_\s-]\d+/.test(n) || /TRIANGLE/i.test(sym || '')) return 'TRAFO';
     if (/^(CAJA|CMT|CBT|CAMARA)\b|^C\s*[-_]?\s*\d{1,2}$/.test(n)) return 'CAJA';
@@ -1347,6 +1441,30 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     return 'SIN';
   }
 
+  const NOTA_T = { S: 'SODIO', SOD: 'SODIO', SODIO: 'SODIO', L: 'LED', LED: 'LED', R: 'REFL', REF: 'REFL', REFL: 'REFL', REFLECTOR: 'REFL', MH: 'MH', M: 'MERC', MER: 'MERC', MERCURIO: 'MERC' };
+  function notaGarmin(txt) {
+    const r = { cargas: [], pv: false, resto: '' }; let t = String(txt || '').toUpperCase().replace(/[\r\n]+/g, ' ');
+    t = t.replace(/(^|[^A-Z0-9])(SODIO|SOD|S|LED|L|REFLECTOR|REFL|REF|R|MH|MERCURIO|MER|M)\s*[-:]?\s*(\d{2,4})\s*W(?![A-Z])(?:\s*[X×*]\s*(\d{1,2}))?/g, (m0, pre, k, w, q) => { r.cargas.push(Object.assign({ t: NOTA_T[k], w: +w }, q && +q > 1 ? { q: +q } : {})); return pre + ' '; });
+    t = t.replace(/(^|[^A-Z0-9])PV(?![A-Z0-9])/g, (m0, pre) => { r.pv = true; return pre + ' '; });
+    r.resto = t.replace(/[\s,;.\-]+/g, ' ').trim();
+    return r;
+  }
+  // árbol de poda verde junto al poste (a 3,5 m hacia el lado libre); se mueve como cualquier punto
+  function ponerPV(p, d) {
+    if (!p || ST.pts.some(q => esPV(q.k) && q.pid === p.id)) return null;
+    const k = mPorGrado(p.lat), xyM = q => [q.lon * k.lo, -q.lat * k.la], a = huecoAng(p, xyM, (p.cargas || []).map((c, i) => -Math.PI / 4 + i * 0.7)) + 0.6;
+    d = d || 6;
+    const pv = { id: nid('p'), n: 'PV', lat: p.lat - Math.sin(a) * d / k.la, lon: p.lon + Math.cos(a) * d / k.lo, k: 'PV', pid: p.id, cargas: [], acom: 0, notas: [] };
+    ST.pts.push(pv); return pv;
+  }
+  function aplicarNota(p, txt) {
+    const r = notaGarmin(txt); if (!txt) return;
+    p.ng = String(txt).trim();
+    r.cargas.forEach(c => p.cargas.push(c));
+    const fecha = /^(\d{1,2}[-\/ ]([A-Z]{3}|\d{1,2})[-\/ ]\d{2,4})?\s*(\d{1,2}:\d{2}(:\d{2})?\s*(AM|PM|A\. ?M\.|P\. ?M\.)?)?$/;
+    if (r.resto && r.resto.length > 1 && !fecha.test(r.resto)) (p.notas = p.notas || []).push({ t: r.resto });
+    if (r.pv) ponerPV(p);
+  }
   // ===================================================================
   // IMPORTAR
   // ===================================================================
@@ -1363,12 +1481,12 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     x.querySelectorAll('wpt').forEach(w => {
       const lat = +w.getAttribute('lat'), lon = +w.getAttribute('lon'); if (!isFinite(lat) || !isFinite(lon)) return;
       const tx = s => { const e = w.querySelector(s); return e ? e.textContent.trim() : ''; };
-      nuevos.push({ n: tx('name') || 'Punto', lat, lon, sym: tx('sym') });
+      nuevos.push({ n: tx('name') || 'Punto', lat, lon, sym: tx('sym'), nota: tx('cmt') || tx('desc') });
     });
     x.querySelectorAll('Placemark').forEach(pm => {
       const c = pm.querySelector('Point coordinates'); if (!c) return;
       const [lon, lat] = c.textContent.trim().split(/[\s,]+/).map(Number); if (!isFinite(lat) || !isFinite(lon)) return;
-      const nm = pm.querySelector('name'); nuevos.push({ n: nm ? nm.textContent.trim() : 'Punto', lat, lon, sym: '' });
+      const nm = pm.querySelector('name'), ds = pm.querySelector('description'); nuevos.push({ n: nm ? nm.textContent.trim() : 'Punto', lat, lon, sym: '', nota: ds ? ds.textContent.replace(/<[^>]+>/g, ' ').trim() : '' });
     });
     if (!nuevos.length) throw new Error('No encontré puntos en ' + archivo);
     let ag = 0, rep = 0;
@@ -1383,7 +1501,8 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       }
       nuevos.forEach(q => {
         if (ST.pts.some(p => p.n === q.n && Math.abs(p.lat - q.lat) < 1e-7 && Math.abs(p.lon - q.lon) < 1e-7)) { rep++; return; }
-        ST.pts.push({ id: nid('p'), n: q.n, lat: q.lat, lon: q.lon, k: kindDe(q.n, q.sym), cargas: [], acom: 0 }); ag++;
+        const np = { id: nid('p'), n: q.n, lat: q.lat, lon: q.lon, k: kindDe(q.n, q.sym), cargas: [], acom: 0, notas: [] }; ST.pts.push(np); ag++;
+        if (q.nota) aplicarNota(np, q.nota);
       });
     });
     encuadrar();
@@ -2256,6 +2375,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
         out.car += g0 + '<line x1="' + f2(q.x0) + '" y1="' + f2(q.y0) + '" x2="' + f2(q.x1) + '" y2="' + f2(q.y1) + '" stroke="#000" stroke-width="' + f2(0.25 * us) + '"/>' + symCarga(cg.t, q.sx, q.sy, us) + g1;
         if (op.toques && op.arrastre === p.id) { const hd = Math.max(Math.hypot(q.sx - c[0], q.sy - c[1]), 30), hx = c[0] + q.ex * hd, hy = c[1] + q.ey * hd; out.asa += '<line x1="' + f2(q.sx) + '" y1="' + f2(q.sy) + '" x2="' + f2(hx) + '" y2="' + f2(hy) + '" stroke="#1F6FB2" stroke-width="1.5" stroke-dasharray="3 3"/><circle data-c="' + p.id + '|' + i + '" cx="' + f2(hx) + '" cy="' + f2(hy) + '" r="' + Math.max(13, 2.2 * us) + '" fill="rgba(31,111,178,.16)" stroke="#1F6FB2" stroke-width="2"/>'; }
       });
+      if (esPV(p.k) && p.pid) { const q = P(p.pid); if (q) { const a = xy(q); out.car += g0 + '<line x1="' + f2(a[0]) + '" y1="' + f2(a[1]) + '" x2="' + f2(c[0]) + '" y2="' + f2(c[1]) + '" stroke="#1E6B2E" stroke-width="' + f2(0.22 * us) + '" stroke-dasharray="' + f2(0.9 * us) + ' ' + f2(0.6 * us) + '"/>' + g1; } }
       if (op.sel === p.id) out.sel += '<circle cx="' + f2(c[0]) + '" cy="' + f2(c[1]) + '" r="' + f2(Math.max(2.6 * us, 13)) + '" fill="#F2C230" fill-opacity=".45" stroke="#0F2A3D" stroke-width="' + f2(Math.max(0.35 * us, 2)) + '"/>';
       out.pts += g0 + symPunto(p.k, c[0], c[1], us) + g1;
       // letrero: número + KVA + cargas (iguales se suman) + notas (las rojas en rojo) + acometidas
@@ -2481,6 +2601,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   function tocarPunto(p) {
     if (!p) return;
     if (MODO === 'mover') { SEL = p.id; redibujar(); return aviso('Arrastra ' + p.n + ' o toca el mapa donde va', 2200); }
+    if (esPV(p.k) && MODO !== 'mover') return hojaPV(p);
     if (MODO === 'casa' && CASA) {
       if (esCasa(p.k)) return aviso('Toca el POSTE al que está conectado');
       const c = CASA; CASA = null;
@@ -2545,6 +2666,8 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       '<div class="notas">' + p.notas.map((n, i) => '<span class="cg' + (n.r ? ' r' : '') + '">' + esc(n.t) + '<button data-rn="' + i + '" aria-label="Quitar nota">' + ic('x', 14) + '</button></span>').join('') + '</div>' +
       '<div class="nota-in"><input id="nT" placeholder="Ej: POSTE DESPOLOMADO" autocomplete="off"><button class="rojo' + (hojaPunto.rojo ? ' on' : '') + '" data-roj><i></i>Rojo</button><button class="ok" data-on aria-label="Agregar nota">' + ic('plus') + '</button></div>' +
       '<div class="pres">' + NOTAS_RAP.map((n, i) => '<button class="' + (n.r ? 'r' : '') + '" data-np="' + i + '">' + esc(n.t) + '</button>').join('') + '</div>' +
+      (!casa ? '<div class="acc" style="margin-top:8px"><button data-pv>' + (ST.pts.some(q => esPV(q.k) && q.pid === p.id) ? '🌳 Quitar poda verde (PV)' : '🌳 Poda verde (PV)') + '</button></div>' : '') +
+      (p.ng ? '<div class="inf">Nota del Garmin: <b>' + esc(p.ng) + '</b></div>' : '') +
       '<div class="acc"><button data-mv>' + ic('move', 18) + 'Mover</button>' + (p.k === 'TRAFO' ? '<button class="pri" data-a>' + ic('zap', 18) + 'Alcance</button>' : '') + '<button data-cp>' + ic('copy', 18) + 'Coord.</button><button class="bad" data-del aria-label="Borrar">' + ic('trash', 18) + '</button></div>' +
       '<div class="garm"><span class="gl">GARMIN</span><b>' + aGarmin(p.lat, p.lon) + '</b><button data-cg>' + ic('copy', 15) + 'Copiar</button></div>' +
       (p.lat0 != null ? '<div class="garm orig"><span class="gl">ORIGINAL</span><span>' + aGarmin(p.lat0, p.lon0) + ' · movido <b>' + fm(metros({ lat: p.lat0, lon: p.lon0 }, p)) + '</b></span><button data-org>' + ic('undo', 15) + 'Volver</button></div>' : '') +
@@ -2571,12 +2694,31 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     H.querySelector('[data-mv]').onclick = () => { cerrarHoja(); modo('mover'); SEL = p.id; redibujar(); };
     H.querySelector('[data-cp]').onclick = () => copiar(p.lat.toFixed(7) + ', ' + p.lon.toFixed(7));
     H.querySelector('[data-cg]').onclick = () => copiar(aGarmin(p.lat, p.lon));
+    const bpv = H.querySelector('[data-pv]'); if (bpv) bpv.onclick = () => {
+      const ya = ST.pts.find(q => esPV(q.k) && q.pid === p.id);
+      cambio(() => { if (ya) ST.pts = ST.pts.filter(q => q.id !== ya.id); else ponerPV(P(p.id)); });
+      hojaPunto(P(p.id)); aviso(ya ? 'Poda verde quitada' : 'Poda verde puesta: muévela con «Mover» si no quedó en su sitio', 2600);
+    };
     const org = H.querySelector('[data-org]'); if (org) org.onclick = () => { cambio(() => { const q = P(p.id); q.lat = q.lat0; q.lon = q.lon0; delete q.lat0; delete q.lon0; delete q.mov; }); hojaPunto(P(p.id)); aviso('Volvió a la coordenada original del Garmin'); };
     H.querySelector('[data-del]').onclick = () => {
       if (tramos.length && !confirm('Se borra el punto y sus ' + tramos.length + ' tramo(s). ¿Seguir?')) return;
-      cambio(() => { ST.pts = ST.pts.filter(x => x.id !== p.id); ST.seg = ST.seg.filter(s => s.a !== p.id && s.b !== p.id); });
+      cambio(() => { ST.pts = ST.pts.filter(x => x.id !== p.id && x.pid !== p.id); ST.seg = ST.seg.filter(s => s.a !== p.id && s.b !== p.id); });
       cerrarHoja();
     };
+  }
+  function hojaPV(p) {
+    SEL = p.id; redibujar();
+    const q = p.pid ? P(p.pid) : null;
+    $('#hoja').innerHTML = '<div class="hd"><span class="sy">' + puntoMuestra('PV', 30) + '</span><b class="tt">Poda verde (PV)</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div>' +
+      '<div class="inf">Poste: <b>' + esc(q ? q.n : 'sin poste') + '</b>' + (q ? ' · a ' + fm(metros(q, p)) : '') + '</div>' +
+      '<div class="garm"><span class="gl">GARMIN</span><b>' + aGarmin(p.lat, p.lon) + '</b><button data-cg>' + ic('copy', 15) + 'Copiar</button></div>' +
+      '<div class="acc"><button data-mv>' + ic('move', 18) + 'Mover</button><button class="bad" data-del aria-label="Borrar">' + ic('trash', 18) + '</button></div>';
+    abrirHoja(true); verArriba(p);
+    const H = $('#hoja');
+    H.querySelector('[data-c]').onclick = cerrarHoja;
+    H.querySelector('[data-cg]').onclick = () => copiar(aGarmin(p.lat, p.lon));
+    H.querySelector('[data-mv]').onclick = () => { cerrarHoja(); modo('mover'); SEL = p.id; redibujar(); };
+    H.querySelector('[data-del]').onclick = () => { cambio(() => { ST.pts = ST.pts.filter(x => x.id !== p.id); }); cerrarHoja(); aviso('Poda verde borrada'); };
   }
   // agregar luminaria / otra carga
   function hojaCarga(p, sel) {
@@ -2677,7 +2819,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     $$('#tipos [data-tp]').forEach(b => b.onclick = () => { TIPO = b.dataset.tp; try { localStorage.setItem('redvcr_tipo', TIPO); } catch (e) { } pintarBarra(); });
     const f = $('#tipos [data-fin]'); if (f) f.onclick = () => { CUR = null; pintar(); };
     const mt = ST.seg.filter(s => esRed(s.t)).reduce((x, s) => x + largo(s), 0);
-    $('#cnt').textContent = ST.pts.filter(p => !esCasa(p.k)).length + ' postes · ' + fm(mt) + ' de red';
+    $('#cnt').textContent = ST.pts.filter(p => !noPoste(p.k)).length + ' postes · ' + fm(mt) + ' de red';
   }
   $$('[data-modo]').forEach(b => b.onclick = () => modo(MODO === b.dataset.modo && b.dataset.modo !== 'ver' ? 'ver' : b.dataset.modo));
   $('#bUndo').onclick = deshacer; $('#bRedo').onclick = rehacer;
@@ -2757,7 +2899,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     $('#hoja').innerHTML = '<div class="hd"><b class="tt">' + ic('save') + 'Mis trafos</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div>' +
       '<div class="acc" style="margin-top:0"><button class="pri" data-tn>' + ic('filenew', 18) + 'Trafo nuevo</button><button data-ti>' + ic('import', 18) + 'Cargar archivo de trafo</button></div>' +
       '<div class="tip">' + ic('info', 16) + '<span>Cada trafo se guarda solo en este equipo mientras lo dibujas, también sin internet. Para pasarlo a otro celular o al PC usa <b>Exportar</b> y ábrelo allá con «Cargar archivo de trafo».</span></div>' +
-      (l.length ? '<div class="trl">' + l.map(x => '<div class="tri' + (x.id === ST.tid ? ' on' : '') + '"><button class="trn" data-to="' + x.id + '"><b>' + esc(x.nombre) + '</b><span>' + x.np + ' postes · ' + x.ns + ' tramos · ' + haceCuanto(x.t) + (x.id === ST.tid ? ' · <i>abierto</i>' : '') + '</span></button>' +
+      (l.length ? '<div class="trl">' + l.map(x => '<div class="tri' + (x.id === ST.tid ? ' on' : '') + '"><button class="trn" data-to="' + x.id + '"><b>' + esc(x.nombre) + '</b><span>' + x.np + ' postes · ' + x.ns + ' tramos · ' + haceCuanto(x.t) + (x.d.plano && x.d.plano.pdf ? ' · 📄 PDF' : '') + (x.id === ST.tid ? ' · <i>abierto</i>' : '') + '</span></button>' +
         '<button class="trb" data-tx="' + x.id + '" title="Exportar (archivo para otro equipo)" aria-label="Exportar">' + ic('download', 18) + '</button><button class="trb bad" data-td="' + x.id + '" title="Borrar" aria-label="Borrar">' + ic('trash', 18) + '</button></div>').join('') + '</div>'
         : '<div class="inf">Todavía no hay trafos guardados. Carga los puntos del Garmin o escríbelos y quedan aquí.</div>');
     abrirHoja();
@@ -2994,7 +3136,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   }
   function panelLeyenda() {
     $('#hoja').innerHTML = '<div class="hd"><b class="tt">' + ic('compass') + 'Convenciones</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div>' +
-      '<div class="ley">' + ['TRAFO', 'MT', 'BT', 'CAJA', 'A8', 'CLI'].map(k => '<span>' + puntoMuestra(k, 22) + KIND[k].n + '</span>').join('') + '</div>' +
+      '<div class="ley">' + ['TRAFO', 'MT', 'BT', 'CAJA', 'A8', 'CLI', 'PV'].map(k => '<span>' + puntoMuestra(k, 22) + KIND[k].n + '</span>').join('') + '</div>' +
       '<div class="ley">' + TRED.concat(['ACO', 'A8L']).map(t => '<span>' + lineaMuestra(t, 46, 14, 3) + TIPOS[t].n + '</span>').join('') +
       '<span><svg viewBox="0 0 46 14" width="46" height="14">' + symPunto('BT', 6, 7, 3) + '<line x1="13" y1="2.5" x2="13" y2="11.5" stroke="#000" stroke-width="1.2"/>' + trazoRed('BTA', 12, 7, 44, 7, 3) + '</svg>Terminal (fin de línea o donde termina una red y sigue otra)</span></div>' +
       '<div class="ley">' + Object.keys(CARGAS).filter(t => t === 'SODIO' || !CARGAS[t].lum).map(t => '<span>' + cargaMuestra(t, 22) + (t === 'SODIO' ? 'Luminaria (sodio, LED, MH, reflector…) + nota' : CARGAS[t].n) + '</span>').join('') + '</div>';
@@ -3010,7 +3152,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     const M = 6, tb = Math.max(30, Math.min(40, H * 0.12));
     return { W, H, M, tb, mx: M, my: M, mw: W - 2 * M, mh: H - 2 * M - tb };
   }
-  function puntosPlano() { const ids = ALC ? ALC.p : null; return ST.pts.filter(p => !ids || ids.has(p.id)); }
+  function puntosPlano() { const ids = ALC ? ALC.p : null; return ST.pts.filter(p => !ids || ids.has(p.id) || (esPV(p.k) && ids.has(p.pid))); }
   // puntos que mandan el encuadre: el alcance del trafo (si hay trafo con red), si no, todos
   function puntosEncuadre() {
     if (ALC) return puntosPlano();
@@ -3056,7 +3198,8 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       '<div class="fila"><label>Dibujó</label><input id="pD" value="' + esc(pl.dib || '') + '"></div>' +
       '<div class="fila"><label>Gestor</label><input id="pG" value="' + esc(pl.gest || '') + '"></div>' +
       '<div class="fila"><label>Encabezado</label><input id="pH" value="' + esc(pl.enc || 'Detección y Macromedición · Recuperación de Pérdidas') + '"></div></details>' +
-      '<div class="acc"><button class="pri" style="flex:1 1 100%" data-pdf>' + ic('download', 18) + 'Generar PDF</button></div>';
+      '<div class="acc"><button class="pri" style="flex:1 1 100%" data-pdf>' + ic('download', 18) + 'Generar PDF</button><button data-svg>' + ic('file', 18) + 'Plano editable (SVG)</button><button data-ed>' + ic('save', 18) + 'Dibujo editable (.redvcr)</button></div>' +
+      '<div class="inf">El dibujo queda guardado y editable en «Mis trafos» después de imprimir. «Plano editable» abre en Illustrator, Inkscape o CorelDRAW.</div>';
     abrirHoja(true);
     const H = $('#hoja');
     H.querySelector('details').ontoggle = e => { hojaPlano.abierto = e.target.open; };
@@ -3073,6 +3216,8 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     H.querySelector('[data-tpap]').onclick = () => tamanoPapel();
     H.querySelector('[data-c]').onclick = () => { VERMARCO = false; cerrarHoja(); redibujar(); };
     H.querySelector('[data-pdf]').onclick = async () => { lee(); try { await generarPDF(); } catch (e) { alert('No se pudo generar el plano: ' + (e.message || e)); } };
+    H.querySelector('[data-svg]').onclick = async () => { lee(); try { const { f, svg } = await svgPlano(); bajar('PLANO_' + nombreArchivo().replace(/^RED_/, '') + '_1-' + f.N + '_EDITABLE.svg', new Blob([svg], { type: 'image/svg+xml' })); } catch (e) { alert('No se pudo armar el plano: ' + (e.message || e)); } };
+    H.querySelector('[data-ed]').onclick = () => { libGuardarActual(); bajar(nombreArchivo() + '.redvcr.json', JSON.stringify(ST), 'application/json'); };
     // que el recuadro se vea entero
     const f = marcoPlano(); if (f) { const b = L.latLngBounds(f.esq.map(q => L.latLng(q[0], q[1]))); if (!map.getBounds().contains(b)) map.fitBounds(b, { paddingTopLeft: [20, 20], paddingBottomRight: ES_MOVIL() ? [20, map.getSize().y * 0.38] : [460, 20] }); }
   }
@@ -3098,7 +3243,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     if (CAPAS.vias) { const vv = viasPl.concat(viasCat()); if (vv.length) cat += dibujarVias(xy, 1.3, [g.mx, g.my, g.mx + g.mw, g.my + g.mh], vv); }
     ST.plano._fuente = [(ST.plano.fondo || 'calles') === 'blanco' ? '' : (ST.plano.fondo || 'calles') === 'calles' ? BASES.calles.at : BASES[BASE].at, fuente === 'cali' ? 'Catastro Cali (IDESC)' : fuente === 'igac' ? 'Catastro IGAC' : '', CATBS.filter(c => c.on && c.D).map(c => 'Catastro ' + c.nombre).join(' + '), CATF && CATF.on && CATI ? 'Catastro: ' + CATF.nombre.slice(0, 30) : ''].filter(Boolean).join(' + ');
     // tabla NODO / CANT ACOM
-    const postes = puntosPlano().filter(p => !esCasa(p.k) && p.k !== 'TRAFO' && p.k !== 'CAJA' && p.acom > 0);
+    const postes = puntosPlano().filter(p => !noPoste(p.k) && p.k !== 'TRAFO' && p.k !== 'CAJA' && p.acom > 0);
     const fsT = 2.5, pT = 1.2, filas = Math.max(postes.length, 8), th = 4.2;
     const w1 = Math.min(46, Math.max(anchoTxt('NODO', fsT, 700), ...postes.map(p => anchoTxt(p.n, fsT, 400))) + 2 * pT), w2 = anchoTxt('CANT ACOM', fsT, 700) + 2 * pT, tw = w1 + w2;
     const nx = g.mx + g.mw - 16, ny = g.my + 15;
@@ -3120,7 +3265,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(s) + '"' + (b ? ' font-weight="700"' : '') + (a ? ' text-anchor="' + a + '"' : '') + '>' + esc(t) + '</text>';
     };
     const usados = new Set(ST.seg.filter(s => !ALC || ALC.s.has(s.id)).map(s => s.t)), kUsados = new Set(puntosPlano().map(p => p.k)), cUsadas = new Set(); puntosPlano().forEach(p => p.cargas.forEach(c => cUsadas.add(CARGAS[c.t] && CARGAS[c.t].lum ? 'SODIO' : c.t)));
-    const leyItems = [].concat(['TRAFO', 'MT', 'BT', 'CAJA', 'A8', 'CLI'].filter(k => kUsados.has(k)).map(k => ({ s: symPunto(k, 0, 0, 0.95), t: k === 'MT' ? 'Poste primario existente' : k === 'BT' ? 'Poste secundario existente' : k === 'TRAFO' ? 'Transformador existente' : KIND[k].n })),
+    const leyItems = [].concat(['TRAFO', 'MT', 'BT', 'CAJA', 'A8', 'CLI', 'PV'].filter(k => kUsados.has(k)).map(k => ({ s: symPunto(k, 0, 0, 0.95), t: k === 'MT' ? 'Poste primario existente' : k === 'BT' ? 'Poste secundario existente' : k === 'TRAFO' ? 'Transformador existente' : KIND[k].n })),
       [...cUsadas].map(t => ({ s: symCarga(t, 0, 0, 0.8), t: t === 'SODIO' ? 'Luminaria existente' : (CARGAS[t] || CARGAS.OTRA || { n: t }).n })),
       TRED.concat(['ACO', 'A8L']).filter(t => usados.has(t)).map(t => ({ s: trazoRed(t, -4, 0, 4, 0, 0.9), t: TIPOS[t].n })),
       TRED.some(t => usados.has(t)) ? [{ s: '<line x1="-4" y1="0" x2="3" y2="0" stroke="#000" stroke-width="0.27"/><line x1="3" y1="-1" x2="3" y2="1" stroke="#000" stroke-width="0.34"/>', t: 'Terminal de red' }] : []);
@@ -3178,6 +3323,8 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     const pdf = pdfDeJpeg(new Uint8Array(await jpg.arrayBuffer()), W, H, g.W / 25.4 * 72, g.H / 25.4 * 72);
     bajar('PLANO_' + nombreArchivo().replace(/^RED_/, '') + '_1-' + f.N + '.pdf', new Blob([pdf], { type: 'application/pdf' }));
     window.__ultimoPlanoSVG = svg;
+    ST.plano.pdf = Date.now(); guardar(); libGuardarActual();
+    setTimeout(() => aviso('Plano listo. El dibujo sigue EDITABLE en «Mis trafos»: si quedó un dato mal, ábrelo, corrígelo y vuelve a generar el PDF', 6000), 1500);
   }
   // PDF mínimo con la imagen del plano a tamaño real (imprimir al 100 %)
   function pdfDeJpeg(jpg, w, h, pw, ph) {
@@ -3223,9 +3370,11 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     return s + '</Folder></Document></kml>\n';
   }
   function aGPX() {
-    const SYM = { TRAFO: 'Triangle, Blue', MT: 'Navaid, Red', BT: 'Navaid, Black', CAJA: 'Block, Blue', SIN: 'Flag, Blue', A8: 'Residence', CLI: 'Residence' };
+    const SYM = { TRAFO: 'Triangle, Blue', MT: 'Navaid, Black', BT: 'Navaid, White', CAJA: 'Block, Blue', SIN: 'Flag, Blue', A8: 'Residence', CLI: 'Residence', PV: 'Flag, Green' };
+    const LET = { SODIO: 'S', LED: 'L', REFL: 'R', MH: 'MH', MERC: 'M' };
+    const notaG = p => p.cargas.filter(c => LET[c.t]).map(c => LET[c.t] + ' ' + (c.w || '') + 'W' + ((c.q || 1) > 1 ? ' X' + c.q : '')).concat(ST.pts.some(q => esPV(q.k) && q.pid === p.id) ? ['PV'] : []).join(' ');
     let s = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Red VCR" xmlns="http://www.topografix.com/GPX/1/1">\n';
-    ST.pts.forEach(p => s += '<wpt lat="' + p.lat + '" lon="' + p.lon + '"><name>' + xe(p.n) + '</name><desc>' + xe([KIND[p.k].n].concat(p.cargas.map(notaCarga)).join(' · ')) + '</desc><sym>' + SYM[p.k] + '</sym></wpt>\n');
+    ST.pts.filter(p => !esPV(p.k)).forEach(p => s += '<wpt lat="' + p.lat + '" lon="' + p.lon + '"><name>' + xe(p.n) + '</name>' + (notaG(p) ? '<cmt>' + xe(notaG(p)) + '</cmt>' : '') + '<desc>' + xe([KIND[p.k].n].concat(p.cargas.map(notaCarga)).join(' · ')) + '</desc><sym>' + SYM[p.k] + '</sym></wpt>\n');
     ST.seg.forEach(g => { const a = P(g.a), b = P(g.b); if (!a || !b) return; s += '<trk><name>' + xe(TIPOS[g.t].n + ' ' + a.n + '-' + b.n) + '</name><type>' + xe(TIPOS[g.t].n) + '</type><trkseg><trkpt lat="' + a.lat + '" lon="' + a.lon + '"/><trkpt lat="' + b.lat + '" lon="' + b.lon + '"/></trkseg></trk>\n'; });
     return s + '</gpx>\n';
   }
@@ -3267,6 +3416,264 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   ponerBase(BASE);
   pintar();
   if (ST.pts.length) encuadrar();
+})();
+</script>
+<script>/* ===== DETECCIÓN VCR · pantalla de inicio, temas y módulos de cálculo ===== */
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const SVG = {
+    zap: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    red: '<circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7 6h10M6.2 7.9l4.6 8.2M17.8 7.9l-4.6 8.2"/>',
+    kwh: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    tc: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M2 12h3M19 12h3"/>',
+    cable: '<path d="M4 4c8 0 4 16 16 16"/><circle cx="4" cy="4" r="2"/><circle cx="20" cy="20" r="2"/><path d="M14 6h6M17 3v6"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'
+  };
+  const ic = n => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + SVG[n] + '</svg>';
+  const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+  const num = v => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) ? x : 0; };
+  const fmt = (x, d) => (+x).toLocaleString('es-CO', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+
+  // ---------------- TEMAS ----------------
+  const TEMAS = window.DV_TEMAS || {};
+  const NOMBRES = { naranja: ['Naranja y gris', 'linear-gradient(135deg,#FF8A1F,#2A2E33)'], verde: ['Verde EMCALI', 'linear-gradient(135deg,#7AC143,#121820)'], vino: ['Vinotinto', 'linear-gradient(135deg,#C8374F,#2A1C20)'], azul: ['Azul noche', 'linear-gradient(135deg,#2F95EA,#172338)'] };
+  const META = { naranja: '#2A2E33', verde: '#1B2420', vino: '#2A1C20', azul: '#172338' };
+  function ponerTema(t) {
+    if (!TEMAS[t]) t = 'naranja';
+    const st = document.getElementById('emcali'); if (st && TEMAS[t]) st.textContent = TEMAS[t];
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = META[t];
+    document.documentElement.dataset.tema = t; ls.set('dvcr_tema', t);
+    document.querySelectorAll('.dvTema').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  }
+
+  // ---------------- DATOS ----------------
+  // Tabla de TC por transformador (tabla de la empresa)
+  const TC_TRAFO = [
+    [25, 2, 'Residencial', 240, 104, '100/5', 20], [37.5, 2, 'Residencial', 240, 156, '150/5', 30], [50, 2, 'Residencial', 240, 208, '200/5', 40], [75, 2, 'Residencial', 240, 313, '300/5', 60],
+    [30, 3, 'Residencial', 220, 79, '100/5', 20], [45, 3, 'Residencial', 220, 118, '150/5', 20], [50, 3, 'Residencial', 220, 131, '150/5', 30], [75, 3, 'Residencial', 220, 197, '200/5', 40],
+    [112.5, 3, 'Residencial', 220, 296, '300/5', 60], [125, 3, 'Residencial', 220, 328, '400/5', 80], [150, 3, 'Residencial', 220, 394, '400/5', 80], [225, 3, 'Residencial', 220, 591, '600/5', 120],
+    [300, 3, 'Residencial', 220, 788, '800/5', 120], [400, 3, 'Residencial', 220, 1051, '1200/5', 240], [500, 3, 'Residencial', 220, 1314, '1500/5', 300], [630, 3, 'Residencial', 220, 1655, '1800/5', 360],
+    [225, 3, 'Industrial', 440, 296, '300/5', 'Definir'], [400, 3, 'Industrial', 440, 525, '600/5', 'Definir'], [500, 3, 'Industrial', 440, 657, '800/5', 'Definir']
+  ];
+  // NTC 5019 (2007) Tabla 10 · TC para medición semidirecta: [desde, hasta, TC]
+  const TCS = ['100/5', '150/5', '200/5', '300/5', '400/5', '500/5', '600/5', '800/5', '1000/5', '1200/5', '1600/5'];
+  const NTC = {
+    '120/240': { n: '120/240 V (bifásico)', f: 2, v: 240, r: [[19, 28], [29, 43], [44, 57], [58, 86], [87, 108], [109, 129], [130, 172], [173, 216], [217, 259], [260, 311], [312, 438]] },
+    '3x120/208': { n: '3×120/208 V', f: 3, v: 208, r: [[28, 43], [44, 65], [66, 86], [87, 129], [130, 162], [163, 194], [195, 259], [260, 324], [325, 389], [390, 467], [468, 648]] },
+    '3x127/220': { n: '3×127/220 V', f: 3, v: 220, r: [[30, 45], [46, 68], [69, 91], [92, 137], [138, 182], [183, 228], [229, 274], [275, 365], [366, 457], [458, 548], [549, 731]] },
+    '3x254/440': { n: '3×254/440 V', f: 3, v: 440, r: [[60, 91], [92, 137], [138, 183], [184, 274], [275, 365], [366, 457], [458, 548], [549, 731], [732, 914], [915, 1097], [1098, 1463]] }
+  };
+  // Recuperación de energía por calibre (tabla COBRE / ALUMINIO): [AMP máx, código, calibre, AMP, R, C, O, I]
+  const TABLA = {
+    COBRE: [[15, '12', '14', 3.75, 49, 97, 52, 130], [20, '9', '12', 5, 65, 130, 69, 173], [30, '8', '10', 7.5, 97, 194, 104, 259], [40, '4', '8', 10, 130, 259, 138, 346], [55, '3', '6', 13.75, 173, 356, 190, 475],
+      [70, '2', '4', 17.5, 227, 454, 242, 605], [85, '', '3', 21.25, 275, 551, 294, 734], [95, '1', '2', 23.75, 308, 616, 328, 821], [110, '', '1', 27.5, 356, 713, 380, 950], [125, '5', '1/0', 31.25, 405, 810, 432, 1080],
+      [145, '6', '2/0', 36.25, 470, 940, 501, 1253], [165, '', '3/0', 41.25, 535, 1069, 570, 1426], [195, '4', '4/0', 48.75, 632, 1264, 674, 1685]],
+    ALUMINIO: [[15, '12', '14', 3.75, 49, 97, 52, 130], [20, '9', '12', 5, 65, 130, 69, 173], [25, '8', '10', 6.25, 81, 162, 86, 216], [35, '4', '8', 8.75, 113, 227, 121, 302], [40, '3', '6', 10, 130, 259, 138, 346],
+      [55, '2', '4', 13.75, 178, 356, 190, 475], [65, '', '3', 16.25, 211, 421, 225, 562], [75, '1', '2', 18.75, 243, 486, 259, 648], [85, '', '1', 21.25, 275, 551, 294, 734], [100, '5', '1/0', 25, 324, 648, 346, 864],
+      [115, '6', '2/0', 28.75, 373, 745, 397, 994], [130, '', '3/0', 32.5, 421, 842, 449, 1123], [150, '4', '4/0', 37.5, 486, 972, 518, 1296]]
+  };
+  const FU = [['R', 'Residencial', 0.15], ['C', 'Comercial', 0.3], ['O', 'Oficial', 0.16], ['I', 'Industrial', 0.4]];
+
+  // ---------------- PANTALLA DE INICIO ----------------
+  const ini = document.createElement('div'); ini.id = 'dvIni';
+  ini.innerHTML =
+    '<div class="dvTop"><div class="dvLogo">' + ic('zap') + '</div><div><h1>DETECCIÓN <em>VCR</em></h1><p>PÉRDIDAS DE ENERGÍA · MACROMEDICIÓN</p></div></div>' +
+    '<div class="dvGrid">' +
+    '<button class="dvCard big" data-m="red"><div class="ci">' + ic('red') + '</div><div style="display:flex;flex-direction:column;gap:6px"><b>Dibujar la red</b><span>Puntos del Garmin, red MT/BT/alumbrado, luminarias, poda verde y plano a escala en PDF</span></div></button>' +
+    '<button class="dvCard" data-m="kwh"><div class="ci">' + ic('kwh') + '</div><b>Energía por recuperar</b><span>Con las corrientes medidas y el F.U.</span></button>' +
+    '<button class="dvCard" data-m="tc"><div class="ci">' + ic('tc') + '</div><b>TC por transformador</b><span>Por kVA o por corriente (NTC 5019)</span></button>' +
+    '<button class="dvCard" data-m="tab"><div class="ci">' + ic('cable') + '</div><b>Recuperación por tabla</b><span>Cobre y aluminio por calibre</span></button>' +
+    '</div>' +
+    '<div class="dvTemas"><h3>COLOR DE LA APLICACIÓN</h3><div class="row">' + Object.keys(NOMBRES).filter(t => TEMAS[t]).map(t => '<button class="dvTema" data-t="' + t + '"><i style="background:' + NOMBRES[t][1] + '"></i>' + NOMBRES[t][0] + '</button>').join('') + '</div></div>' +
+    '<div class="dvPie">Detección VCR · v4.0</div>';
+  document.body.appendChild(ini);
+  ini.querySelectorAll('.dvTema').forEach(b => b.onclick = () => ponerTema(b.dataset.t));
+  ini.querySelectorAll('.dvCard').forEach(b => b.onclick = () => abrir(b.dataset.m));
+  ponerTema(ls.get('dvcr_tema', 'naranja'));
+
+  // botón casa en la barra de Red VCR
+  const hd = document.querySelector('header');
+  if (hd) {
+    const bh = document.createElement('button'); bh.id = 'bHome'; bh.title = 'Inicio'; bh.setAttribute('aria-label', 'Inicio'); bh.innerHTML = ic('home');
+    bh.onclick = () => inicio(); hd.insertBefore(bh, hd.firstChild);
+    const sm = hd.querySelector('.lg small'); if (sm) sm.textContent = 'DETECCIÓN VCR';
+  }
+  document.title = 'Detección VCR';
+
+  let ACT = '';
+  function inicio() { document.querySelectorAll('.dvMod.on').forEach(m => m.classList.remove('on')); ini.classList.remove('off'); ACT = ''; }
+  function abrir(m) {
+    ACT = m;
+    if (m === 'red') { ini.classList.add('off'); try { window.dispatchEvent(new Event('resize')); } catch (e) { } return; }
+    const el = MODS[m](); ini.classList.add('off'); el.classList.add('on'); el.scrollTop = 0;
+  }
+  window.DV_inicio = inicio; window.DV_abrir = abrir;
+  function panel(id, titulo, html) {
+    let el = document.getElementById(id);
+    if (!el) { el = document.createElement('div'); el.id = id; el.className = 'dvMod'; document.body.appendChild(el); }
+    el.innerHTML = '<div class="dvBar"><button data-back aria-label="Volver">' + ic('back') + '</button><b>' + titulo + '</b></div><div class="dvBody">' + html + '</div>';
+    el.querySelector('[data-back]').onclick = inicio;
+    return el;
+  }
+  const seg = (nombre, ops, sel) => '<div class="dvSeg" data-seg="' + nombre + '">' + ops.map(o => '<button data-v="' + o[0] + '"' + (String(o[0]) === String(sel) ? ' class="on"' : '') + '>' + o[1] + '</button>').join('') + '</div>';
+  function enSeg(el, fn) { el.querySelectorAll('.dvSeg').forEach(s => s.querySelectorAll('button').forEach(b => b.onclick = () => { s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fn(s.dataset.seg, b.dataset.v); })); }
+
+  // ---------------- 1. ENERGÍA POR RECUPERAR ----------------
+  const E = ls.get('dvcr_kwh', { t: 'MONO', i: ['', '', ''], fu: '', meses: '1', lista: [] });
+  function modKwh() {
+    const el = panel('dvKwh', 'Energía por recuperar',
+      '<div class="dvBox"><h4>TIPO DE CARGA</h4>' + seg('t', [['MONO', 'Monofásica'], ['BI', 'Bifásica'], ['TRI', 'Trifásica']], E.t) +
+      '<div class="dvIn" id="kI"></div></div>' +
+      '<div class="dvBox"><h4>FACTOR DE UTILIZACIÓN (F.U.)</h4><div class="dvIn"><label>F.U.<input id="kFu" inputmode="decimal" placeholder="0,15" value="' + E.fu + '"></label><label>Meses a recuperar<input id="kMes" inputmode="decimal" value="' + E.meses + '"></label></div>' +
+      '<div class="dvChips" id="kCh">' + FU.map(f => '<button data-fu="' + f[2] + '">' + f[0] + ' · ' + f[1] + ' ' + String(f[2]).replace('.', ',') + '</button>').join('') + '</div></div>' +
+      '<div class="dvRes" id="kRes"></div>' +
+      '<div class="dvRow"><input id="kDesc" placeholder="Descripción (ej. local 2, bomba…)" style="flex:1;min-width:150px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);color:#fff;border-radius:11px;padding:11px 10px;font:inherit"><button class="dvBtn pri" id="kAdd">＋ Agregar a la lista</button></div>' +
+      '<div class="dvBox dvLista" id="kLis"></div>' +
+      '<div class="dvNota"><b>Fórmulas:</b> monofásica P = 120 × I × 0,9 · bifásica P = 220 × (I1+I2)/2 × 0,9 · trifásica P = 220 × (I1+I2+I3)/3 × 0,9 × √3 · <b>kWh/mes = P × F.U. × 720 / 1000</b></div>');
+    const nI = () => E.t === 'MONO' ? 1 : E.t === 'BI' ? 2 : 3;
+    function pintaI() {
+      el.querySelector('#kI').innerHTML = Array.from({ length: nI() }, (_, i) => '<label>' + (nI() === 1 ? 'Corriente I (A)' : 'I' + (i + 1) + ' (A)') + '<input data-i="' + i + '" inputmode="decimal" placeholder="0" value="' + (E.i[i] || '') + '"></label>').join('');
+      el.querySelectorAll('[data-i]').forEach(x => x.oninput = () => { E.i[+x.dataset.i] = x.value; calc(); });
+    }
+    function potencia() {
+      const I = E.i.map(num);
+      if (E.t === 'MONO') return 120 * I[0] * 0.9;
+      if (E.t === 'BI') return 220 * ((I[0] + I[1]) / 2) * 0.9;
+      return 220 * ((I[0] + I[1] + I[2]) / 3) * 0.9 * 1.7320508;
+    }
+    function calc() {
+      const P = potencia(), fu = num(E.fu), mes = num(E.meses) || 1, kwh = P * fu * 720 / 1000;
+      el.querySelector('#kRes').innerHTML = '<div class="k">ENERGÍA POR RECUPERAR</div><div class="v">' + fmt(kwh, 1) + ' <small>kWh/mes</small></div>' +
+        '<div class="s"><span>P = ' + fmt(P, 0) + ' W</span><span>F.U. ' + (fu ? String(fu).replace('.', ',') : '—') + '</span>' + (mes !== 1 ? '<span>' + fmt(mes, mes % 1 ? 1 : 0) + ' meses: <b>' + fmt(kwh * mes, 0) + ' kWh</b></span>' : '') + '</div>';
+      el.querySelectorAll('#kCh button').forEach(b => b.classList.toggle('on', num(b.dataset.fu) === fu));
+      ls.set('dvcr_kwh', E); return { P, fu, kwh, mes };
+    }
+    function pintaLista() {
+      const L = E.lista, tot = L.reduce((a, x) => a + x.kwh * (x.mes || 1), 0), totM = L.reduce((a, x) => a + x.kwh, 0);
+      el.querySelector('#kLis').innerHTML = '<h4>LISTA DE CARGAS (' + L.length + ')</h4>' + (L.length ? L.map((x, i) => '<div class="it"><span><b>' + (x.d || 'Carga ' + (i + 1)) + '</b> · ' + x.t + ' · ' + x.i + ' A · F.U. ' + String(x.fu).replace('.', ',') + '</span><b>' + fmt(x.kwh, 1) + ' kWh/mes</b><button data-q="' + i + '" aria-label="Quitar">✕</button></div>').join('') +
+        '<div class="it" style="border:0"><span><b>TOTAL</b></span><b>' + fmt(totM, 1) + ' kWh/mes' + (tot !== totM ? ' · ' + fmt(tot, 0) + ' kWh' : '') + '</b></div><div class="dvRow"><button class="dvBtn" id="kCopy">Copiar resumen</button><button class="dvBtn" id="kClr">Vaciar lista</button></div>' : '<div class="dvNota">Agrega varias cargas para sumar el total.</div>');
+      el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { L.splice(+b.dataset.q, 1); ls.set('dvcr_kwh', E); pintaLista(); });
+      const cp = el.querySelector('#kCopy'); if (cp) cp.onclick = () => { const t = L.map((x, i) => (x.d || 'Carga ' + (i + 1)) + ': ' + x.t + ' ' + x.i + ' A, F.U. ' + x.fu + ' → ' + fmt(x.kwh, 1) + ' kWh/mes').join('\n') + '\nTOTAL: ' + fmt(totM, 1) + ' kWh/mes'; try { navigator.clipboard.writeText(t); } catch (e) { } cp.textContent = 'Copiado ✓'; };
+      const cl = el.querySelector('#kClr'); if (cl) cl.onclick = () => { E.lista = []; ls.set('dvcr_kwh', E); pintaLista(); };
+    }
+    enSeg(el, (k, v) => { E[k] = v; pintaI(); calc(); });
+    el.querySelector('#kFu').oninput = e => { E.fu = e.target.value; calc(); };
+    el.querySelector('#kMes').oninput = e => { E.meses = e.target.value; calc(); };
+    el.querySelectorAll('#kCh button').forEach(b => b.onclick = () => { E.fu = b.dataset.fu.replace('.', ','); el.querySelector('#kFu').value = E.fu; calc(); });
+    el.querySelector('#kAdd').onclick = () => {
+      const r = calc(); if (!r.P || !r.fu) { el.querySelector('#kRes').classList.add('warn'); setTimeout(() => el.querySelector('#kRes').classList.remove('warn'), 900); return; }
+      E.lista.push({ d: el.querySelector('#kDesc').value.trim(), t: E.t === 'MONO' ? '1F' : E.t === 'BI' ? '2F' : '3F', i: E.i.slice(0, nI()).map(x => x || 0).join(' / '), fu: r.fu, kwh: r.kwh, mes: r.mes });
+      el.querySelector('#kDesc').value = ''; ls.set('dvcr_kwh', E); pintaLista();
+    };
+    pintaI(); calc(); pintaLista();
+    return el;
+  }
+
+  // ---------------- 2. TC POR TRANSFORMADOR ----------------
+  const T = ls.get('dvcr_tc', { m: 'KVA', f: '3', uso: 'Residencial', kva: '75', cir: '3x127/220', amp: '' });
+  function tcNTC(cir, I) {
+    const c = NTC[cir]; if (!c || !(I > 0)) return null;
+    if (I < c.r[0][0]) return { tc: 'Medición directa', nota: 'Por debajo de ' + c.r[0][0] + ' A la tabla no pide TC (medición directa).' };
+    for (let k = 0; k < c.r.length; k++) if (I <= c.r[k][1] + 0.999) return { tc: TCS[k], mult: parseInt(TCS[k]) / 5, rango: c.r[k][0] + ' – ' + c.r[k][1] + ' A' };
+    return { tc: 'Mayor a 1600/5', nota: 'Pasa de ' + c.r[c.r.length - 1][1] + ' A: medición indirecta, consultar.' };
+  }
+  function modTC() {
+    const el = panel('dvTC', 'TC por transformador',
+      seg('m', [['KVA', 'Por transformador (kVA)'], ['AMP', 'Por corriente (NTC 5019)']], T.m) + '<div id="tcB" style="display:flex;flex-direction:column;gap:12px"></div>');
+    function pinta() {
+      const B = el.querySelector('#tcB');
+      if (T.m === 'KVA') {
+        const filas = TC_TRAFO.filter(r => String(r[1]) === T.f && (T.f === '2' || r[2] === T.uso));
+        const opts = [...new Set(filas.map(r => r[0]))];
+        B.innerHTML = '<div class="dvBox"><h4>TRANSFORMADOR</h4>' + seg('f', [['2', 'Bifásico (2F)'], ['3', 'Trifásico (3F)']], T.f) +
+          (T.f === '3' ? '<div style="height:8px"></div>' + seg('uso', [['Residencial', 'Residencial 220 V'], ['Industrial', 'Industrial 440 V']], T.uso) : '') +
+          '<div class="dvIn"><label>Capacidad (kVA)<input id="tcK" inputmode="decimal" list="tcL" value="' + T.kva + '"><datalist id="tcL">' + opts.map(k => '<option value="' + k + '">').join('') + '</datalist></label></div>' +
+          '<div class="dvChips">' + opts.map(k => '<button data-k="' + k + '"' + (String(k) === String(num(T.kva)) ? ' class="on"' : '') + '>' + String(k).replace('.', ',') + ' kVA</button>').join('') + '</div></div>' +
+          '<div id="tcR"></div><div class="dvBox"><h4>TABLA COMPLETA</h4><div class="dvScroll"><table class="dvTbl"><thead><tr><th>kVA</th><th>Fases</th><th>Uso</th><th>V baja</th><th>I nom (A)</th><th>TC</th><th>Múltiplo</th></tr></thead><tbody>' +
+          TC_TRAFO.map((r, i) => '<tr data-r="' + i + '"><td>' + String(r[0]).replace('.', ',') + '</td><td>' + r[1] + 'F</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td><b>' + r[5] + '</b></td><td>' + r[6] + '</td></tr>').join('') + '</tbody></table></div></div>';
+        enSeg(B, (k, v) => { T[k] = v; ls.set('dvcr_tc', T); pinta(); });
+        B.querySelector('#tcK').oninput = e => { T.kva = e.target.value; ls.set('dvcr_tc', T); res(); B.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', num(b.dataset.k) === num(T.kva))); };
+        B.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { T.kva = b.dataset.k; B.querySelector('#tcK').value = T.kva; ls.set('dvcr_tc', T); pinta(); });
+        B.querySelectorAll('tr[data-r]').forEach(tr => tr.onclick = () => { const r = TC_TRAFO[+tr.dataset.r]; T.f = String(r[1]); if (r[1] === 3) T.uso = r[2]; T.kva = String(r[0]); ls.set('dvcr_tc', T); pinta(); el.scrollTop = 0; });
+        res();
+      } else {
+        B.innerHTML = '<div class="dvBox"><h4>CIRCUITO Y CORRIENTE</h4><div class="dvIn"><label>Tensión del circuito<select id="tcC">' + Object.keys(NTC).map(k => '<option value="' + k + '"' + (k === T.cir ? ' selected' : '') + '>' + NTC[k].n + '</option>').join('') + '</select></label><label>Corriente (A)<input id="tcA" inputmode="decimal" placeholder="0" value="' + T.amp + '"></label></div></div>' +
+          '<div id="tcR"></div><div class="dvBox"><h4>NTC 5019 · TABLA 10 (A)</h4><div class="dvScroll"><table class="dvTbl"><thead><tr><th>TC</th>' + Object.keys(NTC).map(k => '<th>' + NTC[k].n.replace(' (bifásico)', '') + '</th>').join('') + '</tr></thead><tbody>' +
+          TCS.map((t, i) => '<tr data-t="' + i + '"><td><b>' + t + '</b></td>' + Object.keys(NTC).map(k => '<td>' + NTC[k].r[i][0] + '–' + NTC[k].r[i][1] + '</td>').join('') + '</tr>').join('') + '</tbody></table></div></div>';
+        B.querySelector('#tcC').onchange = e => { T.cir = e.target.value; ls.set('dvcr_tc', T); res(); };
+        B.querySelector('#tcA').oninput = e => { T.amp = e.target.value; ls.set('dvcr_tc', T); res(); };
+        res();
+      }
+    }
+    function res() {
+      const R = el.querySelector('#tcR'); let h = '', on = -1;
+      if (T.m === 'KVA') {
+        const k = num(T.kva), i = TC_TRAFO.findIndex(r => r[0] === k && String(r[1]) === T.f && (T.f === '2' || r[2] === T.uso));
+        if (i >= 0) {
+          const r = TC_TRAFO[i], m = parseInt(r[5]) / 5; on = i;
+          h = '<div class="dvRes"><div class="k">' + String(r[0]).replace('.', ',') + ' kVA · ' + r[1] + 'F · ' + r[2] + ' · ' + r[3] + ' V</div><div class="v">TC ' + r[5] + '</div><div class="s"><span>I nominal ' + r[4] + ' A</span><span>Múltiplo ' + r[6] + '</span></div></div>' +
+            (typeof r[6] === 'number' && r[6] !== m ? '<div class="dvRes warn"><div class="k">OJO</div>La tabla dice múltiplo <b>' + r[6] + '</b>, pero ' + r[5] + ' da <b>' + m + '</b> (' + parseInt(r[5]) + ' ÷ 5). Verifica con el medidor.</div>' : '');
+        } else if (k > 0) {
+          const V = T.f === '2' ? 240 : T.uso === 'Industrial' ? 440 : 220, I = T.f === '2' ? k * 1000 / V : k * 1000 / (V * Math.sqrt(3));
+          const n = tcNTC(T.f === '2' ? '120/240' : V === 440 ? '3x254/440' : '3x127/220', I);
+          h = '<div class="dvRes"><div class="k">' + fmt(k, k % 1 ? 1 : 0) + ' kVA · ' + T.f + 'F · ' + V + ' V · no está en la tabla</div><div class="v">' + (n ? (n.mult ? 'TC ' : '') + n.tc : '—') + '</div><div class="s"><span>I nominal calculada ' + fmt(I, 0) + ' A</span>' + (n && n.mult ? '<span>Múltiplo ' + n.mult + '</span><span>NTC 5019: ' + n.rango + '</span>' : '') + '</div></div>' + (n && n.nota ? '<div class="dvNota">' + n.nota + '</div>' : '');
+        }
+        el.querySelectorAll('tr[data-r]').forEach(tr => tr.classList.toggle('on', +tr.dataset.r === on));
+      } else {
+        const I = num(T.amp), n = tcNTC(T.cir, I);
+        if (n) {
+          on = TCS.indexOf(n.tc);
+          h = '<div class="dvRes"><div class="k">' + NTC[T.cir].n + ' · ' + fmt(I, I % 1 ? 1 : 0) + ' A</div><div class="v">' + (n.mult ? 'TC ' : '') + n.tc + '</div><div class="s">' + (n.mult ? '<span>Múltiplo ' + n.mult + '</span><span>Rango ' + n.rango + '</span>' : '<span>' + n.nota + '</span>') + '</div></div>';
+        }
+        el.querySelectorAll('tr[data-t]').forEach(tr => tr.classList.toggle('on', +tr.dataset.t === on));
+      }
+      R.innerHTML = h;
+    }
+    el.querySelectorAll('.dvBody > .dvSeg button').forEach(b => b.onclick = () => { el.querySelectorAll('.dvBody > .dvSeg button').forEach(x => x.classList.toggle('on', x === b)); T.m = b.dataset.v; ls.set('dvcr_tc', T); pinta(); });
+    pinta();
+    return el;
+  }
+
+  // ---------------- 3. RECUPERACIÓN POR TABLA (COBRE / ALUMINIO) ----------------
+  const Q = ls.get('dvcr_tab', { mat: 'COBRE', cal: '8', fu: 'R' });
+  function modTab() {
+    const el = panel('dvTab', 'Recuperación por tabla', '<div id="tbB" style="display:flex;flex-direction:column;gap:12px"></div>');
+    function pinta() {
+      const L = TABLA[Q.mat], i = Math.max(0, L.findIndex(r => r[2] === Q.cal)), r = L[i], fi = FU.findIndex(f => f[0] === Q.fu);
+      el.querySelector('#tbB').innerHTML = '<div class="dvBox"><h4>CONDUCTOR</h4>' + seg('mat', [['COBRE', 'Cobre'], ['ALUMINIO', 'Aluminio']], Q.mat) +
+        '<div class="dvIn"><label>Calibre (AWG)<select id="tbC">' + L.map(x => '<option value="' + x[2] + '"' + (x[2] === r[2] ? ' selected' : '') + '>' + x[2] + (x[1] ? ' · código ' + x[1] : '') + '</option>').join('') + '</select></label></div>' +
+        '<div class="dvChips">' + FU.map(f => '<button data-fu="' + f[0] + '"' + (f[0] === Q.fu ? ' class="on"' : '') + '>' + f[0] + ' · ' + f[1] + ' ' + String(f[2]).replace('.', ',') + '</button>').join('') + '</div></div>' +
+        '<div class="dvRes"><div class="k">' + Q.mat + ' · CALIBRE ' + r[2] + (r[1] ? ' · CÓDIGO ' + r[1] : '') + ' · ' + FU[fi][1].toUpperCase() + '</div><div class="v">' + fmt(r[4 + fi]) + ' <small>kWh/mes</small></div>' +
+        '<div class="s"><span>AMP máx ' + r[0] + '</span><span>AMP (25 %) ' + String(r[3]).replace('.', ',') + '</span><span>R ' + r[4] + ' · C ' + r[5] + ' · O ' + r[6] + ' · I ' + r[7] + '</span></div></div>' +
+        (Q.mat === 'COBRE' && r[2] === '6' ? '<div class="dvNota">Nota: la tabla en papel dice <b>173</b> en residencial; con la fórmula (13,75 A × 120 V × 0,15 × 720 h) da <b>178</b>.</div>' : '') +
+        '<div class="dvBox"><h4>TABLA ' + Q.mat + ' · V = 120</h4><div class="dvScroll"><table class="dvTbl"><thead><tr><th>AMP máx</th><th>Código</th><th>Calibre</th><th>AMP</th><th>R 0,15</th><th>C 0,3</th><th>O 0,16</th><th>I 0,4</th></tr></thead><tbody>' +
+        L.map((x, k) => '<tr data-c="' + x[2] + '"' + (k === i ? ' class="on"' : '') + '><td>' + x[0] + '</td><td>' + (x[1] || '—') + '</td><td><b>' + x[2] + '</b></td><td>' + String(x[3]).replace('.', ',') + '</td>' + [4, 5, 6, 7].map(j => '<td' + (j === 4 + fi ? ' style="color:var(--sel);font-weight:900"' : '') + '>' + x[j] + '</td>').join('') + '</tr>').join('') + '</tbody></table></div></div>' +
+        '<div class="dvNota"><b>kWh/mes = AMP × 120 V × F.U. × 720 h / 1000</b>, con AMP = 25 % de la capacidad máxima del conductor.</div>';
+      const B = el.querySelector('#tbB');
+      enSeg(B, (k, v) => { Q[k] = v; ls.set('dvcr_tab', Q); pinta(); });
+      B.querySelector('#tbC').onchange = e => { Q.cal = e.target.value; ls.set('dvcr_tab', Q); pinta(); };
+      B.querySelectorAll('[data-fu]').forEach(b => b.onclick = () => { Q.fu = b.dataset.fu; ls.set('dvcr_tab', Q); pinta(); });
+      B.querySelectorAll('tr[data-c]').forEach(tr => tr.onclick = () => { Q.cal = tr.dataset.c; ls.set('dvcr_tab', Q); pinta(); el.scrollTop = 0; });
+    }
+    pinta();
+    return el;
+  }
+  const MODS = { kwh: modKwh, tc: modTC, tab: modTab };
+
+  // atrás (Android) y archivos compartidos al app → abre Dibujar la red
+  const atrasRed = window.RV_atras, recibir = window.RV_recibir;
+  window.RV_atras = () => {
+    if (!ini.classList.contains('off')) return false;
+    if (ACT && ACT !== 'red') { inicio(); return true; }
+    if (atrasRed && atrasRed()) return true;
+    inicio(); return true;
+  };
+  if (recibir) window.RV_recibir = function () { abrir('red'); return recibir.apply(this, arguments); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && ACT && ACT !== 'red') inicio(); });
+  if (location.hash === '#red') abrir('red');
+  window.DV_DATOS = { TC_TRAFO, NTC, TABLA, tcNTC };
 })();
 </script>
 </body>
