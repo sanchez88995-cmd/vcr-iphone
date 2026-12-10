@@ -1,0 +1,41 @@
+name: Compilar Red VCR (APK)
+on:
+  push:
+    paths:
+      - 'redvcr/**'
+      - '.github/workflows/redvcr.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Compilar
+        working-directory: redvcr
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3 4; do ./gradlew --no-daemon assembleRelease && break; [ $i = 4 ] && exit 1; echo "Reintento $i en 60 s"; sleep 60; done
+          cp app/build/outputs/apk/release/app-release.apk ../RedVCR.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RedVCR
+          path: RedVCR.apk
+      - name: Guardar APK en la rama "apk-redvcr"
+        run: |
+          mkdir -p /tmp/out && cp RedVCR.apk /tmp/out/
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan apk-redvcr
+          git rm -rf --cached . > /dev/null
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/out/RedVCR.apk .
+          git add RedVCR.apk
+          git commit -m "RedVCR.apk"
+          git push -f origin apk-redvcr
