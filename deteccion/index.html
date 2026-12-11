@@ -2478,7 +2478,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   }
 
   let ETQ = localStorage.getItem('redvcr_etq') !== '0';
-  const PAPEL = { A3: [420, 297, 'A3'], DC: [431.8, 279.4, 'Doble carta'], A4: [297, 210, 'A4'], CARTA: [279.4, 215.9, 'Carta'], OFICIO: [330, 216, 'Oficio'] };
+  const PAPEL = { A2: [594, 420, 'A2 plotter'], A3: [420, 297, 'A3'], DC: [431.8, 279.4, 'Doble carta'], A4: [297, 210, 'A4'], CARTA: [279.4, 215.9, 'Carta'], OFICIO: [330, 216, 'Oficio'] };
   let MODO = 'ver', TIPO = localStorage.getItem('redvcr_tipo') || 'BTT', CUR = null, SEL = null, ALC = null, CASA = null, VERMARCO = false;
   let MOVER = null;
   // ---- capa de pantalla. VISTA = 'plano': símbolos y letras al tamaño que saldrán en la hoja (1 mm del papel a la escala del plano)
@@ -3282,15 +3282,23 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     ST.plano._fuente = [(ST.plano.fondo || 'calles') === 'blanco' ? '' : (ST.plano.fondo || 'calles') === 'calles' ? BASES.calles.at : BASES[BASE].at, fuente === 'cali' ? 'Catastro Cali (IDESC)' : fuente === 'igac' ? 'Catastro IGAC' : '', CATBS.filter(c => c.on && c.D).map(c => 'Catastro ' + c.nombre).join(' + '), CATF && CATF.on && CATI ? 'Catastro: ' + CATF.nombre.slice(0, 30) : ''].filter(Boolean).join(' + ');
     // tabla NODO / CANT ACOM
     const postes = puntosPlano().filter(p => !noPoste(p.k) && p.k !== 'TRAFO' && p.k !== 'CAJA' && p.acom > 0);
-    const fsT = 2.5, pT = 1.2, filas = Math.max(postes.length, 8), th = 4.2;
-    const w1 = Math.min(46, Math.max(anchoTxt('NODO', fsT, 700), ...postes.map(p => anchoTxt(p.n, fsT, 400))) + 2 * pT), w2 = anchoTxt('CANT ACOM', fsT, 700) + 2 * pT, tw = w1 + w2;
+    const fsT = 2.5, pT = 1.2, th = 4.2, nN = postes.length;
+    const maxF = Math.max(5, Math.floor(g.mh * 0.4 / th) - 1);          // filas que caben sin tapar el plano
+    const bloques = Math.max(1, Math.ceil(nN / maxF)), filas = nN ? Math.ceil(nN / bloques) : 3;
+    const w1 = Math.min(46, Math.max(anchoTxt('NODO', fsT, 700), ...postes.map(p => anchoTxt(p.n, fsT, 400))) + 2 * pT), w2 = anchoTxt('CANT ACOM', fsT, 700) + 2 * pT, bw = w1 + w2, tw = bw * bloques;
     const nx = g.mx + g.mw - 16, ny = g.my + 15;
     const red = dibujarRed(xy, 1, { ...kPlano(), etq: true, acom: false, apag: null, notas: !!ST.plano.notas, lim: [g.mx + 0.5, g.my + 0.5, g.mx + g.mw - 0.5, g.my + g.mh - 0.5], bloq: [[g.mx, g.my, g.mx + tw + 1, g.my + th * (filas + 1) + 1], [nx - 15, ny - 16, nx + 15, ny + 16]] });
     const TT = (x, y, t, b, a, mw) => { t = String(t); const pe = b ? 700 : 400; let z = fsT; const w = anchoTxt(t, z, pe); if (w > mw) z = Math.max(fsT * 0.7, z * mw / w); while (t.length > 1 && anchoTxt(t, z, pe) > mw) t = t.slice(0, -2) + '…'; return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(z) + '"' + (b ? ' font-weight="700"' : '') + (a ? ' text-anchor="' + a + '"' : '') + '>' + esc(t) + '</text>'; };
-    let tabla = '<g font-family="Arial,sans-serif"><rect x="' + g.mx + '" y="' + g.my + '" width="' + f2(tw) + '" height="' + f2(th * (filas + 1)) + '" fill="#fff" stroke="#000" stroke-width="0.3"/>' +
-      '<line x1="' + f2(g.mx + w1) + '" y1="' + g.my + '" x2="' + f2(g.mx + w1) + '" y2="' + f2(g.my + th * (filas + 1)) + '" stroke="#000" stroke-width="0.25"/>' +
-      TT(g.mx + pT, g.my + 3.0, 'NODO', 1, '', w1 - 2 * pT) + TT(g.mx + w1 + w2 / 2, g.my + 3.0, 'CANT ACOM', 1, 'middle', w2 - 2 * pT);
-    for (let i = 0; i < filas; i++) { const y = g.my + th * (i + 1); tabla += '<line x1="' + g.mx + '" y1="' + f2(y) + '" x2="' + f2(g.mx + tw) + '" y2="' + f2(y) + '" stroke="#000" stroke-width="0.2"/>'; if (postes[i]) tabla += TT(g.mx + pT, y + 3.0, postes[i].n, 0, '', w1 - 2 * pT) + TT(g.mx + w1 + w2 / 2, y + 3.0, postes[i].acom, 0, 'middle', w2 - 2 * pT); }
+    const altoT = th * (filas + 1);
+    let tabla = '<g font-family="Arial,sans-serif"><rect x="' + g.mx + '" y="' + g.my + '" width="' + f2(tw) + '" height="' + f2(altoT) + '" fill="#fff" stroke="#000" stroke-width="0.3"/>';
+    for (let b = 0; b < bloques; b++) {
+      const x0 = g.mx + b * bw;
+      if (b) tabla += '<line x1="' + f2(x0) + '" y1="' + g.my + '" x2="' + f2(x0) + '" y2="' + f2(g.my + altoT) + '" stroke="#000" stroke-width="0.3"/>';
+      tabla += '<line x1="' + f2(x0 + w1) + '" y1="' + g.my + '" x2="' + f2(x0 + w1) + '" y2="' + f2(g.my + altoT) + '" stroke="#000" stroke-width="0.25"/>' +
+        TT(x0 + pT, g.my + 3.0, 'NODO', 1, '', w1 - 2 * pT) + TT(x0 + w1 + w2 / 2, g.my + 3.0, 'CANT ACOM', 1, 'middle', w2 - 2 * pT);
+    }
+    for (let i = 0; i < filas; i++) { const y = g.my + th * (i + 1); tabla += '<line x1="' + g.mx + '" y1="' + f2(y) + '" x2="' + f2(g.mx + tw) + '" y2="' + f2(y) + '" stroke="#000" stroke-width="0.2"/>'; }
+    postes.forEach((p, i) => { const x0 = g.mx + Math.floor(i / filas) * bw, y = g.my + th * (i % filas + 1); tabla += TT(x0 + pT, y + 3.0, p.n, 0, '', w1 - 2 * pT) + TT(x0 + w1 + w2 / 2, y + 3.0, p.acom, 0, 'middle', w2 - 2 * pT); });
     tabla += '</g>';
     // norte
     const norte = '<g font-family="Arial,sans-serif" font-weight="700" font-size="4.2" text-anchor="middle"><path d="M' + nx + ' ' + (ny - 9) + 'L' + (nx + 2.4) + ' ' + ny + 'L' + nx + ' ' + (ny + 9) + 'L' + (nx - 2.4) + ' ' + ny + 'Z" fill="#000"/><path d="M' + (nx - 9) + ' ' + ny + 'L' + nx + ' ' + (ny - 2.4) + 'L' + (nx + 9) + ' ' + ny + 'L' + nx + ' ' + (ny + 2.4) + 'Z" fill="#000"/><circle cx="' + nx + '" cy="' + ny + '" r="1.2" fill="#fff" stroke="#000" stroke-width=".3"/><text x="' + nx + '" y="' + (ny - 10.5) + '">N</text><text x="' + nx + '" y="' + (ny + 14) + '">S</text><text x="' + (nx - 12) + '" y="' + (ny + 1.5) + '">W</text><text x="' + (nx + 12) + '" y="' + (ny + 1.5) + '">E</text></g>';
@@ -3349,7 +3357,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   }
   async function generarPDF() {
     const { f, svg } = await svgPlano(), g = f.g;
-    const dpi = 200, W = Math.round(g.W / 25.4 * dpi), H = Math.round(g.H / 25.4 * dpi);
+    const dpi = Math.min(200, Math.floor(Math.sqrt(16e6 / (g.W / 25.4 * g.H / 25.4)))), W = Math.round(g.W / 25.4 * dpi), H = Math.round(g.H / 25.4 * dpi);
     aviso('Armando el plano…', 8000);
     const img = new Image();
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
