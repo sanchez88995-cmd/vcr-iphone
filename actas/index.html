@@ -2,6 +2,15 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>(function(){var S='452205bbb400f2dd',H='72889b904336c5889f825f42c3f72afcd33291ce2ed03c0f16e227a155f714fd',K='vcrAcceso';
+try{if(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.actas)return;if(localStorage.getItem(K)===H)return;}catch(e){}
+var st=document.createElement('style');st.id='vcrGateCss';st.textContent='html.vcrBloq body>*:not(#vcrGate){display:none!important}#vcrGate{position:fixed;inset:0;z-index:2147483647;background:#1C1F23;display:flex;align-items:center;justify-content:center;font-family:-apple-system,system-ui,sans-serif;padding:20px}#vcrGate .c{background:#2A2E33;color:#fff;border-radius:20px;padding:26px 22px;width:min(88vw,360px);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4)}#vcrGate b{font-size:20px;display:block;margin-bottom:6px}#vcrGate p{margin:0 0 16px;font-size:13.5px;opacity:.75}#vcrGate input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;font-size:17px;text-align:center}#vcrGate button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-size:16px;font-weight:800}#vcrGate .e{color:#ff8a8a;font-size:13px;min-height:18px;margin-top:10px}';
+document.documentElement.classList.add('vcrBloq');document.head.appendChild(st);
+function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')}
+function poner(){var g=document.createElement('div');g.id='vcrGate';g.innerHTML='<form class="c"><b>Acceso</b><p>Escribe la clave para usar la app.</p><input type="password" autocomplete="current-password" placeholder="Clave"><button type="submit">Entrar</button><div class="e"></div></form>';
+document.body.appendChild(g);var f=g.querySelector('form'),i=g.querySelector('input'),e=g.querySelector('.e');setTimeout(function(){i.focus()},200);
+f.onsubmit=function(ev){ev.preventDefault();crypto.subtle.digest('SHA-256',new TextEncoder().encode(S+i.value)).then(function(d){if(hex(d)===H){try{localStorage.setItem(K,H)}catch(x){}g.remove();document.documentElement.classList.remove('vcrBloq');}else{e.textContent='Clave incorrecta';i.value='';i.focus();}});};}
+if(document.body)poner();else document.addEventListener('DOMContentLoaded',poner);})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)">
@@ -12,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="Actas Macro">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-  <script type="module" crossorigin src="./assets/index-DY55SbmV.js"></script>
+  <script type="module" crossorigin src="./assets/index-BjFYGlwP.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-BKwWGIfP.css">
 <link rel="manifest" href="./manifest.webmanifest"></head>
 <body>
