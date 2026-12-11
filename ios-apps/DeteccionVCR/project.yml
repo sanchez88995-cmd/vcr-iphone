@@ -1,0 +1,67 @@
+name: DeteccionVCR
+options:
+  bundleIdPrefix: co.cesar
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  DeteccionVCR:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: ../Comun
+      - path: Assets.xcassets
+      - path: web
+        type: folder
+        buildPhase: resources
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Detección VCR
+        CFBundleShortVersionString: "4.2"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: false
+        NSLocationWhenInUseUsageDescription: "Para poner un poste en tu ubicación en el dibujo de la red."
+        NSCameraUsageDescription: "Para tomar fotos desde la app."
+        NSPhotoLibraryUsageDescription: "Para escoger fotos desde la galería."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: com.topografix.gpx
+            UTTypeDescription: GPS Exchange Format
+            UTTypeConformsTo: [public.xml, public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [gpx]
+              public.mime-type: [application/gpx+xml]
+          - UTTypeIdentifier: com.google.earth.kml
+            UTTypeDescription: KML
+            UTTypeConformsTo: [public.xml, public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [kml]
+              public.mime-type: [application/vnd.google-earth.kml+xml]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Puntos del Garmin (GPX)
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.topografix.gpx]
+          - CFBundleTypeName: KML
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.google.earth.kml]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: co.cesar.deteccionvcr
+        PRODUCT_NAME: DeteccionVCR
+        MARKETING_VERSION: "4.2"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""

@@ -1,0 +1,44 @@
+name: ActasMacro
+options:
+  bundleIdPrefix: co.cesar
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  ActasMacro:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: ../Comun
+      - path: Assets.xcassets
+      - path: web
+        type: folder
+        buildPhase: resources
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Actas Macro
+        CFBundleShortVersionString: "2.1"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSCameraUsageDescription: "La cámara se usa para escanear las actas."
+        NSPhotoLibraryUsageDescription: "Para escoger fotos de actas desde la galería."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: co.cesar.actasmacro
+        PRODUCT_NAME: ActasMacro
+        MARKETING_VERSION: "2.1"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""

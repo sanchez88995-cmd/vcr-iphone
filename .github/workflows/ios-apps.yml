@@ -1,0 +1,46 @@
+name: Compilar Actas Macro y Detección VCR (IPA)
+on:
+  push:
+    paths:
+      - 'ios-apps/**'
+      - '.github/workflows/ios-apps.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+      - name: Compilar las dos apps
+        run: |
+          set -e
+          mkdir -p /tmp/out
+          for APP in ActasMacro DeteccionVCR; do
+            cd "$GITHUB_WORKSPACE/ios-apps/$APP"
+            xcodegen generate
+            xcodebuild -project $APP.xcodeproj -target $APP -configuration Release -sdk iphoneos \
+              SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -20
+            rm -rf Payload && mkdir Payload
+            cp -R build/Release-iphoneos/$APP.app Payload/
+            zip -qry /tmp/out/$APP.ipa Payload
+          done
+          ls -la /tmp/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IPAs
+          path: /tmp/out/*.ipa
+      - name: Guardar los IPA en la rama "ipa-apps"
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan ipa-apps
+          git rm -rf --cached . > /dev/null
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/out/*.ipa .
+          git add *.ipa
+          git commit -m "IPAs"
+          git push -f origin ipa-apps

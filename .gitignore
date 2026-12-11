@@ -2,3 +2,6 @@ build/
 Payload/
 *.ipa
 VCR.xcodeproj/
+ios-apps/*/*.xcodeproj/
+ios-apps/*/build/
+ios-apps/*/Payload/
