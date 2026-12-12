@@ -2523,6 +2523,14 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   // devuelve SVG: xy(p) -> [x,y]; u = 1 mm del plano en unidades de salida
   // op = {sel, apag, toques, etq, acom, arrastre, ks (tamaño de postes y símbolos), kt (tamaño de letras), fN/fL (letra fija, vista de trabajo),
   //       caja (letrero en recuadro, como en Georreferenciación), halo (borde blanco para verse sobre el satélite), lim (borde de la hoja), bloq (zonas ocupadas)}
+  // giro de cajas y tableros: el que puso el técnico, o automático en el sentido de la red que llega (queda derecho con la calle)
+  function giroDe(p, xy) {
+    if (typeof p.rot === 'number') return p.rot;
+    const s = ST.seg.find(q => esRed(q.t) && (q.a === p.id || q.b === p.id)); if (!s) return 0;
+    const o = P(s.a === p.id ? s.b : s.a); if (!o) return 0;
+    const a = xy(p), b = xy(o); let g = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+    g = ((g % 90) + 90) % 90; if (g > 45) g -= 90; return g;
+  }
   function dibujarRed(xy, u, op) {
     op = op || {};
     const G = grados(), TPn = tiposEn(), DT = distTrafo(), out = { lin: '', ter: '', car: '', sel: '', pts: '', lbl: '', nota: '', hit: '', asa: '' };
@@ -2535,15 +2543,23 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     ST.seg.forEach(s => {
       const a = P(s.a), b = P(s.b); if (!a || !b) return;
       const A = xy(a), B = xy(b), dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy); if (L < 0.1) return;
-      const ux = dx / L, uy = dy / L, ra = 1.45 * us, rb = 1.45 * us;
+      const ux = dx / L, uy = dy / L, ra = (a.k === 'CAJA' ? 1.2 : a.k === 'GAB' ? 1.15 : 1.45) * us, rb = (b.k === 'CAJA' ? 1.2 : b.k === 'GAB' ? 1.15 : 1.45) * us;
       if (L <= ra + rb) return;
       // varios circuitos entre los mismos dos postes: líneas paralelas separadas 1,6 mm
       const pr = esRed(s.t) ? PAR[parDe(s)] : null, nP = pr ? pr.ids.length : 1, iP = pr ? pr.ids.indexOf(s.id) : 0;
       // el orden de los circuitos no cambia de un tramo a otro: el 1 siempre arriba (o a la izquierda)
       let ox = 0, oy = 0; if (nP > 1) { let nx = -uy, ny = ux; if (nx + ny > 0) { nx = -nx; ny = -ny; } const o = ((nP - 1) / 2 - iP) * pr.sep * us; ox = nx * o; oy = ny * o; }
-      const x1 = A[0] + ux * ra + ox, y1 = A[1] + uy * ra + oy, x2 = B[0] - ux * rb + ox, y2 = B[1] - uy * rb + oy;
       const apag = op.apag && !op.apag.s.has(s.id), cc = esSub(s.t) && s.cir ? cirDe(s.cir) : null;
-      out.lin += (apag ? '<g opacity=".22">' : '') + trazoRed(s.t, x1, y1, x2, y2, us, cc ? cc.c : null) + (apag ? '</g>' : '');
+      let x1 = A[0] + ux * ra + ox, y1 = A[1] + uy * ra + oy, x2 = B[0] - ux * rb + ox, y2 = B[1] - uy * rb + oy, abre = '';
+      if (nP > 1 && (ox || oy)) {
+        // las líneas entran en abanico a la cara de la caja (o al poste), repartidas en su ancho
+        const fa = Math.min(3.2 * us, (L - ra - rb) * 0.25), ca = cc ? cc.c : '#000', da = esSub(s.t) ? ' stroke-dasharray="' + f2(0.9 * us) + ' ' + f2(0.6 * us) + '"' : '';
+        const oMax = (nP - 1) / 2 * pr.sep * us, kA = Math.min(1, (a.k === 'CAJA' || a.k === 'GAB' ? 1.0 : 0.55) * us / oMax), kB = Math.min(1, (b.k === 'CAJA' || b.k === 'GAB' ? 1.0 : 0.55) * us / oMax);
+        const a0x = A[0] + ux * ra + ox * kA, a0y = A[1] + uy * ra + oy * kA, b0x = B[0] - ux * rb + ox * kB, b0y = B[1] - uy * rb + oy * kB;
+        x1 += ux * fa; y1 += uy * fa; x2 -= ux * fa; y2 -= uy * fa;
+        abre = '<path d="M' + f2(a0x) + ' ' + f2(a0y) + 'L' + f2(x1) + ' ' + f2(y1) + 'M' + f2(x2) + ' ' + f2(y2) + 'L' + f2(b0x) + ' ' + f2(b0y) + '" fill="none" stroke="' + ca + '" stroke-width="' + f2((cc ? 0.42 : 0.3) * us) + '"' + da + '/>';
+      }
+      out.lin += (apag ? '<g opacity=".22">' : '') + trazoRed(s.t, x1, y1, x2, y2, us, cc ? cc.c : null) + abre + (apag ? '</g>' : '');
       if (esRed(s.t)) [[a, x1, y1, 1], [b, x2, y2, -1]].forEach(([p, x, y, sg]) => {
         if (!llevaTerminal(s, p, G, TPn, DT)) return;
         const px = -uy, py = ux, tx = x + ux * 0.35 * us * sg, ty = y + uy * 0.35 * us * sg;
@@ -2583,7 +2599,8 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       });
       if (esPV(p.k) && p.pid) { const q = P(p.pid); if (q) { const a = xy(q); out.car += g0 + '<line x1="' + f2(a[0]) + '" y1="' + f2(a[1]) + '" x2="' + f2(c[0]) + '" y2="' + f2(c[1]) + '" stroke="#1E6B2E" stroke-width="' + f2(0.22 * us) + '" stroke-dasharray="' + f2(0.9 * us) + ' ' + f2(0.6 * us) + '"/>' + g1; } }
       if (op.sel === p.id) out.sel += '<circle cx="' + f2(c[0]) + '" cy="' + f2(c[1]) + '" r="' + f2(Math.max(2.6 * us, 13)) + '" fill="#F2C230" fill-opacity=".45" stroke="#0F2A3D" stroke-width="' + f2(Math.max(0.35 * us, 2)) + '"/>';
-      out.pts += g0 + symPunto(p.k, c[0], c[1], us) + g1;
+      const rg = (p.k === 'CAJA' || p.k === 'GAB') ? giroDe(p, xy) : 0;
+      out.pts += g0 + (rg ? '<g transform="rotate(' + f2(rg) + ' ' + f2(c[0]) + ' ' + f2(c[1]) + ')">' + symPunto(p.k, c[0], c[1], us) + '</g>' : symPunto(p.k, c[0], c[1], us)) + g1;
       // letrero: número + KVA + cargas (iguales se suman) + notas (las rojas en rojo) + acometidas
       const fueraHoja = op.bloq && op.lim && (c[0] < op.lim[0] || c[1] < op.lim[1] || c[0] > op.lim[2] || c[1] > op.lim[3]);   // en el PDF: poste fuera de la hoja → sin letrero
       if (op.etq !== false && !fueraHoja) {
@@ -2964,6 +2981,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
         '<div class="fila"><label>Nombre</label><input id="hC" autocomplete="off" value="' + esc(p.cli || '') + '" placeholder="Nombre del cliente / suscriptor"></div>' +
         '<div class="tip">' + ic('info', 16) + '<span>La orden y el nombre sirven para el <b>cruce con el amarre</b>: el receptor de coordenadas compara lo digitado con lo que quedó en el diagrama.</span></div>' : '') +
       (p.k === 'TRAFO' ? '<div class="fila"><label>KVA</label><input id="hK" inputmode="decimal" value="' + esc(p.kva || '') + '" placeholder="45"></div>' : '') +
+      (p.k === 'CAJA' || p.k === 'GAB' ? '<div class="fila"><label>Girar</label><div class="ws"><button class="wb" data-rot="-15">⟲ 15°</button><button class="wb" data-rot="-3">⟲ 3°</button><button class="wb" data-rot="3">⟳ 3°</button><button class="wb" data-rot="15">⟳ 15°</button><button class="wb' + (typeof p.rot !== 'number' ? ' on' : '') + '" data-rot="auto">Con la red</button><span class="inf" style="margin:0;align-self:center">' + Math.round(typeof p.rot === 'number' ? p.rot : 0) + (typeof p.rot === 'number' ? '°' : ' (automático)') + '</span></div></div>' : '') +
       (!casa ? '<div class="fila"><label>Acometidas</label><div class="step"><button data-ac="-1">' + ic('minus') + '</button><b>' + (p.acom || 0) + '</b><button data-ac="1">' + ic('plus') + '</button></div></div>' : '') +
       (!casa ? '<div class="sec">' + ic('bulb', 15) + 'Luminarias y cargas</div><div class="cargas">' + p.cargas.map((c, i) => '<span class="cg">' + cargaMuestra(c.t, 18) + esc(notaCarga(c)) + '<button data-rc="' + i + '" aria-label="Quitar">' + ic('x', 14) + '</button></span>').join('') + '<button class="add" data-addc>' + ic('plus', 16) + 'Agregar</button><button class="add" data-addcl>' + ic('plus', 16) + 'Caja PRONE (CL)</button></div>' +
         (p.cargas.length ? '<div class="tip">' + ic('hand', 16) + '<span>Arrastra la luminaria en el mapa (círculo azul) para ponerla hacia la calle o el andén; siempre queda pegada al poste.' + (p.cargas.some(c => typeof c.ang === 'number') ? ' <a href="#" data-auto>Ubicación automática</a>' : '') + '</span></div>' : '') : '') +
@@ -2986,6 +3004,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     const ho = H.querySelector('#hO'); if (ho) ho.onchange = () => cambio(() => { const v = ho.value.replace(/\s+/g, '').toUpperCase(); if (v) P(p.id).ord = v; else delete P(p.id).ord; });
     const hc = H.querySelector('#hC'); if (hc) hc.onchange = () => cambio(() => { const v = hc.value.trim().toUpperCase().replace(/\s+/g, ' '); if (v) P(p.id).cli = v; else delete P(p.id).cli; });
     H.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { cambio(() => { P(p.id).k = b.dataset.k; ST.seg.forEach(s => { if ((s.a === p.id || s.b === p.id) && !esRed(s.t)) s.t = b.dataset.k === 'A8' ? 'A8L' : 'ACO'; }); }); hojaPunto(P(p.id)); });
+    H.querySelectorAll('[data-rot]').forEach(b => b.onclick = () => { cambio(() => { const q = P(p.id); if (b.dataset.rot === 'auto') delete q.rot; else { const base = typeof q.rot === 'number' ? q.rot : (() => { const s = ST.seg.find(x => esRed(x.t) && (x.a === q.id || x.b === q.id)); if (!s) return 0; const o = P(s.a === q.id ? s.b : s.a), mm = mPorGrado(q.lat); let g = Math.atan2(-(o.lat - q.lat) * mm.la, (o.lon - q.lon) * mm.lo) * 180 / Math.PI; g = ((g % 90) + 90) % 90; return g > 45 ? g - 90 : g; })(); q.rot = Math.round((base + (+b.dataset.rot)) * 10) / 10; } }); hojaPunto(P(p.id)); });
     H.querySelectorAll('[data-ac]').forEach(b => b.onclick = () => { cambio(() => { const q = P(p.id); q.acom = Math.max(0, (q.acom || 0) + (+b.dataset.ac)); }); hojaPunto(P(p.id)); });
     H.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { cambio(() => { P(p.id).cargas.splice(+b.dataset.rc, 1); }); hojaPunto(P(p.id)); });
     const ad = H.querySelector('[data-addc]'); if (ad) ad.onclick = () => hojaCarga(p);
