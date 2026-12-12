@@ -1236,6 +1236,24 @@ body.cel #chipCat{top:calc(var(--top) + 96px)!important;left:8px!important;right
 .cxHn{grid-column:1/-1;font-size:13px}
 .dvApp{font-style:normal;font-weight:700;font-size:10.5px;letter-spacing:.06em;color:#fff;background:var(--ac);border-radius:6px;padding:2px 7px;margin-right:7px;vertical-align:1px}
 .dvApp.sup{background:#1C1F23}
+.cxCtl{background:var(--card);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.cxMeta{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.cxMeta label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--mu)}
+.cxMeta input{border:0;background:var(--fill);border-radius:9px;height:38px;padding:0 10px;font:600 14.5px var(--f);color:var(--tx);min-width:0}
+.cxBot{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cxBot .dvBtn{padding:11px 14px;font-size:15px}
+.cxA8{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--tx2);margin-left:auto}.cxA8 input{width:18px;height:18px;accent-color:var(--ac)}
+.cxAviso{background:#FFF4E0;color:#8A4B00;border-radius:9px;padding:8px 10px;font-size:13px}
+.cxTblW{overflow:auto;max-height:56vh;border-radius:9px;box-shadow:0 0 0 .5px var(--sep)}
+.cxTbl{border-collapse:collapse;font:12.5px Arial,Helvetica,sans-serif;white-space:nowrap;width:100%}
+.cxTbl th{position:sticky;top:0;background:#1C1F23;color:#fff;font-weight:700;padding:7px 9px;text-align:center;font-size:11.5px}
+.cxTbl td{padding:5px 9px;border-bottom:.5px solid var(--sep);text-align:center;color:var(--tx)}
+.cxTbl td.b{font-weight:700}
+.cxTbl tr:nth-child(even) td{background:#FAFAFC}
+.cxNota{font-size:12.5px;color:var(--mu);line-height:1.4}
+body.cel .cxMeta{grid-template-columns:1fr 1fr}body.cel .cxMeta label:first-child{grid-column:1/-1}
+.cxMeta label{min-width:0}.cxMeta input{width:100%;box-sizing:border-box}
+body.pc #dvCruce .dvBody{max-width:1180px}
 </style>
 </head>
 <body>
@@ -1641,12 +1659,12 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     x.querySelectorAll('wpt').forEach(w => {
       const lat = +w.getAttribute('lat'), lon = +w.getAttribute('lon'); if (!isFinite(lat) || !isFinite(lon)) return;
       const tx = s => { const e = w.querySelector(s); return e ? e.textContent.trim() : ''; };
-      nuevos.push({ n: tx('name') || 'Punto', lat, lon, sym: tx('sym'), nota: tx('cmt') || tx('desc') });
+      nuevos.push({ n: tx('name') || 'Punto', lat, lon, sym: tx('sym'), nota: tx('cmt') || tx('desc'), alt: tx('ele'), t: tx('time') });
     });
     x.querySelectorAll('Placemark').forEach(pm => {
       const c = pm.querySelector('Point coordinates'); if (!c) return;
       const [lon, lat] = c.textContent.trim().split(/[\s,]+/).map(Number); if (!isFinite(lat) || !isFinite(lon)) return;
-      const nm = pm.querySelector('name'), ds = pm.querySelector('description'); nuevos.push({ n: nm ? nm.textContent.trim() : 'Punto', lat, lon, sym: '', nota: ds ? ds.textContent.replace(/<[^>]+>/g, ' ').trim() : '' });
+      const nm = pm.querySelector('name'), ds = pm.querySelector('description'), wh = pm.querySelector('when'), al = c.textContent.trim().split(/[\s,]+/)[2]; nuevos.push({ n: nm ? nm.textContent.trim() : 'Punto', lat, lon, sym: '', nota: ds ? ds.textContent.replace(/<[^>]+>/g, ' ').trim() : '', alt: al && +al ? al : '', t: wh ? wh.textContent.trim() : '' });
     });
     if (!nuevos.length) throw new Error('No encontré puntos en ' + archivo);
     let ag = 0, rep = 0;
@@ -1661,7 +1679,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       }
       nuevos.forEach(q => {
         if (ST.pts.some(p => p.n === q.n && Math.abs(p.lat - q.lat) < 1e-7 && Math.abs(p.lon - q.lon) < 1e-7)) { rep++; return; }
-        const np = { id: nid('p'), n: q.n, lat: q.lat, lon: q.lon, k: kindDe(q.n, q.sym), cargas: [], acom: 0, notas: [] }; ST.pts.push(np); ag++;
+        const np = { id: nid('p'), n: q.n, lat: q.lat, lon: q.lon, k: kindDe(q.n, q.sym), cargas: [], acom: 0, notas: [] }; if (q.alt !== '' && q.alt != null && isFinite(+q.alt)) np.alt = Math.round(+q.alt); if (q.t) np.t = q.t; ST.pts.push(np); ag++;
         if (q.nota) aplicarNota(np, q.nota);
       });
     });
@@ -2859,10 +2877,10 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   // ---------- «Coordenada»: agregar poste, trafo, caja, gabinete, A8… tocando el mapa, con mi ubicación o escribiendo la coordenada
   const PTIPOS = [['BT', 'Poste BT'], ['MT', 'Poste MT'], ['TRAFO', 'Transformador'], ['CAJA', 'Caja'], ['GAB', 'Tablero'], ['A8', 'Clandestino A8'], ['CLI', 'Cliente'], ['PV', 'Poda verde']];
   let PTIPO = localStorage.getItem('redvcr_ptipo') || 'BT', CASA_PUNTO = false;
-  function crearPunto(lat, lon) {
+  function crearPunto(lat, lon, alt) {
     // si todavía no se ha escogido qué es el punto anterior, el toque solo lo cambia de sitio
     const pe = hojaQue.pid && P(hojaQue.pid); if (pe && $('#hoja').classList.contains('on')) { pe.lat = lat; pe.lon = lon; guardar(); redibujar(); return hojaQue(pe, PTIPO); }
-    let np; cambio(() => { np = { id: nid('p'), n: 'NUEVO', lat, lon, k: 'SIN', man: 1, cargas: [], acom: 0, notas: [] }; ST.pts.push(np); });
+    let np; cambio(() => { np = { id: nid('p'), n: 'NUEVO', lat, lon, k: 'SIN', man: 1, cargas: [], acom: 0, notas: [], t: new Date().toISOString() }; if (alt != null && isFinite(alt)) np.alt = Math.round(alt); ST.pts.push(np); });
     SEL = np.id; redibujar(); hojaQue(P(np.id));
   }
   // ¿qué es este punto? → se escoge, se le pone nombre y «Terminar»
@@ -2909,7 +2927,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     if (!navigator.geolocation) { $('#bLoc').classList.remove('on'); return aviso('Este equipo no da la ubicación'); }
     yoPrimera = true; aviso('Buscando tu ubicación…', 2000);
     YOW = navigator.geolocation.watchPosition(pos => {
-      const { latitude: lat, longitude: lon, accuracy } = pos.coords; YO = { lat, lon, acc: accuracy };
+      const { latitude: lat, longitude: lon, accuracy, altitude } = pos.coords; YO = { lat, lon, acc: accuracy, alt: altitude };
       if (!yoMk) { yoMk = L.marker([lat, lon], { icon: L.divIcon({ className: 'yo', html: '<b></b><i></i>', iconSize: [0, 0] }), interactive: false, zIndexOffset: 1000, keyboard: false }).addTo(map); }
       else yoMk.setLatLng([lat, lon]);
       if (yoPrimera) { yoPrimera = false; map.setView([lat, lon], Math.max(map.getZoom(), 19)); aviso('Estás aquí · precisión ±' + Math.round(accuracy) + ' m', 2200); }
@@ -3111,10 +3129,10 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   $('#mvOk').onclick = () => modo('ver');
   $('#bEsc').onclick = () => hojaEscribir('');
   $('#bAqui').onclick = () => {
-    const usar = (lat, lon, acc) => { if (acc > 25 && !confirm('La precisión del GPS es de ±' + Math.round(acc) + ' m. ¿Poner el punto de todas formas?')) return; crearPunto(lat, lon); map.panTo([lat, lon]); };
-    if (YO) return usar(YO.lat, YO.lon, YO.acc);
+    const usar = (lat, lon, acc, alt) => { if (acc > 25 && !confirm('La precisión del GPS es de ±' + Math.round(acc) + ' m. ¿Poner el punto de todas formas?')) return; crearPunto(lat, lon, alt); map.panTo([lat, lon]); };
+    if (YO) return usar(YO.lat, YO.lon, YO.acc, YO.alt);
     if (!navigator.geolocation) return aviso('Este equipo no da la ubicación');
-    aviso('Buscando ubicación…'); navigator.geolocation.getCurrentPosition(p => usar(p.coords.latitude, p.coords.longitude, p.coords.accuracy), e => aviso('Sin ubicación: activa el GPS'), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    aviso('Buscando ubicación…'); navigator.geolocation.getCurrentPosition(p => usar(p.coords.latitude, p.coords.longitude, p.coords.accuracy, p.coords.altitude), e => aviso('Sin ubicación: activa el GPS'), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
   };
   $('#bLoc').onclick = () => { if (YOW == null) ponerYo(true); else if (YO && !map.getBounds().pad(-0.2).contains([YO.lat, YO.lon])) map.setView([YO.lat, YO.lon], Math.max(map.getZoom(), 18)); else ponerYo(false); };
   if (localStorage.getItem('redvcr_loc') === '1') setTimeout(() => ponerYo(true), 800);
@@ -3250,7 +3268,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       cambio(() => { lista.forEach(q => {
         const ng = notaGarmin(q.n), nom = ng.cargas.length || ng.pv ? ng.resto : q.n; q = Object.assign({}, q, { n: nom });
         const k = K || kindDe(q.n), n = q.n || (k === 'PV' ? 'PV' : k === 'GAB' ? 'GAB' + (ST.pts.filter(p => p.k === 'GAB').length + 1) : 'P' + (ST.pts.filter(p => /^P\d+$/.test(p.n)).length + 1));
-        const np = { id: nid('p'), n, lat: q.lat, lon: q.lon, k, gar: 1, man: 1, cargas: [], acom: 0, notas: [] };
+        const np = { id: nid('p'), n, lat: q.lat, lon: q.lon, k, gar: 1, man: 1, cargas: [], acom: 0, notas: [], t: new Date().toISOString() };
         if (k === 'PV') { const ps = posteCerca(np); if (ps) np.pid = ps.id; }
         if (!noPoste(k)) ng.cargas.forEach(c => np.cargas.push(c));
         ST.pts.push(np);
@@ -4006,6 +4024,33 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     return res;
   }
 
+  // ---------- coordenadas en el formato del control (INSPECTOR · ORDEN TRAFO · TRAFO · NODO · TIPIFICACION · ESTADO · GARMIN · CONVERTIDA · ALTURA · FECHA)
+  const CAB_CTRL = ['INSPECTOR', 'ORDEN TRAFO', 'TRAFO', 'NODO', 'TIPIFICACION', 'ESTADO', 'COORDENADA GARMIN', 'COORD CONVERTIDA', 'ALTURA', 'FECHA'];
+  function fechaCO(t) {
+    if (!t) return ''; const d = new Date(t); if (isNaN(d)) return String(t);
+    try { const f = new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', day: 'numeric', month: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: false }).formatToParts(d), g = k => (f.find(x => x.type === k) || {}).value || ''; return g('day') + '/' + g('month') + '/' + g('year') + ' ' + (+g('hour')) + ':' + g('minute'); }
+    catch (e) { return d.toLocaleString('es-CO'); }
+  }
+  function metaDe(d, nombre) {
+    const pl = d.plano || {}, m = String(nombre || d.nombre || '').match(/^\s*(\d{3,})\s*[_\- ]\s*([A-Z]{1,2}\d{3,})/i);
+    const tr = (d.pts || []).find(p => p.k === 'TRAFO'), trN = tr ? (String(tr.n).match(/[A-Z]{1,2}\d{3,}/i) || [''])[0] : '';
+    return { insp: pl.insp || pl.dib || '', ord: m ? m[1] : '', trafo: (m ? m[2] : (pl.trafo ? (String(pl.trafo).match(/[A-Z]{1,2}\d{3,}/i) || [pl.trafo])[0] : trN)).toUpperCase() };
+  }
+  const TIP = { BT: ['BT', ''], MT: ['MT', ''], TRAFO: ['MT', 'TRAFO'], CAJA: ['BT', 'CAJA'], GAB: ['BT', 'TABLERO'], SIN: ['', ''] };
+  function filasControl(d, M, conA8) {
+    const U = UT();
+    const pts = (d.pts || []).filter(p => TIP[p.k] || (conA8 && p.k === 'A8'));
+    const conT = pts.some(p => p.t);
+    if (conT) pts.sort((a, b) => (a.t ? Date.parse(a.t) : 9e15) - (b.t ? Date.parse(b.t) : 9e15));
+    return pts.map(p => { const t = TIP[p.k] || ['BT', 'A8']; return [M.insp, M.ord, M.trafo, p.n, t[0], t[1], U.aGarmin(p.lat, p.lon), p.lat.toFixed(6) + ', ' + p.lon.toFixed(6), p.alt != null ? p.alt + ' m' : '', fechaCO(p.t)]; });
+  }
+  function copiarTexto(t, ok) {
+    const fin = () => ok && ok();
+    if (navigator.clipboard && window.isSecureContext !== false) return navigator.clipboard.writeText(t).then(fin).catch(() => viejo());
+    viejo();
+    function viejo() { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); fin(); } catch (e) { prompt('Copia:', t); } ta.remove(); }
+  }
+
   // ---------- pantalla
   window.DV_CRUCE = function (panel, ic) {
     const S = window.DV_CRUCE.S = window.DV_CRUCE.S || { ver: 'alertas' };
@@ -4022,8 +4067,18 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
         fila('cxA', 'file', R ? esc(S.tn) : 'Subir el amarre', R ? R.length + ' filas · ' + nA8 + ' A8 · ' + nOC + ' otras cargas' : 'Excel o CSV exportado de LEVANTAMIENTOS', R ? ' listo' : '') + '</div>' +
         '<div class="dvSec">2 · PLANO DEL TÉCNICO (JSON)</div><div class="dvGrupo">' +
         fila('cxF', 'red', d ? esc(S.dn) : 'Subir el archivo del técnico', d ? esc(resumenD(d)) : 'El .json que descargó el técnico al terminar el plano', d ? ' listo' : '') + '</div>';
-      if (d) h += '<div class="dvGrupo" style="margin-top:8px"><button class="dvFila" data-cx><span class="fi">' + ic('geo') + '</span><span class="ft"><b>Descargar coordenadas definitivas</b><small>Excel: latitud y longitud, Garmin, MAGNA Cali y CTM12, conteo y revisión</small></span><span class="fc">' + ic('chev') + '</span></button>' +
-        '<button class="dvFila" data-ab><span class="fi">' + ic('red') + '</span><span class="ft"><b>Ver el plano</b><small>Abrirlo en Dibujar la red</small></span><span class="fc">' + ic('chev') + '</span></button></div>';
+      if (d) {
+        const M = S.M3 = Object.assign(metaDe(d, S.dn), S.M3o || {}), F = S.F = filasControl(d, M, S.a8);
+        const sinT = F.filter(f => !f[4]).length;
+        h += '<div class="dvSec">COORDENADAS PARA EL CONTROL</div><div class="cxCtl"><div class="cxMeta">' +
+          [['insp', 'Inspector', M.insp], ['ord', 'Orden trafo', M.ord], ['trafo', 'Trafo', M.trafo]].map(([k, n, v]) => '<label><span>' + n + '</span><input data-m3="' + k + '" value="' + esc(v) + '" placeholder="' + n + '"></label>').join('') + '</div>' +
+          '<div class="cxBot"><button class="dvBtn pri" data-cp>' + ic('list') + 'Copiar ' + F.length + ' filas para pegar</button><button class="dvBtn" data-cph>Copiar con encabezado</button>' +
+          '<label class="cxA8"><input type="checkbox" data-a8' + (S.a8 ? ' checked' : '') + '> Incluir A8</label></div>' +
+          (sinT ? '<div class="cxAviso">' + sinT + ' punto(s) sin tipificar (TIPIFICACION vacía): ' + esc(F.filter(f => !f[4]).map(f => f[3]).slice(0, 6).join(', ')) + '</div>' : '') +
+          '<div class="cxTblW"><table class="cxTbl"><thead><tr>' + CAB_CTRL.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + F.map(f => '<tr>' + f.map((v, i) => '<td' + (i === 3 ? ' class="b"' : '') + '>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+          '<div class="cxNota">Copia y pega en la hoja de control desde la columna INSPECTOR. La ALTURA y la FECHA salen del Garmin; los puntos puestos a mano llevan la fecha en que se agregaron.</div></div>' +
+          '<div class="dvGrupo" style="margin-top:8px"><button class="dvFila" data-ab><span class="fi">' + ic('red') + '</span><span class="ft"><b>Ver el plano</b><small>Abrirlo en Dibujar la red</small></span><span class="fc">' + ic('chev') + '</span></button></div>';
+      }
       if (d && R) {
         const OC = S.OC = cruceOC(d, R), A8 = S.A8 = cruceA8b(d, R), rv = U.revisarDiagrama(d).filter(r => !/^A8 SIN ORDEN|^CASA SIN POSTE/.test(r[0]));
         const al = A8.out.filter(x => x.cls !== 'ok').map(x => Object.assign({ g: 'A8' }, x)).concat(OC.out.filter(x => x.cls !== 'ok').map(x => Object.assign({ g: 'Otras cargas' }, x)), rv.map(r => ({ g: 'Plano', cls: 'av', est: r[0], det: r[1] + ' — ' + r[2] })));
@@ -4037,7 +4092,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
           '<div class="cxR cOk"><i></i><span><b>' + (S.ver === 'alertas' ? 'Sin alertas: el plano y el amarre coinciden' : 'Nada para mostrar') + '</b></span></div>') + '</div>' +
           '<button class="dvBtn pri" data-xl>' + ic('file') + 'Descargar el cruce en Excel</button>';
         if (S.hojas) h += '<details class="cxAj"><summary>Columnas del amarre (se detectan solas)</summary>' + S.hojas.map((hj, i) => '<div class="cxCols"><b class="cxHn">' + esc(hj.n) + ' · ' + hj.T.filas.length + ' filas</b>' + COLS.filter(c => c[0] !== 'lat' && c[0] !== 'lon').map(([k, n]) => '<div class="cxCol"><label>' + n + '</label><select data-h="' + i + '" data-col="' + k + '"><option value="">— no tiene —</option>' + hj.T.cab.map((c, j) => '<option value="' + j + '"' + (hj.M[k] === j ? ' selected' : '') + '>' + esc(c || ('Columna ' + (j + 1))) + '</option>').join('') + '</select></div>').join('') + '</div>').join('') + '</details>';
-      } else h += '<div class="cxVacio">' + ic('cruce') + '<b>Sube el amarre y el plano</b><span>Se cruzan solos: las <b>otras cargas</b> digitadas (luminarias, cámaras, cajas PRONE…) contra las dibujadas en cada poste, y los <b>clandestinos A8</b> por orden y nombre. Si falta un dato sale una alerta.</span></div>';
+      } else if (!d) h += '<div class="cxVacio">' + ic('cruce') + '<b>Sube el amarre y el plano</b><span>Se cruzan solos: las <b>otras cargas</b> digitadas (luminarias, cámaras, cajas PRONE…) contra las dibujadas en cada poste, y los <b>clandestinos A8</b> por orden y nombre. Si falta un dato sale una alerta.</span></div>';
       B.innerHTML = h;
       const q = s => B.querySelector(s);
       q('#cxA').accept = '.xlsx,.xls,.csv,.txt'; q('#cxF').accept = '.json,.redvcr,application/json';
@@ -4047,7 +4102,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
           if (j && !j.pts && j.d && j.d.pts) j = j.d;                       // exportado desde «Mis trafos»
           if (j && !j.pts) { const v = Object.values(j).filter(x => x && x.d && x.d.pts); if (v.length) j = v.sort((a, b) => b.t - a.t)[0].d; }   // copia de toda la biblioteca
           if (!j || !Array.isArray(j.pts)) throw 0;
-          S.d = j; S.dn = j.nombre || f.name.replace(/\.(redvcr\.)?json$/i, ''); pintar();
+          S.d = j; S.dn = j.nombre || f.name.replace(/\.(redvcr\.)?json$/i, '').replace(/^PLANO_/, ''); S.M3o = null; pintar();
         } catch (er) { alert('«' + f.name + '» no es el plano del técnico.\n\nEl archivo correcto lo descarga el técnico en Dibujar la red → Plano PDF → «Archivo final para supervisión». Se llama PLANO_….redvcr.json'); }
         e.target.value = ''; };
       q('#cxA').onchange = async e => {
@@ -4062,7 +4117,11 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
         } catch (er) { alert('No pude leer ese Excel. Revisa que tenga una fila de encabezados (ORDEN, NOMBRE, NODO…)'); }
         e.target.value = '';
       };
-      const cx = q('[data-cx]'); if (cx) cx.onclick = () => U.coordsExcel(S.d);
+      B.querySelectorAll('[data-m3]').forEach(i => i.onchange = () => { S.M3o = Object.assign(S.M3o || {}, { [i.dataset.m3]: i.value.trim().toUpperCase() === i.value.trim() ? i.value.trim() : i.value.trim() }); pintar(); });
+      const tsv = cab => (cab ? [CAB_CTRL] : []).concat(S.F).map(f => f.map(v => String(v).replace(/[\t\n]+/g, ' ')).join('\t')).join('\n');
+      const cp = q('[data-cp]'); if (cp) cp.onclick = () => copiarTexto(tsv(false), () => aviso(S.F.length + ' filas copiadas: pégalas en la hoja de control'));
+      const cph = q('[data-cph]'); if (cph) cph.onclick = () => copiarTexto(tsv(true), () => aviso('Copiado con encabezado'));
+      const a8 = q('[data-a8]'); if (a8) a8.onchange = () => { S.a8 = a8.checked; pintar(); };
       const ab = q('[data-ab]'); if (ab) ab.onclick = () => { window.DV_abrir('red'); window.REDVCR.importarTexto(JSON.stringify(S.d), S.dn, false); };
       B.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { S.ver = b.dataset.ver; pintar(); });
       const aj = q('.cxAj'); if (aj) { aj.open = !!S.aj; aj.ontoggle = () => { S.aj = aj.open; }; }
