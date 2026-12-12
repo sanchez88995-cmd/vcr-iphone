@@ -1217,6 +1217,13 @@ body.cel #chipCat{top:calc(var(--top) + 96px)!important;left:8px!important;right
 .cxVacio svg{width:44px;height:44px;color:var(--ac)}
 .cxVacio b{color:var(--tx);font-size:18px}
 .cxVacio span{font-size:14px;line-height:1.45;max-width:420px}
+.dvFila .fi.listo{background:linear-gradient(135deg,#34C759,#248A3D)}
+.cxR b u{text-decoration:none;font-weight:600;font-size:11px;color:var(--mu);background:var(--fill);border-radius:5px;padding:1px 6px;margin-right:4px;letter-spacing:.02em}
+.cxSum b small{font-size:14px;color:var(--mu);font-weight:600}
+.cxAj{background:var(--card);border-radius:12px;padding:0 12px}
+.cxAj summary{padding:12px 2px;font-size:14px;font-weight:600;color:var(--acD);cursor:pointer}
+.cxAj .cxCols{padding:6px 0 12px;background:none}
+.cxHn{grid-column:1/-1;font-size:13px}
 </style>
 </head>
 <body>
@@ -3810,110 +3817,150 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       if (!c) return pend.push(r);
       const s = r.nom && c.nom ? parecido(r.nom, c.nom) : 1;
       if (s >= 0.6) fila(r, c, 'COINCIDE', 'ok', '');
-      else fila(r, c, 'ORDEN BIEN · NOMBRE DISTINTO', 'av', 'En el diagrama el nombre es «' + (c.nom || '—') + '»');
+      else fila(r, c, 'ORDEN BIEN · NOMBRE DISTINTO', 'av', 'Orden ' + r.ord + ': amarre «' + r.nom + '» · plano «' + (c.nom || '—') + '»');
     });
     const pend2 = [];
     pend.forEach(r => {   // 2) por nombre
       let best = null, bs = 0; C.forEach(c => { if (usa.has(c.p.id) || !r.nom || !c.nom) return; const s = parecido(r.nom, c.nom); if (s > bs) { bs = s; best = c; } });
-      if (best && bs >= 0.6) fila(r, best, best.ord ? 'NOMBRE BIEN · ORDEN DISTINTA' : 'NOMBRE BIEN · SIN ORDEN EN EL DIAGRAMA', 'av', best.ord ? 'Amarre ' + r.ord + ' · diagrama ' + best.ord + ': uno de los dos está mal digitado' : 'Falta escribir la orden en el diagrama');
+      if (best && bs >= 0.6) fila(r, best, best.ord ? 'NOMBRE BIEN · ORDEN DISTINTA' : 'NOMBRE BIEN · SIN ORDEN EN EL DIAGRAMA', 'av', r.nom + ': ' + (best.ord ? 'orden amarre ' + r.ord + ' · plano ' + best.ord + ' (una de las dos está mal digitada)' : 'falta escribir la orden en el plano'));
       else pend2.push(r);
     });
     pend2.forEach(r => {   // 3) orden con un dígito distinto
       const c = r.ord.length >= 5 && C.find(c => !usa.has(c.p.id) && c.ord && lev(c.ord, r.ord) === 1);
-      if (c) fila(r, c, 'ORDEN CON UN DÍGITO DISTINTO', 'av', 'Amarre ' + r.ord + ' · diagrama ' + c.ord);
-      else fila(r, null, 'NO ESTÁ EN EL DIAGRAMA', 'mal', 'Falta la casa A8 con su coordenada en el plano');
+      if (c) fila(r, c, 'ORDEN CON UN DÍGITO DISTINTO', 'av', (r.nom || '') + ': orden amarre ' + r.ord + ' · plano ' + c.ord);
+      else fila(r, null, 'NO ESTÁ EN EL DIAGRAMA', 'mal', 'Orden ' + (r.ord || '—') + ' · ' + (r.nom || 'sin nombre') + (r.nodo ? ' · nodo ' + r.nodo : '') + ': falta la casa A8 con su coordenada en el plano');
     });
-    C.filter(c => !usa.has(c.p.id)).forEach(c => fila(null, c, 'EN EL DIAGRAMA · NO EN EL AMARRE', 'mal', 'Clandestino dibujado que no aparece digitado'));
+    C.filter(c => !usa.has(c.p.id)).forEach(c => fila(null, c, 'EN EL DIAGRAMA · NO EN EL AMARRE', 'mal', c.p.n + (c.ord ? ' · orden ' + c.ord : '') + (c.nom ? ' · ' + c.nom : '') + ': clandestino dibujado que no aparece digitado'));
     return { cab: ['ESTADO', 'ORDEN AMARRE', 'NOMBRE AMARRE', 'NODO AMARRE', 'PUNTO DIAGRAMA', 'ORDEN DIAGRAMA', 'NOMBRE DIAGRAMA', 'POSTE DIAGRAMA', 'LATITUD', 'LONGITUD', 'GARMIN'], out, anchos: [32, 14, 28, 12, 14, 14, 28, 13, 12, 13, 22] };
   }
-  const RE_LUM = /LUM|SODIO|LED|REFL|METAL|MH\b|MERC|ALUMBR|BOMBILL|LAMP/;
-  function cruceLum(d, T, M) {
-    const U = UT(), lum = {}, out = [];
-    let rows = T.filas.map(f => ({ nodo: M.nodo != null ? f[M.nodo] : '', desc: M.desc != null ? f[M.desc] : '', w: M.pot != null ? Math.round(parseFloat(String(f[M.pot]).replace(',', '.')) || 0) : 0, q: M.cant != null ? (parseInt(f[M.cant]) || 1) : 1 })).filter(r => r.nodo);
-    if (M.desc != null && rows.some(r => RE_LUM.test(norm(r.desc)))) rows = rows.filter(r => RE_LUM.test(norm(r.desc)));
-    rows.forEach(r => { const k = n7(r.nodo), x = lum[k] = lum[k] || { nodo: r.nodo, w: [], q: 0 }; x.q += r.q; for (let i = 0; i < r.q; i++) x.w.push(r.w); });
-    const P = {}; postesDe(d).forEach(p => { P[n7(p.n)] = p; });
-    const lumP = p => { const w = []; (p.cargas || []).forEach(c => { if (U.esLum(c.t)) for (let i = 0; i < (c.q || 1); i++) w.push(c.w || 0); }); return w; };
-    const vistos = new Set();
-    Object.keys(lum).forEach(k => {
-      const a = lum[k], p = P[k]; vistos.add(k);
-      if (!p) return out.push({ est: 'NODO NO ESTÁ EN EL DIAGRAMA', cls: 'mal', det: 'Falta el poste con su coordenada', f: ['NODO NO ESTÁ EN EL DIAGRAMA', a.nodo, a.q, a.w.join(' / '), '', '', '', '', ''] });
-      const w = lumP(p), wa = a.w.slice().sort().join('/'), wd = w.slice().sort().join('/');
-      const est = w.length !== a.q ? 'CANTIDAD DISTINTA' : (a.w.some(Boolean) && wa !== wd ? 'POTENCIA DISTINTA' : 'COINCIDE');
-      out.push({ est, cls: est === 'COINCIDE' ? 'ok' : 'av', det: est === 'COINCIDE' ? '' : 'Amarre ' + a.q + ' (' + a.w.join('/') + ' W) · diagrama ' + w.length + ' (' + w.join('/') + ' W)', f: [est, a.nodo, a.q, a.w.join(' / '), p.n, w.length, w.join(' / '), +p.lat.toFixed(7), +p.lon.toFixed(7)] });
+  const RE_LUM = /LUM|SODIO|LED\b|REFL|METAL|HALOG|\bMH\b|MERC|ALUMBR|BOMBILL|LAMP|FAROL/;
+  // tipo de carga a partir del texto digitado (misma clasificación del plano)
+  const CAT = [['LUM', RE_LUM, 'Luminaria'], ['CL', /PRONE|\bCL[- ]?\d|CAJA\s*CL/, 'Caja PRONE (CL)'], ['SEM', /SEMAF/, 'Semáforo'], ['CAM', /CAMARA|VIGILAN/, 'Cámara'], ['ISP', /ISP|OMNI/, 'Antena ISP'], ['ANT', /ANTENA/, 'Antena'],
+    ['AMP', /AMPLIF/, 'Amplificador'], ['FTV', /FUENTE/, 'Fuente operador TV'], ['NOP', /OPTIC/, 'Nodo óptico'], ['ARM', /ARMARIO|TELEF/, 'Armario telefónico'], ['R4G', /ROUTER|\b4G\b|LTE/, 'Router 4G'],
+    ['PAN', /PANTALLA/, 'Pantalla LED'], ['VAL', /VALLA/, 'Valla'], ['WIFI', /WIFI|WI-FI/, 'Zona WiFi'], ['SIR', /SIRENA/, 'Sirena'], ['MAC', /MACROMED/, 'Macromedidor']];
+  const RE_OC = new RegExp(CAT.map(c => c[1].source).join('|') + '|OTRA\\s*CARGA|^OC\\b');
+  const catTxt = t => { t = norm(t); const c = CAT.find(c => c[1].test(t)); return c ? c[0] : 'OTRA'; };
+  const catNom = k => (CAT.find(c => c[0] === k) || [0, 0, 'Otra carga'])[2];
+  const catPlano = (c, U) => U.esLum(c.t) ? 'LUM' : (CAT.some(x => x[0] === c.t) ? c.t : 'OTRA');
+
+  // filas del amarre: todas las hojas, columnas adivinadas por hoja
+  function filasAmarre(S) {
+    const out = [];
+    (S.hojas || []).forEach(h => {
+      const M = h.M; h.T.filas.forEach(f => {
+        const g = k => M[k] != null ? String(f[M[k]] || '').trim() : '';
+        const todo = norm(f.join(' '));
+        out.push({ hoja: h.n, ord: digitos(g('ord')), nom: g('nom'), nodo: g('nodo'), anom: g('anom'), desc: g('desc'), w: Math.round(parseFloat(g('pot').replace(',', '.')) || 0), q: parseInt(g('cant')) || 1, todo });
+      });
     });
-    postesDe(d).forEach(p => { const k = n7(p.n), w = lumP(p); if (vistos.has(k) || !w.length) return; out.push({ est: 'EN EL DIAGRAMA · NO DIGITADA', cls: 'mal', det: w.length + ' luminaria(s) en el plano que no están en el amarre', f: ['EN EL DIAGRAMA · NO DIGITADA', '', '', '', p.n, w.length, w.join(' / '), +p.lat.toFixed(7), +p.lon.toFixed(7)] }); });
-    return { cab: ['ESTADO', 'NODO AMARRE', 'LUMINARIAS AMARRE', 'POTENCIAS AMARRE (W)', 'POSTE DIAGRAMA', 'LUMINARIAS DIAGRAMA', 'POTENCIAS DIAGRAMA (W)', 'LATITUD', 'LONGITUD'], out, anchos: [30, 14, 12, 20, 14, 12, 20, 12, 13] };
+    return out;
   }
-  function cruceNodos(d, T, M) {
-    const out = [], am = {}, P = {};
-    T.filas.forEach(f => { const v = M.nodo != null ? f[M.nodo] : ''; if (v) am[n7(v)] = v; });
+  const esA8 = r => /\bA\s*-?\s*8\b/.test(norm(r.anom)) || (!r.anom && /\bA8\b/.test(r.todo) && !!(r.ord || r.nom));
+  const esOC = r => !esA8(r) && (r.desc ? RE_OC.test(norm(r.desc)) : /\bOC\b|OTRA\s*CARGA/.test(r.todo) || RE_LUM.test(r.todo));
+
+  // cruce de otras cargas por nodo y por tipo
+  function cruceOC(d, R) {
+    const U = UT(), out = [], am = {}, dg = {}, P = {};
     postesDe(d).forEach(p => { P[n7(p.n)] = p; });
-    Object.keys(am).forEach(k => { const p = P[k]; out.push(p ? { est: 'COINCIDE', cls: 'ok', det: '', f: ['COINCIDE', am[k], p.n, +p.lat.toFixed(7), +p.lon.toFixed(7)] } : { est: 'NODO SIN COORDENADA EN EL DIAGRAMA', cls: 'mal', det: 'El amarre tiene el nodo pero el plano no', f: ['NODO SIN COORDENADA EN EL DIAGRAMA', am[k], '', '', ''] }); });
-    Object.keys(P).forEach(k => { if (!am[k]) { const p = P[k]; out.push({ est: 'EN EL DIAGRAMA · NO EN EL AMARRE', cls: 'av', det: 'Revisar si el nodo sobra o falta digitarlo', f: ['EN EL DIAGRAMA · NO EN EL AMARRE', '', p.n, +p.lat.toFixed(7), +p.lon.toFixed(7)] }); } });
-    return { cab: ['ESTADO', 'NODO AMARRE', 'NODO DIAGRAMA', 'LATITUD', 'LONGITUD'], out, anchos: [36, 16, 16, 12, 13] };
+    R.filter(esOC).forEach(r => {
+      const cat = catTxt(r.desc || r.todo);
+      if (!r.nodo) return out.push({ cls: 'mal', est: 'CARGA DIGITADA SIN NODO', det: catNom(cat) + (r.w ? ' ' + r.w + 'W' : '') + ' · no se puede ubicar en el plano', f: ['CARGA DIGITADA SIN NODO', '', catNom(cat), r.q, r.w || '', '', '', '', '', ''] });
+      const k = n7(r.nodo), x = (am[k] = am[k] || { nodo: r.nodo, c: {} }), y = (x.c[cat] = x.c[cat] || []); for (let i = 0; i < r.q; i++) y.push(r.w);
+    });
+    postesDe(d).forEach(p => (p.cargas || []).forEach(c => { const k = n7(p.n), x = (dg[k] = dg[k] || { p, c: {} }), y = (x.c[catPlano(c, U)] = x.c[catPlano(c, U)] || []); for (let i = 0; i < (c.q || 1); i++) y.push(c.w || 0); }));
+    const ks = new Set(Object.keys(am).concat(Object.keys(dg)));
+    ks.forEach(k => {
+      const A = am[k], D = dg[k], p = (D && D.p) || P[k], nodo = A ? A.nodo : p.n, ll = p ? [+p.lat.toFixed(7), +p.lon.toFixed(7)] : ['', ''];
+      if (A && !p) return Object.keys(A.c).forEach(cat => out.push({ cls: 'mal', est: 'NODO NO ESTÁ EN EL PLANO', det: 'Nodo ' + nodo + ': ' + A.c[cat].length + ' ' + catNom(cat).toLowerCase() + ' digitada(s), pero el poste no está en el diagrama', f: ['NODO NO ESTÁ EN EL PLANO', nodo, catNom(cat), A.c[cat].length, A.c[cat].filter(Boolean).join('/'), '', '', '', ...ll] }));
+      const cats = new Set(Object.keys((A || {}).c || {}).concat(Object.keys((D || {}).c || {})));
+      cats.forEach(cat => {
+        const a = ((A || {}).c || {})[cat] || [], b = ((D || {}).c || {})[cat] || [];
+        let est, cls, det = '';
+        if (!a.length) { est = 'EN EL PLANO · NO DIGITADA'; cls = 'mal'; det = b.length + ' ' + catNom(cat).toLowerCase() + ' en el poste ' + p.n + ' que no aparece(n) en el amarre'; }
+        else if (!b.length) { est = 'DIGITADA · NO ESTÁ EN EL PLANO'; cls = 'mal'; det = a.length + ' ' + catNom(cat).toLowerCase() + ' digitada(s) en el nodo ' + nodo + ' que no están dibujadas'; }
+        else if (a.length !== b.length) { est = 'CANTIDAD DISTINTA'; cls = 'av'; det = 'Amarre ' + a.length + ' · plano ' + b.length; }
+        else if (cat === 'LUM' && a.some(Boolean) && b.some(Boolean) && a.slice().sort().join('/') !== b.slice().sort().join('/')) { est = 'POTENCIA DISTINTA'; cls = 'av'; det = 'Amarre ' + a.join('/') + ' W · plano ' + b.join('/') + ' W'; }
+        else if (cat === 'LUM' && b.some(w => !w)) { est = 'LUMINARIA SIN POTENCIA EN EL PLANO'; cls = 'av'; det = 'Falta la potencia en el poste ' + p.n; }
+        else { est = 'COINCIDE'; cls = 'ok'; }
+        out.push({ cls, est, det: cls === 'ok' ? '' : 'Nodo ' + nodo + ' · ' + catNom(cat) + ' · ' + det, f: [est, nodo, catNom(cat), a.length || '', a.filter(Boolean).join('/'), p ? p.n : '', b.length || '', b.filter(Boolean).join('/'), ...ll] });
+      });
+    });
+    return { cab: ['ESTADO', 'NODO', 'CARGA', 'CANT. AMARRE', 'POTENCIA AMARRE (W)', 'POSTE PLANO', 'CANT. PLANO', 'POTENCIA PLANO (W)', 'LATITUD', 'LONGITUD'], out, anchos: [32, 14, 20, 12, 18, 14, 12, 18, 12, 13] };
   }
-  const CRUCES = { a8: ['Clandestinos A8', cruceA8, 'nom'], lum: ['Luminarias', cruceLum, 'nodo'], nodo: ['Nodos (postes)', cruceNodos, 'nodo'] };
+  // A8: reutiliza el cruce por orden / nombre con las filas ya clasificadas
+  function cruceA8b(d, R) {
+    const T = { filas: R.filter(esA8).map(r => [r.ord, r.nom, r.nodo, 'A8']) };
+    const res = cruceA8(d, T, { ord: 0, nom: 1, nodo: 2, anom: 3 });
+    // datos que faltan en el plano
+    casasDe(d).forEach(c => {
+      const falta = [!c.ord && 'orden', !c.nom && 'nombre', !c.poste && 'poste al que se conecta'].filter(Boolean);
+      if (falta.length) res.out.push({ cls: 'av', est: 'A8 INCOMPLETO EN EL PLANO', det: c.p.n + ': falta ' + falta.join(', '), f: ['A8 INCOMPLETO EN EL PLANO', '', '', '', c.p.n, c.ord, c.nom, c.poste, +c.p.lat.toFixed(7), +c.p.lon.toFixed(7), UT().aGarmin(c.p.lat, c.p.lon)] });
+    });
+    R.filter(esA8).forEach(r => { if (!r.ord || !r.nom) res.out.push({ cls: 'av', est: 'A8 INCOMPLETO EN EL AMARRE', det: (r.ord || r.nom || 'Fila') + ': falta ' + [!r.ord && 'orden', !r.nom && 'nombre'].filter(Boolean).join(' y '), f: ['A8 INCOMPLETO EN EL AMARRE', r.ord, r.nom, r.nodo, '', '', '', '', '', '', ''] }); });
+    return res;
+  }
 
   // ---------- pantalla
   window.DV_CRUCE = function (panel, ic) {
-    const S = window.DV_CRUCE.S = window.DV_CRUCE.S || { tipo: 'a8' };
+    const S = window.DV_CRUCE.S = window.DV_CRUCE.S || { ver: 'alertas' };
     const U = UT();
-    const lib = () => { try { return Object.values(U.libLeer ? U.libLeer() : {}).sort((a, b) => b.t - a.t); } catch (e) { return []; } };
     const el = panel('dvCruce', 'Cruce y coordenadas', '<div id="cxB"></div>');
     const B = el.querySelector('#cxB');
     const aviso = t => { const a = document.getElementById('aviso'); if (a) { a.textContent = t; a.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('on'), 3200); } };
-    function resumenD(d) { const c = {}; (d.pts || []).forEach(p => { c[p.k] = (c[p.k] || 0) + 1; }); const nl = (d.pts || []).reduce((n, p) => n + (p.cargas || []).filter(x => U.esLum(x.t)).reduce((m, x) => m + (x.q || 1), 0), 0); return [['postes', (c.BT || 0) + (c.MT || 0) + (c.SIN || 0)], ['cajas', c.CAJA], ['gabinetes', c.GAB], ['A8', c.A8], ['luminarias', nl], ['PV', c.PV]].filter(x => x[1]).map(x => x[1] + ' ' + x[0]).join(' · ') || 'sin puntos'; }
+    function resumenD(d) { const c = {}; (d.pts || []).forEach(p => { c[p.k] = (c[p.k] || 0) + 1; }); const nc = (d.pts || []).reduce((n, p) => n + (p.cargas || []).reduce((m, x) => m + (x.q || 1), 0), 0); return [['postes', (c.BT || 0) + (c.MT || 0) + (c.SIN || 0) + (c.TRAFO || 0)], ['cajas', c.CAJA], ['gabinetes', c.GAB], ['A8', c.A8], ['cargas', nc], ['PV', c.PV]].filter(x => x[1]).map(x => x[1] + ' ' + x[0]).join(' · ') || 'sin puntos'; }
+    const fila = (n, icono, t, sub, extra) => '<label class="dvFila"><span class="fi' + (extra || '') + '">' + ic(icono) + '</span><span class="ft"><b>' + t + '</b><small>' + sub + '</small></span><span class="fc">' + ic('chev') + '</span><input type="file" id="' + n + '" hidden></label>';
     function pintar() {
-      const d = S.d, T = S.T, rv = d ? U.revisarDiagrama(d) : [];
-      let h = '<div class="dvSec">1 · DIAGRAMA DEL TÉCNICO</div><div class="dvGrupo">' +
-        (d ? '<div class="dvFila nf"><span class="fi">' + ic('red') + '</span><span class="ft"><b>' + esc(S.dn) + '</b><small>' + esc(resumenD(d)) + '</small></span></div>' : '') +
-        '<label class="dvFila"><span class="fi">' + ic('file') + '</span><span class="ft"><b>' + (d ? 'Cargar otro archivo final' : 'Cargar el archivo final (.redvcr)') + '</b><small>El que el técnico sube al Drive al terminar el plano</small></span><span class="fc">' + ic('chev') + '</span><input type="file" id="cxF" accept=".json,.redvcr,application/json" hidden></label>' +
-        '<button class="dvFila" data-lib><span class="fi">' + ic('list') + '</span><span class="ft"><b>Escoger de «Mis trafos»</b><small>' + lib().length + ' guardado(s) en este equipo</small></span><span class="fc">' + ic('chev') + '</span></button></div>' +
-        (S.verLib ? '<div class="dvGrupo cxLib">' + (lib().map(x => '<button class="dvFila" data-tr="' + x.id + '"><span class="ft"><b>' + esc(x.nombre) + '</b><small>' + x.np + ' postes · ' + new Date(x.t).toLocaleDateString('es-CO') + '</small></span></button>').join('') || '<div class="dvFila nf"><span class="ft"><small>No hay trafos guardados</small></span></div>') + '</div>' : '');
-      if (d) {
-        h += '<div class="dvSec">2 · COORDENADAS DEFINITIVAS</div><div class="dvGrupo"><button class="dvFila" data-cx><span class="fi ac">' + ic('geo') + '</span><span class="ft"><b>Descargar coordenadas (Excel)</b><small>Latitud y longitud, Garmin, MAGNA origen Cali y CTM12 · conteo y revisión</small></span><span class="fc">' + ic('chev') + '</span></button>' +
-          '<button class="dvFila" data-ab><span class="fi">' + ic('red') + '</span><span class="ft"><b>Abrir en Dibujar la red</b><small>Para ver el plano o corregirlo</small></span><span class="fc">' + ic('chev') + '</span></button></div>' +
-          '<div class="cxRev' + (rv.length ? ' cAv' : '') + '">' + (rv.length ? '<b>' + rv.length + ' novedad(es) en el diagrama</b>' + rv.slice(0, 8).map(r => '<span><i>' + esc(r[0]) + '</i> ' + esc(r[1]) + ' — ' + esc(r[2]) + '</span>').join('') + (rv.length > 8 ? '<span>… y ' + (rv.length - 8) + ' más en el Excel</span>' : '') : '<b>Diagrama sin novedades</b><span>Sin puntos repetidos, sueltos ni sin nodo.</span>') + '</div>';
-        h += '<div class="dvSec">3 · AMARRE DIGITADO</div><div class="dvGrupo">' +
-          '<label class="dvFila"><span class="fi">' + ic('file') + '</span><span class="ft"><b>' + (T ? 'Cargar otro Excel o CSV' : 'Cargar Excel o CSV del amarre') + '</b><small>' + (T ? esc(S.tn) + ' · ' + T.filas.length + ' fila(s)' : 'Exportado de LEVANTAMIENTOS') + '</small></span><span class="fc">' + ic('chev') + '</span><input type="file" id="cxA" accept=".xlsx,.xls,.csv,.txt" hidden></label>' +
-          '<details class="cxPeg"' + (S.peg ? ' open' : '') + '><summary class="dvFila"><span class="fi">' + ic('list') + '</span><span class="ft"><b>Pegar desde Excel</b><small>Copia las filas con el encabezado y pégalas aquí</small></span></summary><textarea id="cxP" rows="5" placeholder="ORDEN&#9;NOMBRE&#9;NODO&#9;ANOMALIA&#10;123456789&#9;JUAN PEREZ&#9;5580951&#9;A8"></textarea><button class="dvBtn" data-peg>Usar lo pegado</button></details></div>';
-        if (S.T && S.wbS && S.wbS.length > 1) h += '<div class="cxCol"><label>Hoja</label><select id="cxS">' + S.wbS.map((n, i) => '<option value="' + i + '"' + (i === S.si ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></div>';
-        if (T) {
-          h += '<div class="dvSec">4 · QUÉ SE CRUZA</div><div class="dvSeg cxSeg">' + Object.keys(CRUCES).map(k => '<button data-tipo="' + k + '"' + (S.tipo === k ? ' class="on"' : '') + '>' + CRUCES[k][0] + '</button>').join('') + '</div>' +
-            '<div class="cxCols">' + COLS.filter(([k]) => S.tipo === 'a8' ? ['ord', 'nom', 'nodo', 'anom'].includes(k) : S.tipo === 'lum' ? ['nodo', 'desc', 'pot', 'cant'].includes(k) : k === 'nodo').map(([k, n]) => '<div class="cxCol"><label>' + n + '</label><select data-col="' + k + '"><option value="">— no tiene —</option>' + T.cab.map((c, i) => '<option value="' + i + '"' + (S.M[k] === i ? ' selected' : '') + '>' + esc(c || ('Columna ' + (i + 1))) + '</option>').join('') + '</select></div>').join('') + '</div>';
-          const R = S.R = CRUCES[S.tipo][1](d, T, S.M), n = { ok: 0, av: 0, mal: 0 }; R.out.forEach(x => n[x.cls]++);
-          h += '<div class="dvSec">5 · RESULTADO</div><div class="cxSum"><span class="cOk"><b>' + n.ok + '</b>coinciden</span><span class="cAv"><b>' + n.av + '</b>por revisar</span><span class="cMal"><b>' + n.mal + '</b>faltan / sobran</span></div>' +
-            '<button class="dvBtn pri" data-xl>' + ic('file') + 'Descargar el cruce en Excel</button>' +
-            '<div class="cxRes">' + (R.out.length ? R.out.slice().sort((a, b) => ({ mal: 0, av: 1, ok: 2 }[a.cls] - { mal: 0, av: 1, ok: 2 }[b.cls])).map(x => '<div class="cxR c' + x.cls[0].toUpperCase() + x.cls.slice(1) + '"><i></i><span><b>' + esc(x.est) + '</b><em>' + esc(x.f.slice(1, 8).filter(v => v !== '' && v != null).join(' · ')) + '</em>' + (x.det ? '<small>' + esc(x.det) + '</small>' : '') + '</span></div>').join('') : '<div class="cxR"><span><b>Sin filas para cruzar</b><small>Revisa qué columnas tiene el archivo</small></span></div>') + '</div>';
-        }
-      } else h += '<div class="cxVacio">' + ic('geo') + '<b>Cruce del diagrama contra el amarre</b><span>Carga el archivo final del técnico para bajar las coordenadas definitivas y compararlas con lo que se digitó (clandestinos A8, luminarias y nodos). No se escapa ninguna coordenada.</span></div>';
+      const d = S.d, R = S.hojas ? filasAmarre(S) : null;
+      const nA8 = R ? R.filter(esA8).length : 0, nOC = R ? R.filter(esOC).reduce((n, r) => n + r.q, 0) : 0;
+      let h = '<div class="dvSec">1 · AMARRE DIGITADO (EXCEL)</div><div class="dvGrupo">' +
+        fila('cxA', 'file', R ? esc(S.tn) : 'Subir el amarre', R ? R.length + ' filas · ' + nA8 + ' A8 · ' + nOC + ' otras cargas' : 'Excel o CSV exportado de LEVANTAMIENTOS', R ? ' listo' : '') + '</div>' +
+        '<div class="dvSec">2 · PLANO DEL TÉCNICO (JSON)</div><div class="dvGrupo">' +
+        fila('cxF', 'red', d ? esc(S.dn) : 'Subir el archivo del técnico', d ? esc(resumenD(d)) : 'El .json que descargó el técnico al terminar el plano', d ? ' listo' : '') + '</div>';
+      if (d) h += '<div class="dvGrupo" style="margin-top:8px"><button class="dvFila" data-cx><span class="fi">' + ic('geo') + '</span><span class="ft"><b>Descargar coordenadas definitivas</b><small>Excel: latitud y longitud, Garmin, MAGNA Cali y CTM12, conteo y revisión</small></span><span class="fc">' + ic('chev') + '</span></button>' +
+        '<button class="dvFila" data-ab><span class="fi">' + ic('red') + '</span><span class="ft"><b>Ver el plano</b><small>Abrirlo en Dibujar la red</small></span><span class="fc">' + ic('chev') + '</span></button></div>';
+      if (d && R) {
+        const OC = S.OC = cruceOC(d, R), A8 = S.A8 = cruceA8b(d, R), rv = U.revisarDiagrama(d).filter(r => !/^A8 SIN ORDEN|^CASA SIN POSTE/.test(r[0]));
+        const al = A8.out.filter(x => x.cls !== 'ok').map(x => Object.assign({ g: 'A8' }, x)).concat(OC.out.filter(x => x.cls !== 'ok').map(x => Object.assign({ g: 'Otras cargas' }, x)), rv.map(r => ({ g: 'Plano', cls: 'av', est: r[0], det: r[1] + ' — ' + r[2] })));
+        al.sort((a, b) => (a.cls === 'mal' ? 0 : 1) - (b.cls === 'mal' ? 0 : 1));
+        S.al = al;
+        const ok = n => n.filter(x => x.cls === 'ok').length;
+        h += '<div class="dvSec">3 · RESULTADO DEL CRUCE</div><div class="cxSum"><span class="' + (al.some(x => x.cls === 'mal') ? 'cMal' : al.length ? 'cAv' : 'cOk') + '"><b>' + al.length + '</b>alertas</span><span class="cOk"><b>' + ok(A8.out) + '<small> / ' + nA8 + '</small></b>A8 coinciden</span><span class="cOk"><b>' + ok(OC.out) + '</b>cargas coinciden</span></div>' +
+          '<div class="dvSeg cxSeg">' + [['alertas', 'Alertas (' + al.length + ')'], ['oc', 'Otras cargas'], ['a8', 'Clandestinos A8']].map(([k, t]) => '<button data-ver="' + k + '"' + (S.ver === k ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>';
+        const lista = S.ver === 'alertas' ? al : (S.ver === 'oc' ? OC : A8).out.slice().sort((a, b) => ({ mal: 0, av: 1, ok: 2 }[a.cls] - { mal: 0, av: 1, ok: 2 }[b.cls]));
+        h += '<div class="cxRes">' + (lista.length ? lista.map(x => '<div class="cxR c' + x.cls[0].toUpperCase() + x.cls.slice(1) + '"><i></i><span><b>' + (x.g ? '<u>' + x.g + '</u> ' : '') + esc(x.est) + '</b>' + (x.f && S.ver !== 'alertas' ? '<em>' + esc(x.f.slice(1, 8).filter(v => v !== '' && v != null).join(' · ')) + '</em>' : '') + (x.det ? '<small>' + esc(x.det) + '</small>' : '') + '</span></div>').join('') :
+          '<div class="cxR cOk"><i></i><span><b>' + (S.ver === 'alertas' ? 'Sin alertas: el plano y el amarre coinciden' : 'Nada para mostrar') + '</b></span></div>') + '</div>' +
+          '<button class="dvBtn pri" data-xl>' + ic('file') + 'Descargar el cruce en Excel</button>';
+        if (S.hojas) h += '<details class="cxAj"><summary>Columnas del amarre (se detectan solas)</summary>' + S.hojas.map((hj, i) => '<div class="cxCols"><b class="cxHn">' + esc(hj.n) + ' · ' + hj.T.filas.length + ' filas</b>' + COLS.filter(c => c[0] !== 'lat' && c[0] !== 'lon').map(([k, n]) => '<div class="cxCol"><label>' + n + '</label><select data-h="' + i + '" data-col="' + k + '"><option value="">— no tiene —</option>' + hj.T.cab.map((c, j) => '<option value="' + j + '"' + (hj.M[k] === j ? ' selected' : '') + '>' + esc(c || ('Columna ' + (j + 1))) + '</option>').join('') + '</select></div>').join('') + '</div>').join('') + '</details>';
+      } else h += '<div class="cxVacio">' + ic('cruce') + '<b>Sube el amarre y el plano</b><span>Se cruzan solos: las <b>otras cargas</b> digitadas (luminarias, cámaras, cajas PRONE…) contra las dibujadas en cada poste, y los <b>clandestinos A8</b> por orden y nombre. Si falta un dato sale una alerta.</span></div>';
       B.innerHTML = h;
       const q = s => B.querySelector(s);
-      const fF = q('#cxF'); if (fF) fF.onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!d.pts) throw 0; S.d = d; S.dn = (d.nombre || f.name).replace(/\.(redvcr\.)?json$/i, ''); S.dsrc = 'archivo'; S.verLib = false; pintar(); } catch (er) { alert('Ese archivo no es un diagrama de Detección VCR (.redvcr)'); } };
-      const bl = q('[data-lib]'); if (bl) bl.onclick = () => { S.verLib = !S.verLib; pintar(); };
-      B.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { const x = lib().find(y => y.id === b.dataset.tr); if (!x) return; S.d = x.d; S.dn = x.nombre; S.dsrc = x.id; S.verLib = false; pintar(); });
-      const cx = q('[data-cx]'); if (cx) cx.onclick = () => U.coordsExcel(S.d);
-      const ab = q('[data-ab]'); if (ab) ab.onclick = () => { if (S.dsrc && S.dsrc !== 'archivo') return U.abrirTrafo(S.dsrc); window.DV_abrir('red'); window.REDVCR.importarTexto(JSON.stringify(S.d), S.dn, false); };
-      const fA = q('#cxA'); if (fA) fA.onchange = async e => {
+      q('#cxA').accept = '.xlsx,.xls,.csv,.txt'; q('#cxF').accept = '.json,.redvcr,application/json';
+      q('#cxF').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!d.pts) throw 0; S.d = d; S.dn = (d.nombre || f.name.replace(/\.(redvcr\.)?json$/i, '')); pintar(); } catch (er) { alert('Ese archivo no es un plano de Detección VCR (.json del técnico)'); } e.target.value = ''; };
+      q('#cxA').onchange = async e => {
         const f = e.target.files[0]; if (!f) return;
         try {
-          if (/\.(csv|txt)$/i.test(f.name)) { S.wb = null; S.wbS = null; S.T = leerPegado(await f.text()); }
-          else { S.wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array' }); S.wbS = S.wb.SheetNames; S.si = S.wbS.findIndex(n => tablaDe(XLSX.utils.sheet_to_json(S.wb.Sheets[n], { header: 1, raw: false })) ); if (S.si < 0) S.si = 0; S.T = tablaDe(XLSX.utils.sheet_to_json(S.wb.Sheets[S.wbS[S.si]], { header: 1, raw: false })); }
-          if (!S.T) throw 0; S.tn = f.name; S.M = adivinar(S.T.cab); pintar();
-        } catch (er) { alert('No pude leer ese archivo. Prueba copiando las filas desde Excel y «Pegar desde Excel».'); }
+          let hojas = [];
+          if (/\.(csv|txt)$/i.test(f.name)) { const T = leerPegado(await f.text()); if (T) hojas.push({ n: f.name, T }); }
+          else { const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array' }); wb.SheetNames.forEach(n => { const T = tablaDe(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false })); if (T && T.filas.length) hojas.push({ n, T }); }); }
+          if (!hojas.length) throw 0;
+          hojas.forEach(h => { h.M = adivinar(h.T.cab); });
+          S.hojas = hojas; S.tn = f.name; pintar();
+        } catch (er) { alert('No pude leer ese Excel. Revisa que tenga una fila de encabezados (ORDEN, NOMBRE, NODO…)'); }
+        e.target.value = '';
       };
-      const sS = q('#cxS'); if (sS) sS.onchange = () => { S.si = +sS.value; S.T = tablaDe(XLSX.utils.sheet_to_json(S.wb.Sheets[S.wbS[S.si]], { header: 1, raw: false })) || { cab: [], filas: [] }; S.M = adivinar(S.T.cab); pintar(); };
-      const pg = q('[data-peg]'); if (pg) pg.onclick = () => { const T2 = leerPegado(q('#cxP').value); if (!T2) return alert('Pega las filas con su encabezado (ORDEN, NOMBRE, NODO…)'); S.T = T2; S.tn = 'Pegado'; S.wb = null; S.wbS = null; S.M = adivinar(T2.cab); S.peg = false; pintar(); };
-      const dp = q('.cxPeg'); if (dp) dp.ontoggle = () => { S.peg = dp.open; };
-      B.querySelectorAll('[data-tipo]').forEach(b => b.onclick = () => { S.tipo = b.dataset.tipo; pintar(); });
-      B.querySelectorAll('[data-col]').forEach(s => s.onchange = () => { if (s.value === '') delete S.M[s.dataset.col]; else S.M[s.dataset.col] = +s.value; pintar(); });
+      const cx = q('[data-cx]'); if (cx) cx.onclick = () => U.coordsExcel(S.d);
+      const ab = q('[data-ab]'); if (ab) ab.onclick = () => { window.DV_abrir('red'); window.REDVCR.importarTexto(JSON.stringify(S.d), S.dn, false); };
+      B.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { S.ver = b.dataset.ver; pintar(); });
+      const aj = q('.cxAj'); if (aj) { aj.open = !!S.aj; aj.ontoggle = () => { S.aj = aj.open; }; }
+      B.querySelectorAll('[data-col]').forEach(s => s.onchange = () => { const M = S.hojas[+s.dataset.h].M; if (s.value === '') delete M[s.dataset.col]; else M[s.dataset.col] = +s.value; pintar(); });
       const xl = q('[data-xl]'); if (xl) xl.onclick = () => {
-        const R = S.R, hd = { font: { bold: true, color: { rgb: 'FFFFFF' }, name: 'Arial' }, fill: { fgColor: { rgb: '2A2E33' } } };
-        const ws = XLSX.utils.aoa_to_sheet([R.cab.concat(['DETALLE'])].concat(R.out.map(x => x.f.concat([x.det || ''])))); R.cab.concat(['DETALLE']).forEach((_, c) => { const r = XLSX.utils.encode_cell({ r: 0, c }); if (ws[r]) ws[r].s = hd; }); ws['!cols'] = R.anchos.concat([50]).map(w => ({ wch: w }));
-        const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'CRUCE ' + CRUCES[S.tipo][0].toUpperCase().slice(0, 20));
-        const F = U.filasCoord(S.d), wc = XLSX.utils.aoa_to_sheet([U.CAB_COORD].concat(F.map(x => x.f))); XLSX.utils.book_append_sheet(wb, wc, 'COORDENADAS');
-        XLSX.writeFile(wb, 'CRUCE_' + CRUCES[S.tipo][0].replace(/\W+/g, '_').toUpperCase() + '_' + String(S.dn).replace(/[^\w\-]+/g, '_').slice(0, 50) + '.xlsx');
+        const hd = { font: { bold: true, color: { rgb: 'FFFFFF' }, name: 'Arial' }, fill: { fgColor: { rgb: '2A2E33' } } };
+        const hoja = (fil, an) => { const ws = XLSX.utils.aoa_to_sheet(fil); fil[0].forEach((_, c) => { const r = XLSX.utils.encode_cell({ r: 0, c }); if (ws[r]) ws[r].s = hd; }); ws['!cols'] = an.map(w => ({ wch: w })); return ws; };
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, hoja([['GRUPO', 'ALERTA', 'DETALLE']].concat(S.al.length ? S.al.map(x => [x.g, x.est, x.det || '']) : [['', 'SIN ALERTAS', 'El plano y el amarre coinciden']]), [14, 36, 80]), 'ALERTAS');
+        [['OTRAS CARGAS', S.OC], ['A8', S.A8]].forEach(([n, R2]) => XLSX.utils.book_append_sheet(wb, hoja([R2.cab.concat(['DETALLE'])].concat(R2.out.map(x => x.f.concat([x.det || '']))), R2.anchos.concat([60])), n));
+        XLSX.utils.book_append_sheet(wb, hoja([U.CAB_COORD].concat(U.filasCoord(S.d).map(x => x.f)), U.CAB_COORD.map(() => 14)), 'COORDENADAS');
+        XLSX.writeFile(wb, 'CRUCE_' + String(S.dn).replace(/[^\w\-]+/g, '_').slice(0, 50) + '.xlsx');
         aviso('Cruce descargado');
       };
     }
