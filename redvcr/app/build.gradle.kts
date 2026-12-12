@@ -11,8 +11,8 @@ android {
         applicationId = "co.redvcr.app"
         minSdk = 29
         targetSdk = 34
-        versionCode = 4
-        versionName = "4.3"
+        versionCode = 5
+        versionName = "4.6"
     }
     // firma fija: cada versión nueva se instala ENCIMA de la anterior (no se pierden los trafos guardados)
     signingConfigs {
