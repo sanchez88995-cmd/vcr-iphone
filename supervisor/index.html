@@ -1254,6 +1254,13 @@ body.cel #chipCat{top:calc(var(--top) + 96px)!important;left:8px!important;right
 body.cel .cxMeta{grid-template-columns:1fr 1fr}body.cel .cxMeta label:first-child{grid-column:1/-1}
 .cxMeta label{min-width:0}.cxMeta input{width:100%;box-sizing:border-box}
 body.pc #dvCruce .dvBody{max-width:1180px}
+#dvPerfil{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;font-family:var(--f)}
+#dvPerfil .pf{background:var(--card);border-radius:20px;padding:24px 20px 18px;width:min(92vw,380px);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#dvPerfil .dvLogo{width:56px;height:56px}#dvPerfil .dvLogo svg{width:42px;height:42px}
+#dvPerfil b{font-size:21px;color:var(--tx)}#dvPerfil p{margin:0;font-size:14px;color:var(--mu);line-height:1.4}
+#dvPerfil input{width:100%;box-sizing:border-box;border:0;background:var(--fill);border-radius:12px;padding:14px;font:600 17px var(--f);color:var(--tx);text-align:center;text-transform:uppercase}
+#dvPerfil input:focus{outline:0;box-shadow:0 0 0 2px var(--ac)}
+#dvPerfil .dvBtn{width:100%}
 </style>
 </head>
 <body>
@@ -1547,7 +1554,15 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     else { const v1 = JSON.parse(localStorage.getItem('redvcr_v1') || 'null'); if (v1 && v1.pts) ST = Object.assign(v1, { plano: {} }); }
   } catch (e) { }
   const nuevoTid = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  function normal() { if (!ST.tid) ST.tid = nuevoTid(); ST.n = ST.n || 0; ST.plano = ST.plano || {}; ST.pts.forEach(p => { p.cargas = p.cargas || []; p.acom = p.acom || 0; p.notas = p.notas || []; }); ST.notas = ST.notas || []; ST.circ = ST.circ || []; }
+  // técnico del celular (perfil de la app del técnico) y orden / trafo tomados del nombre del archivo: ORDEN_TRAFO_NODO
+  const tecnicoPerfil = () => { try { return window.DV_APP === 'sup' ? '' : (JSON.parse(localStorage.getItem('dvcr_tecnico') || '""') || ''); } catch (e) { return ''; } };
+  function datosDelNombre() {
+    const m = /^\s*(\d{3,})\s*[_\- ]\s*([A-Z]{1,2}\d{3,})/i.exec(ST.nombre || '');
+    if (m) { ST.orden = m[1]; ST.trafoId = m[2].toUpperCase(); ST.plano.trafo = ST.trafoId; }
+    const t = tecnicoPerfil(); if (t && !ST.tecnico && (ST.pts.length || ST.nombre)) ST.tecnico = t;
+    if (ST.tecnico && !ST.plano.insp) ST.plano.insp = ST.tecnico;
+  }
+  function normal() { if (!ST.tid) ST.tid = nuevoTid(); ST.n = ST.n || 0; ST.plano = ST.plano || {}; ST.pts.forEach(p => { p.cargas = p.cargas || []; p.acom = p.acom || 0; p.notas = p.notas || []; }); ST.notas = ST.notas || []; ST.circ = ST.circ || []; datosDelNombre(); }
   normal();
   const nid = p => { let id; do id = (p || 'x') + (++ST.n); while (ST.pts.some(q => q.id === id) || ST.seg.some(q => q.id === id) || (ST.circ || []).some(q => q.id === id) || (ST.notas || []).some(q => q.id === id)); return id; };
   const P = id => ST.pts.find(p => p.id === id);
@@ -1672,14 +1687,15 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     cambio(() => {
       // coordenadas nuevas = trafo nuevo: se borra el dibujo anterior (puntos, red, notas); se conservan solo los datos de la persona del rótulo
       if (!agregar) {
-      const v = ST.plano || {}, guarda = {}; ['insp', 'dib', 'gest', 'enc', 'papel', 'ks', 'kt', 'fondo', 'notas'].forEach(k => { if (v[k] != null) guarda[k] = v[k]; });
+      const v = ST.plano || {}, guarda = {}; ['dib', 'gest', 'enc', 'papel', 'ks', 'kt', 'fondo', 'notas'].forEach(k => { if (v[k] != null) guarda[k] = v[k]; }); if (!tecnicoPerfil() && v.insp) guarda.insp = v.insp;
       libGuardarActual();
-      ST = { tid: nuevoTid(), nombre: String(archivo || '').replace(/\.(gpx|kml|xml)$/i, ''), pts: [], seg: [], n: ST.n || 0, plano: guarda, notas: [] };
+      ST = { tid: nuevoTid(), nombre: String(archivo || '').replace(/\.(gpx|kml|xml)$/i, '').trim(), pts: [], seg: [], n: ST.n || 0, plano: guarda, notas: [] };
       ALC = null; CUR = null; SEL = null;
       }
       nuevos.forEach(q => {
-        if (ST.pts.some(p => p.n === q.n && Math.abs(p.lat - q.lat) < 1e-7 && Math.abs(p.lon - q.lon) < 1e-7)) { rep++; return; }
-        const np = { id: nid('p'), n: q.n, lat: q.lat, lon: q.lon, k: kindDe(q.n, q.sym), cargas: [], acom: 0, notas: [] }; if (q.alt !== '' && q.alt != null && isFinite(+q.alt)) np.alt = Math.round(+q.alt); if (q.t) np.t = q.t; ST.pts.push(np); ag++;
+        const ya = ST.pts.find(p => p.n === q.n && Math.abs(p.lat - q.lat) < 1e-7 && Math.abs(p.lon - q.lon) < 1e-7);
+        if (ya) { if (ya.alt == null && +q.alt > 0) ya.alt = Math.round(+q.alt); if (!ya.t && q.t) ya.t = q.t; rep++; return; }
+        const np = { id: nid('p'), n: q.n, lat: q.lat, lon: q.lon, k: kindDe(q.n, q.sym), cargas: [], acom: 0, notas: [] }; if (+q.alt > 0) np.alt = Math.round(+q.alt); if (q.t) np.t = q.t; ST.pts.push(np); ag++;
         if (q.nota) aplicarNota(np, q.nota);
       });
     });
@@ -4034,7 +4050,8 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   function metaDe(d, nombre) {
     const pl = d.plano || {}, m = String(nombre || d.nombre || '').match(/^\s*(\d{3,})\s*[_\- ]\s*([A-Z]{1,2}\d{3,})/i);
     const tr = (d.pts || []).find(p => p.k === 'TRAFO'), trN = tr ? (String(tr.n).match(/[A-Z]{1,2}\d{3,}/i) || [''])[0] : '';
-    return { insp: pl.insp || pl.dib || '', ord: m ? m[1] : '', trafo: (m ? m[2] : (pl.trafo ? (String(pl.trafo).match(/[A-Z]{1,2}\d{3,}/i) || [pl.trafo])[0] : trN)).toUpperCase() };
+    if (d.orden || d.trafoId) return { insp: d.tecnico || pl.insp || pl.dib || '', ord: d.orden || (m ? m[1] : ''), trafo: (d.trafoId || (m ? m[2] : trN)).toUpperCase() };
+    return { insp: d.tecnico || pl.insp || pl.dib || '', ord: m ? m[1] : '', trafo: (m ? m[2] : (pl.trafo ? (String(pl.trafo).match(/[A-Z]{1,2}\d{3,}/i) || [pl.trafo])[0] : trN)).toUpperCase() };
   }
   const TIP = { BT: ['BT', ''], MT: ['MT', ''], TRAFO: ['MT', 'TRAFO'], CAJA: ['BT', 'CAJA'], GAB: ['BT', 'TABLERO'], SIN: ['', ''] };
   function filasControl(d, M, conA8) {
@@ -4066,7 +4083,8 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       let h = '<div class="dvSec">1 · AMARRE DIGITADO (EXCEL)</div><div class="dvGrupo">' +
         fila('cxA', 'file', R ? esc(S.tn) : 'Subir el amarre', R ? R.length + ' filas · ' + nA8 + ' A8 · ' + nOC + ' otras cargas' : 'Excel o CSV exportado de LEVANTAMIENTOS', R ? ' listo' : '') + '</div>' +
         '<div class="dvSec">2 · PLANO DEL TÉCNICO (JSON)</div><div class="dvGrupo">' +
-        fila('cxF', 'red', d ? esc(S.dn) : 'Subir el archivo del técnico', d ? esc(resumenD(d)) : 'El .json que descargó el técnico al terminar el plano', d ? ' listo' : '') + '</div>';
+        fila('cxF', 'red', d ? esc(S.dn) : 'Subir el archivo del técnico', d ? esc(resumenD(d)) : 'El .json que descargó el técnico al terminar el plano', d ? ' listo' : '') +
+        (d ? fila('cxG', 'geo', S.gn ? 'GPX: ' + esc(S.gn) : 'Completar altura y fecha con el GPX', S.gn ? S.gk + ' punto(s) completados con altura y fecha' : 'Opcional: si el plano no trae la altura o la fecha, sube el GPX del Garmin', S.gn ? ' listo' : '') : '') + '</div>';
       if (d) {
         const M = S.M3 = Object.assign(metaDe(d, S.dn), S.M3o || {}), F = S.F = filasControl(d, M, S.a8);
         const sinT = F.filter(f => !f[4]).length;
@@ -4074,6 +4092,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
           [['insp', 'Inspector', M.insp], ['ord', 'Orden trafo', M.ord], ['trafo', 'Trafo', M.trafo]].map(([k, n, v]) => '<label><span>' + n + '</span><input data-m3="' + k + '" value="' + esc(v) + '" placeholder="' + n + '"></label>').join('') + '</div>' +
           '<div class="cxBot"><button class="dvBtn pri" data-cp>' + ic('list') + 'Copiar ' + F.length + ' filas para pegar</button><button class="dvBtn" data-cph>Copiar con encabezado</button>' +
           '<label class="cxA8"><input type="checkbox" data-a8' + (S.a8 ? ' checked' : '') + '> Incluir A8</label></div>' +
+          (F.some(f => !f[8] || !f[9]) ? '<div class="cxAviso">' + F.filter(f => !f[8] || !f[9]).length + ' punto(s) sin altura o sin fecha. Sube el GPX del Garmin en «Completar altura y fecha» para llenarlos.</div>' : '') +
           (sinT ? '<div class="cxAviso">' + sinT + ' punto(s) sin tipificar (TIPIFICACION vacía): ' + esc(F.filter(f => !f[4]).map(f => f[3]).slice(0, 6).join(', ')) + '</div>' : '') +
           '<div class="cxTblW"><table class="cxTbl"><thead><tr>' + CAB_CTRL.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + F.map(f => '<tr>' + f.map((v, i) => '<td' + (i === 3 ? ' class="b"' : '') + '>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
           '<div class="cxNota">Copia y pega en la hoja de control desde la columna INSPECTOR. La ALTURA y la FECHA salen del Garmin; los puntos puestos a mano llevan la fecha en que se agregaron.</div></div>' +
@@ -4102,7 +4121,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
           if (j && !j.pts && j.d && j.d.pts) j = j.d;                       // exportado desde «Mis trafos»
           if (j && !j.pts) { const v = Object.values(j).filter(x => x && x.d && x.d.pts); if (v.length) j = v.sort((a, b) => b.t - a.t)[0].d; }   // copia de toda la biblioteca
           if (!j || !Array.isArray(j.pts)) throw 0;
-          S.d = j; S.dn = j.nombre || f.name.replace(/\.(redvcr\.)?json$/i, '').replace(/^PLANO_/, ''); S.M3o = null; pintar();
+          S.d = j; S.dn = j.nombre || f.name.replace(/\.(redvcr\.)?json$/i, '').replace(/^PLANO_/, ''); S.M3o = null; S.gn = ''; pintar();
         } catch (er) { alert('«' + f.name + '» no es el plano del técnico.\n\nEl archivo correcto lo descarga el técnico en Dibujar la red → Plano PDF → «Archivo final para supervisión». Se llama PLANO_….redvcr.json'); }
         e.target.value = ''; };
       q('#cxA').onchange = async e => {
@@ -4119,6 +4138,18 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       };
       B.querySelectorAll('[data-m3]').forEach(i => i.onchange = () => { S.M3o = Object.assign(S.M3o || {}, { [i.dataset.m3]: i.value.trim().toUpperCase() === i.value.trim() ? i.value.trim() : i.value.trim() }); pintar(); });
       const tsv = cab => (cab ? [CAB_CTRL] : []).concat(S.F).map(f => f.map(v => String(v).replace(/[\t\n]+/g, ' ')).join('\t')).join('\n');
+      const fG = q('#cxG'); if (fG) { fG.accept = '.gpx,.xml'; fG.multiple = true; fG.onchange = async e => {
+        let k = 0, n = 0;
+        for (const f of e.target.files) {
+          const x = new DOMParser().parseFromString(await f.text(), 'application/xml');
+          x.querySelectorAll('wpt').forEach(w => {
+            n++; const la = +w.getAttribute('lat'), lo = +w.getAttribute('lon'), tx = s2 => { const e2 = w.querySelector(s2); return e2 ? e2.textContent.trim() : ''; }, nm = tx('name'), el = +tx('ele'), tm = tx('time');
+            const p = S.d.pts.find(p => n7(p.n) === n7(nm) && UT().metros(p, { lat: la, lon: lo }) < 60) || S.d.pts.find(p => UT().metros(p, { lat: la, lon: lo }) < 1.5);
+            if (!p) return; let c = 0; if (p.alt == null && el > 0) { p.alt = Math.round(el); c = 1; } if (!p.t && tm) { p.t = tm; c = 1; } k += c;
+          });
+        }
+        S.gn = [...e.target.files].map(f => f.name).join(', '); S.gk = k; pintar(); aviso(k + ' punto(s) completados con altura y fecha (' + n + ' en el GPX)'); e.target.value = '';
+      }; }
       const cp = q('[data-cp]'); if (cp) cp.onclick = () => copiarTexto(tsv(false), () => aviso(S.F.length + ' filas copiadas: pégalas en la hoja de control'));
       const cph = q('[data-cph]'); if (cph) cph.onclick = () => copiarTexto(tsv(true), () => aviso('Copiado con encabezado'));
       const a8 = q('[data-a8]'); if (a8) a8.onchange = () => { S.a8 = a8.checked; pintar(); };
@@ -4241,6 +4272,24 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
+
+  // ---------------- PERFIL DEL TÉCNICO (se pregunta una sola vez en la app del técnico) ----------------
+  const ES_TEC = (window.DV_APP || '') !== 'sup';
+  function pintarPerfil() { const h = document.querySelector('.dvFecha'); if (h) h.innerHTML = ES_TEC && ls.get('dvcr_tecnico', '') ? 'Hola, <b>' + String(ls.get('dvcr_tecnico', '')).split(' ')[0].replace(/[<>&]/g, '') + '</b>' : hoy; }
+  function pedirPerfil(obligatorio) {
+    let ov = document.getElementById('dvPerfil'); if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'dvPerfil';
+    ov.innerHTML = '<form class="pf"><span class="dvLogo">' + LOGO + '</span><b>¿Quién eres?</b><p>Escribe tu nombre completo. Queda guardado en este celular y sale en cada plano como el técnico que hizo el levantamiento.</p>' +
+      '<input id="pfN" autocomplete="name" placeholder="Nombre y apellidos" value="' + String(ls.get('dvcr_tecnico', '')).replace(/"/g, '&quot;') + '">' +
+      '<button class="dvBtn pri" type="submit">Guardar</button>' + (obligatorio ? '' : '<button class="dvBtn" type="button" data-x>Cancelar</button>') + '</form>';
+    document.body.appendChild(ov);
+    const f = ov.querySelector('form'), i = ov.querySelector('#pfN'); setTimeout(() => i.focus(), 120);
+    f.onsubmit = e => { e.preventDefault(); const v = i.value.trim().replace(/\s+/g, ' ').toUpperCase(); if (v.length < 5 || !/\s/.test(v)) { i.focus(); i.placeholder = 'Nombre y apellido, por favor'; i.value = ''; return; } ls.set('dvcr_tecnico', v); ov.remove(); pintarPerfil(); const c = document.getElementById('dvCfg'); if (c && c.classList.contains('on')) abrir('cfg'); };
+    const x = ov.querySelector('[data-x]'); if (x) x.onclick = () => ov.remove();
+  }
+  window.DV_perfil = pedirPerfil;
+  if (ES_TEC && !ls.get('dvcr_tecnico', '')) setTimeout(() => pedirPerfil(true), 400);
+  pintarPerfil();
 
   // botón casa y logo nuevo en la barra de Dibujar la red
   const hd = document.querySelector('header');
@@ -4451,8 +4500,10 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       Object.keys(NOMBRES).filter(t => TEMAS[t]).map(t => { const n = NOMBRES[t];
         return '<button class="dvTema" data-t="' + t + '"' + (t === t0 ? ' aria-pressed="true"' : '') + '><span class="mini" style="background:' + n[3] + '"><i style="background:' + n[2] + '"><u style="background:' + n[1] + '"></u></i><em style="background:' + n[1] + '"></em><em class="b" style="background:' + n[2] + '"></em></span><span class="nm">' + n[0] + '</span><span class="ok">' + ic('check') + '</span></button>'; }).join('') + '</div>' +
       (clave ? '<div class="dvSec">SEGURIDAD</div><div class="dvGrupo"><button class="dvFila" data-salir><span class="fi">' + ic('lock') + '</span><span class="ft"><b>Pedir la clave otra vez</b><small>En este celular se vuelve a pedir la clave al abrir</small></span></button></div>' : '') +
+      (ES_TEC ? '<div class="dvSec">TÉCNICO DE ESTE CELULAR</div><div class="dvGrupo"><button class="dvFila" data-perfil><span class="fi">' + ic('home') + '</span><span class="ft"><b>' + (String(ls.get('dvcr_tecnico', '')).replace(/[<>&]/g, '') || 'Sin nombre') + '</b><small>Sale en cada plano como el técnico que hizo el levantamiento · tocar para cambiar</small></span><span class="fc">' + ic('chev') + '</span></button></div>' : '') +
       '<div class="dvSec">ACERCA DE</div><div class="dvGrupo"><div class="dvFila nf"><span class="fi">' + ic('info') + '</span><span class="ft"><b>Detección VCR 4.5' + (window.DV_APP === 'tec' ? ' · Técnico' : window.DV_APP === 'sup' ? ' · Supervisor' : '') + '</b><small>Dibujar la red · Energía por recuperar · TC por transformador · Recuperación por tabla' + (window.DV_GEO_B64 ? ' · Georreferenciación' : '') + '</small></span></div></div>');
     el.querySelectorAll('.dvTema').forEach(b => b.onclick = () => ponerTema(b.dataset.t));
+    const bp = el.querySelector('[data-perfil]'); if (bp) bp.onclick = () => pedirPerfil(false);
     ponerTema(t0);
     const sx = el.querySelector('[data-salir]'); if (sx) sx.onclick = () => { if (confirm('¿Pedir la clave otra vez en este celular?')) { try { localStorage.removeItem('vcrAcceso'); } catch (e) { } location.reload(); } };
     return el;
