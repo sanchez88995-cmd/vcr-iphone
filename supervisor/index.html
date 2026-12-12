@@ -1682,7 +1682,10 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       const nm = pm.querySelector('name'), ds = pm.querySelector('description'), wh = pm.querySelector('when'), al = c.textContent.trim().split(/[\s,]+/)[2]; nuevos.push({ n: nm ? nm.textContent.trim() : 'Punto', lat, lon, sym: '', nota: ds ? ds.textContent.replace(/<[^>]+>/g, ' ').trim() : '', alt: al && +al ? al : '', t: wh ? wh.textContent.trim() : '' });
     });
     if (!nuevos.length) throw new Error('No encontré puntos en ' + archivo);
-    let ag = 0, rep = 0;
+    // el mismo GPX otra vez sobre su trafo (mismo nombre): no borra el dibujo, solo completa lo que falte (altura, fecha, puntos nuevos)
+    const nomNuevo = String(archivo || '').replace(/\.(gpx|kml|xml)$/i, '').trim();
+    if (!agregar && ST.pts.length && nomNuevo && nomNuevo.toUpperCase() === String(ST.nombre || '').trim().toUpperCase()) agregar = true;
+    let ag = 0, rep = 0, comp = 0;
     const habia = ST.pts.length;
     cambio(() => {
       // coordenadas nuevas = trafo nuevo: se borra el dibujo anterior (puntos, red, notas); se conservan solo los datos de la persona del rótulo
@@ -1694,14 +1697,14 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       }
       nuevos.forEach(q => {
         const ya = ST.pts.find(p => p.n === q.n && Math.abs(p.lat - q.lat) < 1e-7 && Math.abs(p.lon - q.lon) < 1e-7);
-        if (ya) { if (ya.alt == null && +q.alt > 0) ya.alt = Math.round(+q.alt); if (!ya.t && q.t) ya.t = q.t; rep++; return; }
+        if (ya) { let c = 0; if (ya.alt == null && +q.alt > 0) { ya.alt = Math.round(+q.alt); c = 1; } if (!ya.t && q.t) { ya.t = q.t; c = 1; } comp += c; rep++; return; }
         const np = { id: nid('p'), n: q.n, lat: q.lat, lon: q.lon, k: kindDe(q.n, q.sym), cargas: [], acom: 0, notas: [] }; if (+q.alt > 0) np.alt = Math.round(+q.alt); if (q.t) np.t = q.t; ST.pts.push(np); ag++;
         if (q.nota) aplicarNota(np, q.nota);
       });
     });
     encuadrar();
     const sin = ST.pts.filter(p => p.k === 'SIN').length;
-    aviso(ag + ' puntos cargados' + (rep ? ' · ' + rep + ' repetidos' : '') + (sin ? ' · ' + sin + ' sin tipificar (gris)' : '') + (habia && !agregar ? ' · se borró el trafo anterior (Deshacer lo recupera)' : ''), 5500);
+    aviso(ag + ' puntos cargados' + (comp ? ' · ' + comp + ' completados con altura y fecha' : '') + (rep && !comp ? ' · ' + rep + ' repetidos' : '') + (sin ? ' · ' + sin + ' sin tipificar (gris)' : '') + (habia && !agregar ? ' · se borró el trafo anterior (Deshacer lo recupera)' : ''), 5500);
   }
 
   // ===================================================================
