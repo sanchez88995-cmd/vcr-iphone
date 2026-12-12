@@ -2551,7 +2551,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       let ox = 0, oy = 0; if (nP > 1) { let nx = -uy, ny = ux; if (nx + ny > 0) { nx = -nx; ny = -ny; } const o = ((nP - 1) / 2 - iP) * pr.sep * us; ox = nx * o; oy = ny * o; }
       const apag = op.apag && !op.apag.s.has(s.id), cc = esSub(s.t) && s.cir ? cirDe(s.cir) : null;
       let x1 = A[0] + ux * ra + ox, y1 = A[1] + uy * ra + oy, x2 = B[0] - ux * rb + ox, y2 = B[1] - uy * rb + oy, abre = '';
-      if (nP > 1 && (ox || oy)) {
+      if (nP > 1 && (ox || oy) && esSub(s.t)) {   // solo redes subterráneas: en postes las líneas van paralelas, sin abanico
         // las líneas entran en abanico a la cara de la caja (o al poste), repartidas en su ancho
         const fa = Math.min(3.2 * us, (L - ra - rb) * 0.25), ca = cc ? cc.c : '#000', da = esSub(s.t) ? ' stroke-dasharray="' + f2(0.9 * us) + ' ' + f2(0.6 * us) + '"' : '';
         const oMax = (nP - 1) / 2 * pr.sep * us, kA = Math.min(1, (a.k === 'CAJA' || a.k === 'GAB' ? 1.0 : 0.55) * us / oMax), kB = Math.min(1, (b.k === 'CAJA' || b.k === 'GAB' ? 1.0 : 0.55) * us / oMax);
