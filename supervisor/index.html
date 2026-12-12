@@ -3491,11 +3491,16 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   }
   function puntosPlano() { const ids = ALC ? ALC.p : null; return ST.pts.filter(p => !ids || ids.has(p.id) || (esPV(p.k) && ids.has(p.pid))); }
   // puntos que mandan el encuadre: el alcance del trafo (si hay trafo con red), si no, todos
+  // puntos que mandan el encuadre: toda la red unida al trafo (o a los trafos), cruzando otros trafos; las redes sueltas sin trafo no agrandan la hoja
   function puntosEncuadre() {
     if (ALC) return puntosPlano();
-    const t = ST.pts.find(p => p.k === 'TRAFO' && ST.seg.some(s => s.a === p.id || s.b === p.id)) || ST.pts.find(p => p.k === 'TRAFO');
-    if (t) { const a = alcance(t.id); const l = ST.pts.filter(p => a.p.has(p.id)); if (l.length) return l; }
-    return ST.pts;
+    const ady = {}; ST.seg.forEach(s => { (ady[s.a] = ady[s.a] || []).push(s.b); (ady[s.b] = ady[s.b] || []).push(s.a); });
+    const comp = {}; let nc = 0;
+    ST.pts.forEach(p => { if (comp[p.id] != null || !ady[p.id]) return; const cola = [p.id]; comp[p.id] = nc; while (cola.length) { const u = cola.pop(); (ady[u] || []).forEach(v => { if (comp[v] == null) { comp[v] = nc; cola.push(v); } }); } nc++; });
+    const conTrafo = new Set(ST.pts.filter(p => p.k === 'TRAFO' && comp[p.id] != null).map(p => comp[p.id]));
+    const usar = id => comp[id] != null && (!conTrafo.size || conTrafo.has(comp[id]));
+    const l = ST.pts.filter(p => usar(p.id) || (esPV(p.k) && p.pid && usar(p.pid)));
+    return l.length ? l : ST.pts;
   }
   function centroAuto() { const l = puntosEncuadre(); if (!l.length) return null; const la = l.map(p => p.lat), lo = l.map(p => p.lon); return [(Math.min(...la) + Math.max(...la)) / 2, (Math.min(...lo) + Math.max(...lo)) / 2]; }
   function escalaAuto() {
@@ -3503,7 +3508,9 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     const la = l.map(p => p.lat), lo = l.map(p => p.lon), lat0 = (Math.min(...la) + Math.max(...la)) / 2, k = mPorGrado(lat0);
     const wm = (Math.max(...lo) - Math.min(...lo)) * k.lo, hm = (Math.max(...la) - Math.min(...la)) * k.la;
     const tn = tablaNodos(g), usaW = g.mw - 30 - tn.tw, usaH = g.mh - 24;   // margen para letreros y la tabla de nodos
-    return Math.max(100, Math.ceil(Math.max(wm / (usaW / 1000), hm / (usaH / 1000)) * 1.06));
+    const need = Math.max(wm / (usaW / 1000), hm / (usaH / 1000)) * 1.08;
+    const NICE = [200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1100, 1250, 1500, 1750, 2000, 2500, 3000, 4000, 5000];
+    return NICE.find(v => v >= need) || Math.ceil(need / 500) * 500;
   }
   // tabla NODO / CANT ACOM: todos los nodos de BT ya escritos (la cantidad la llena el técnico a mano); columnas según cuántos nodos haya
   function tablaNodos(g, top) {
@@ -3530,11 +3537,12 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   function hojaPlano() {
     const pl = ST.plano, auto = escalaAuto(), N = +pl.escala || auto;
     VERMARCO = true; SEL = null; CUR = null;
-    if (ST.plano.centro) { const f0 = marcoPlano(); if (f0 && !puntosEncuadre().some(p => p.lat > f0.b.s && p.lat < f0.b.n && p.lon > f0.b.w && p.lon < f0.b.e)) delete ST.plano.centro; }
+    if (ST.plano.centro) { const f0 = marcoPlano(), den = p => p.lat > f0.b.s && p.lat < f0.b.n && p.lon > f0.b.w && p.lon < f0.b.e, pe = puntosEncuadre(); if (f0 && (!pe.some(den) || (!+ST.plano.escala && !pe.every(den)))) delete ST.plano.centro; }
     redibujar();
     const k = kPlano(), opc = (lista, cual, auto) => '<button class="wb' + (!+pl[cual] ? ' on' : '') + '" data-' + cual + '="">Auto ' + Math.round(auto * 100) + '%</button>' + lista.map(v => '<button class="wb' + (+pl[cual] === v ? ' on' : '') + '" data-' + cual + '="' + v + '">' + Math.round(v * 100) + '%</button>').join('');
     $('#hoja').innerHTML = '<div class="hd"><b class="tt">' + ic('print') + 'Plano a escala · 1:' + N + '</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div>' +
       '<div class="tip">' + ic('move', 16) + '<span>Arrastra el recuadro naranja (del centro o del borde) para escoger qué sale en la hoja. El norte siempre queda arriba.' + (ALC ? ' Solo sale el alcance del trafo seleccionado.' : '') + '</span></div>' +
+      (N > 1000 ? '<div class="tip">' + ic('info', 16) + '<span>A 1:' + N + ' los postes y letras quedan pequeños. Para que se lea mejor usa un papel más grande (' + (((ST.plano.papel || 'A3') === 'A2') ? 'o divide el plano' : 'A3 o A2 plotter') + ').</span></div>' : '') +
       '<div class="fila"><label>Escala 1:</label><div class="ws">' + [250, 465, 500, 632, 750, 1000].map(n => '<button class="wb' + (+pl.escala === n ? ' on' : '') + '" data-e="' + n + '">' + n + '</button>').join('') + '<button class="wb' + (!pl.escala ? ' on' : '') + '" data-e="">Auto ' + auto + '</button><input id="pE" inputmode="numeric" value="' + esc(pl.escala && ![250, 465, 500, 632, 750, 1000].includes(+pl.escala) ? pl.escala : '') + '" placeholder="Otra"></div></div>' +
       '<div class="fila"><label>Papel</label><div class="ws">' + Object.keys(PAPEL).map(k => '<button class="wb' + ((pl.papel || 'A3') === k ? ' on' : '') + '" data-pa="' + k + '">' + PAPEL[k][2] + '</button>').join('') + '</div></div>' +
       '<div class="fila"><label>Fondo del plano</label><div class="ws">' + [['calles', 'Calles (recomendado)'], ['mapa', 'El mismo del mapa'], ['blanco', 'Sin fondo']].map(([k, t]) => '<button class="wb' + ((pl.fondo || 'calles') === k ? ' on' : '') + '" data-fp="' + k + '">' + t + '</button>').join('') + '</div></div>' +
