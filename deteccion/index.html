@@ -1304,6 +1304,7 @@ body.cel #chipCat{top:calc(var(--top) + 96px)!important;left:8px!important;right
   <button data-m="etq"><span data-ic="tag"></span>Mostrar / ocultar números</button>
   <button data-m="todo"><span data-ic="fit"></span>Ver todo</button>
   <div class="tit">Exportar</div>
+  <button data-m="sup"><span data-ic="save"></span>Archivo final para supervisión</button>
   <button data-m="coordx"><span data-ic="target"></span>Coordenadas definitivas (Excel)</button>
   <button data-m="xlsx"><span data-ic="file"></span>Excel (puntos, tramos, cargas)</button>
   <button data-m="kml"><span data-ic="globe"></span>Google Earth (KML)</button>
@@ -3163,6 +3164,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     gpx: () => bajar(nombreArchivo() + '.gpx', aGPX(), 'application/gpx+xml'),
     xlsx: () => aExcel(),
     resp: () => bajar(nombreArchivo() + '_respaldo.json', JSON.stringify(ST), 'application/json'),
+    sup: () => { libGuardarActual(); bajar('PLANO_' + nombreArchivo().replace(/^RED_/, '') + '.redvcr.json', JSON.stringify(ST), 'application/json'); },
     nuevo: () => trafoNuevo(),
     trafos: () => hojaTrafos(),
     garmin: () => hojaGarmin(),
@@ -3576,7 +3578,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     H.querySelector('[data-c]').onclick = () => { VERMARCO = false; cerrarHoja(); redibujar(); };
     H.querySelector('[data-pdf]').onclick = async () => { lee(); try { await generarPDF(); } catch (e) { alert('No se pudo generar el plano: ' + (e.message || e)); } };
     H.querySelector('[data-svg]').onclick = async () => { lee(); try { const { f, svg } = await svgPlano(); bajar('PLANO_' + nombreArchivo().replace(/^RED_/, '') + '_1-' + f.N + '_EDITABLE.svg', new Blob([svg], { type: 'image/svg+xml' })); } catch (e) { alert('No se pudo armar el plano: ' + (e.message || e)); } };
-    H.querySelector('[data-ed]').onclick = () => { lee(); libGuardarActual(); bajar(nombreArchivo() + '.redvcr.json', JSON.stringify(ST), 'application/json'); };
+    H.querySelector('[data-ed]').onclick = () => { lee(); libGuardarActual(); bajar('PLANO_' + nombreArchivo().replace(/^RED_/, '') + '.redvcr.json', JSON.stringify(ST), 'application/json'); };
     H.querySelector('[data-cx]').onclick = () => coordsExcel(ST);
     // que el recuadro se vea entero
     const f = marcoPlano(); if (f) { const b = L.latLngBounds(f.esq.map(q => L.latLng(q[0], q[1]))); if (!map.getBounds().contains(b)) map.fitBounds(b, { paddingTopLeft: [20, 20], paddingBottomRight: ES_MOVIL() ? [20, map.getSize().y * 0.38] : [460, 20] }); }
@@ -4038,7 +4040,15 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       B.innerHTML = h;
       const q = s => B.querySelector(s);
       q('#cxA').accept = '.xlsx,.xls,.csv,.txt'; q('#cxF').accept = '.json,.redvcr,application/json';
-      q('#cxF').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!d.pts) throw 0; S.d = d; S.dn = (d.nombre || f.name.replace(/\.(redvcr\.)?json$/i, '')); pintar(); } catch (er) { alert('Ese archivo no es un plano de Detección VCR (.json del técnico)'); } e.target.value = ''; };
+      q('#cxF').onchange = async e => { const f = e.target.files[0]; if (!f) return;
+        try {
+          let j = JSON.parse((await f.text()).replace(/^\uFEFF/, '').trim());
+          if (j && !j.pts && j.d && j.d.pts) j = j.d;                       // exportado desde «Mis trafos»
+          if (j && !j.pts) { const v = Object.values(j).filter(x => x && x.d && x.d.pts); if (v.length) j = v.sort((a, b) => b.t - a.t)[0].d; }   // copia de toda la biblioteca
+          if (!j || !Array.isArray(j.pts)) throw 0;
+          S.d = j; S.dn = j.nombre || f.name.replace(/\.(redvcr\.)?json$/i, ''); pintar();
+        } catch (er) { alert('«' + f.name + '» no es el plano del técnico.\n\nEl archivo correcto lo descarga el técnico en Dibujar la red → Plano PDF → «Archivo final para supervisión». Se llama PLANO_….redvcr.json'); }
+        e.target.value = ''; };
       q('#cxA').onchange = async e => {
         const f = e.target.files[0]; if (!f) return;
         try {
