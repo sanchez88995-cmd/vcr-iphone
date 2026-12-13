@@ -3695,7 +3695,22 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
         '<text x="' + f2(x0 + 2) + '" y="' + f2(y0 + 3.4) + '" font-size="2.4" font-weight="700">CIRCUITOS SUBTERRÁNEOS</text>' +
         cirUs.map((c, i) => { const y = y0 + rh * (i + 1) + 2.2; let t = txt(c); while (t.length > 2 && anchoTxt(t, fs, 600) > w - 16) t = t.slice(0, -2) + '…'; return trazoRed('BTS', x0 + 2, y - 0.8, x0 + 12, y - 0.8, 0.95, c.c) + '<text x="' + f2(x0 + 14) + '" y="' + f2(y) + '" font-size="' + fs + '" font-weight="600" fill="#000">' + esc(t) + '</text>'; }).join('') + '</g>';
     }
-    const red = dibujarRed(xy, 1, { ...kPlano(), etq: true, acom: false, apag: null, notas: !!ST.plano.notas, lim: [g.mx + 0.5, g.my + 0.5, g.mx + g.mw - 0.5, g.my + g.mh - 0.5], bloq: [[tX - 1, tY, tX + tw + 1, tY + th * (filas + 1) + 1], [nx - 15, ny - 16, nx + 15, ny + 16]].concat(cirBox ? [cirBox] : []) });
+    // cuadro ACOMETIDAS de las cajas PRONE (CL): sale solo si hay cajas CL; la CAJA ya va escrita, TERRENO / SISTEMA / PLANILLA se llenan a mano
+    const cls = []; puntosPlano().forEach(p => (p.cargas || []).forEach(c => { if (c.t === 'CL') { const n = String(c.txt || '').replace(/^\s*CL\s*[-#:]?\s*/i, '').trim(); if (n && !cls.includes(n)) cls.push(n); } }));
+    let clBox = null, clSvg = '';
+    if (cls.length) {
+      const cw = [20, 17, 17, 19], W = cw.reduce((a, b) => a + b, 0), rh = 5.2, nF = cls.length + 2, H = rh * (nF + 2), op = !der;   // va al lado contrario de la tabla de nodos
+      const xA = op ? g.mx + g.mw - W : g.mx, cand = [op ? g.my + 33 : g.my, (cirBox ? cirBox[1] - 2 : g.my + g.mh) - H];
+      const yA = cand.map(y => ({ y, t: tapa([xA, y, xA + W, y + H]) })).sort((a, b) => a.t - b.t)[0].y;
+      clBox = [xA - 1, yA - 1, xA + W + 1, yA + H + 1];
+      const T = (x, y, t, b, anc) => '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + (b ? 2.6 : 2.7) + '" font-weight="' + (b ? 700 : 400) + '" text-anchor="' + (anc || 'middle') + '" fill="#000">' + esc(t) + '</text>';
+      let k = '<g font-family="Arial,sans-serif"><rect x="' + f2(xA) + '" y="' + f2(yA) + '" width="' + f2(W) + '" height="' + f2(H) + '" fill="#fff" stroke="#000" stroke-width="0.45"/>' + T(xA + W / 2, yA + 3.7, 'ACOMETIDAS', 1);
+      k += '<line x1="' + f2(xA) + '" y1="' + f2(yA + rh) + '" x2="' + f2(xA + W) + '" y2="' + f2(yA + rh) + '" stroke="#000" stroke-width="0.3"/>';
+      let x = xA; ['CAJA', 'TERRENO', 'SISTEMA', 'PLANILLA'].forEach((c, i) => { k += T(x + cw[i] / 2, yA + rh + 3.7, c, 1); if (i) k += '<line x1="' + f2(x) + '" y1="' + f2(yA + rh) + '" x2="' + f2(x) + '" y2="' + f2(yA + H) + '" stroke="#000" stroke-width="0.3"/>'; x += cw[i]; });
+      for (let i = 0; i <= nF; i++) { const y = yA + rh * (i + 2); if (i < nF) k += '<line x1="' + f2(xA) + '" y1="' + f2(y) + '" x2="' + f2(xA + W) + '" y2="' + f2(y) + '" stroke="#000" stroke-width="' + (i ? 0.2 : 0.3) + '"/>'; if (i < cls.length) k += T(xA + 1.5, y + 3.8, cls[i], 0, 'start'); }
+      clSvg = k + '</g>';
+    }
+    const red = dibujarRed(xy, 1, { ...kPlano(), etq: true, acom: false, apag: null, notas: !!ST.plano.notas, lim: [g.mx + 0.5, g.my + 0.5, g.mx + g.mw - 0.5, g.my + g.mh - 0.5], bloq: [[tX - 1, tY, tX + tw + 1, tY + th * (filas + 1) + 1], [nx - 15, ny - 16, nx + 15, ny + 16]].concat(cirBox ? [cirBox] : [], clBox ? [clBox] : []) });
     const TT = (x, y, t, b, a, mw) => { t = String(t); const pe = b ? 700 : 400; let z = fsT; const w = anchoTxt(t, z, pe); if (w > mw) z = Math.max(fsT * 0.7, z * mw / w); while (t.length > 1 && anchoTxt(t, z, pe) > mw) t = t.slice(0, -2) + '…'; return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(z) + '"' + (b ? ' font-weight="700"' : '') + (a ? ' text-anchor="' + a + '"' : '') + '>' + esc(t) + '</text>'; };
     const altoT = th * (filas + 1);
     let tabla = '<g font-family="Arial,sans-serif"><rect x="' + tX + '" y="' + tY + '" width="' + f2(tw) + '" height="' + f2(altoT) + '" fill="#fff" stroke="#000" stroke-width="0.3"/>';
@@ -3738,7 +3753,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
         return L.map((t, i) => T(c4 + 2, ty + 9.5 + i * 3.6, 2.1, t, 0, '', X0 + WT - c4 - 4)).join(''); })() + '</g>';
     const clip = '<clipPath id="cm"><rect x="' + g.mx + '" y="' + g.my + '" width="' + g.mw + '" height="' + g.mh + '"/></clipPath>';
     return { f, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + g.W + 'mm" height="' + g.H + 'mm" viewBox="0 0 ' + g.W + ' ' + g.H + '"><defs>' + clip + '<filter id="gris"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope=".6" intercept=".4"/><feFuncG type="linear" slope=".6" intercept=".4"/><feFuncB type="linear" slope=".6" intercept=".4"/></feComponentTransfer></filter></defs><rect width="' + g.W + '" height="' + g.H + '" fill="#fff"/>' +
-      '<g clip-path="url(#cm)">' + cat + red + '</g><rect x="' + g.mx + '" y="' + g.my + '" width="' + g.mw + '" height="' + g.mh + '" fill="none" stroke="#000" stroke-width="0.45"/>' + tabla + cirSvg + norte + rot + '</svg>' };
+      '<g clip-path="url(#cm)">' + cat + red + '</g><rect x="' + g.mx + '" y="' + g.my + '" width="' + g.mw + '" height="' + g.mh + '" fill="none" stroke="#000" stroke-width="0.45"/>' + tabla + cirSvg + clSvg + norte + rot + '</svg>' };
   }
   // teselas del mapa base dentro del plano (como imágenes incrustadas, a la escala de la hoja)
   async function baseParaPlano(f, xy) {
