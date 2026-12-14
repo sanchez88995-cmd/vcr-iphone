@@ -2112,7 +2112,18 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // ===================================================================
   // IMPORTAR
   // ===================================================================
-  function importarTexto(txt, archivo, agregar) {
+  // ¿este punto del Garmin ya está en el trafo? (mismo nombre cerca, misma hora de toma, o la misma coordenada; cuenta la coordenada original si el poste se movió)
+  const _nm = x => String(x || '').trim().toUpperCase();
+  function yaEsta(q) {
+    return ST.pts.find(p => {
+      if (p.k === 'EMP' || esPV(p.k)) return false;
+      const o = p.lat0 != null ? { lat: p.lat0, lon: p.lon0 } : p, d = Math.min(metros(o, q), metros(p, q));
+      if (q.t && p.t && q.t === p.t && d < 30) return true;
+      if (_nm(p.n) === _nm(q.n) && d < 8) return true;
+      return d < 0.4;
+    });
+  }
+  function importarTexto(txt, archivo, agregar, preguntar, nuevo) {
     const t = txt.trim();
     if (t.startsWith('{')) {
       const d = JSON.parse(t); if (!d.pts) throw new Error('No es un respaldo de Red VCR');
@@ -2136,6 +2147,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     // el mismo GPX otra vez sobre su trafo (mismo nombre): no borra el dibujo, solo completa lo que falte (altura, fecha, puntos nuevos)
     const nomNuevo = String(archivo || '').replace(/\.(gpx|kml|xml)$/i, '').trim();
     if (!agregar && ST.pts.length && nomNuevo && nomNuevo.toUpperCase() === String(ST.nombre || '').trim().toUpperCase()) agregar = true;
+    // el GPX trae puntos que ya están en el trafo abierto (trabajo de ayer + lo de hoy): se agrega solo lo nuevo
+    if (!agregar && !nuevo && ST.pts.length && nuevos.some(q => yaEsta(q))) agregar = true;
+    if (!agregar && !nuevo && ST.pts.length && preguntar) return preguntar(nuevos.length);
     let ag = 0, rep = 0, comp = 0;
     const habia = ST.pts.length;
     cambio(() => {
@@ -2147,7 +2161,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       ALC = null; CUR = null; SEL = null;
       }
       nuevos.forEach(q => {
-        const ya = ST.pts.find(p => p.n === q.n && Math.abs(p.lat - q.lat) < 1e-7 && Math.abs(p.lon - q.lon) < 1e-7);
+        const ya = yaEsta(q);
         if (ya) { let c = 0; if (ya.alt == null && +q.alt > 0) { ya.alt = Math.round(+q.alt); c = 1; } if (!ya.t && q.t) { ya.t = q.t; c = 1; } comp += c; rep++; return; }
         const np = { id: nid('p'), n: q.n, lat: q.lat, lon: q.lon, k: kindDe(q.n, q.sym), cargas: [], acom: 0, notas: [] }; if (+q.alt > 0) np.alt = Math.round(+q.alt); if (q.t) np.t = q.t; ST.pts.push(np); ag++;
         if (q.nota) aplicarNota(np, q.nota);
@@ -2155,7 +2169,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     });
     encuadrar();
     const sin = ST.pts.filter(p => p.k === 'SIN').length;
-    aviso(ag + ' puntos cargados' + (comp ? ' · ' + comp + ' completados con altura y fecha' : '') + (rep && !comp ? ' · ' + rep + ' repetidos' : '') + (sin ? ' · ' + sin + ' sin tipificar (gris)' : '') + (habia && !agregar ? ' · se borró el trafo anterior (Deshacer lo recupera)' : ''), 5500);
+    aviso((agregar && habia ? (ag ? ag + ' coordenada' + (ag === 1 ? ' nueva agregada' : 's nuevas agregadas') : 'No había coordenadas nuevas') + (rep ? ' · ' + rep + ' ya estaban (omitidas)' : '') + (comp ? ' · ' + comp + ' completadas con altura y fecha' : '') : ag + ' puntos cargados' + (comp ? ' · ' + comp + ' completados con altura y fecha' : '') + (rep && !comp ? ' · ' + rep + ' repetidos' : '')) + (sin ? ' · ' + sin + ' sin tipificar (gris)' : '') + (habia && !agregar ? ' · se borró el trafo anterior (Deshacer lo recupera)' : ''), 5500);
   }
 
   // ===================================================================
@@ -3707,7 +3721,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   });
   $('#nom').onchange = () => cambio(() => { ST.nombre = $('#nom').value.trim(); });
   $('#bImp').onclick = () => $('#fImp').click();
-  $('#fImp').onchange = async e => { let k = 0; for (const f of e.target.files) { try { importarTexto(await f.text(), f.name, k++ > 0); } catch (er) { alert(er.message || er); } } e.target.value = ''; };   // varios archivos juntos = mismo trafo
+  $('#fImp').onchange = async e => {
+    const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return;
+    const lee = []; for (const f of fs) lee.push({ n: f.name, t: await f.text() });
+    // varios archivos juntos = mismo trafo; si ninguno tiene puntos del trafo abierto, se pregunta: trafo nuevo o agregar
+    const todos = (nuevo, ag) => lee.forEach((f, k) => { try { importarTexto(f.t, f.n, ag || k > 0, null, nuevo && k === 0); } catch (er) { alert(er.message || er); } });
+    try { importarTexto(lee[0].t, lee[0].n, false, n => hojaRecibir(lee[0].n, n, () => todos(true, false), () => todos(false, true))); lee.slice(1).forEach(f => importarTexto(f.t, f.n, true)); } catch (er) { alert(er.message || er); }
+  };   // varios archivos juntos = mismo trafo
   $('#bGps').onclick = () => {
     if (!navigator.geolocation) return aviso('Este equipo no da la ubicación');
     aviso('Buscando ubicación…');
@@ -3934,9 +3954,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const esArchivo = /<gpx[\s>]|<kml[\s>]|<Placemark|^\s*\{"/i.test(texto);
     if (esArchivo) {
       let n = 0; try { n = (texto.match(/<wpt[\s>]/gi) || []).length + (texto.match(/<Placemark[\s>]/gi) || []).length; } catch (e) { }
-      const hacer = ag => { try { importarTexto(texto, nombre, ag); } catch (e) { aviso('No pude leer ' + nombre + ': ' + (e.message || e), 5000); } };
+      const hacer = (ag, nv, pr) => { try { importarTexto(texto, nombre, ag, pr, nv); } catch (e) { aviso('No pude leer ' + nombre + ': ' + (e.message || e), 5000); } };
       if (!ST.pts.length || /^\s*\{/.test(texto)) return hacer(false);
-      return hojaRecibir(nombre, n || '?', () => hacer(false), () => hacer(true));
+      return hacer(false, false, () => hojaRecibir(nombre, n || '?', () => hacer(false, true), () => hacer(true)));
     }
     // texto con coordenadas (un waypoint compartido como texto)
     const l = texto.split(/\n+/).map(x => leerCoord(x)).filter(Boolean);
@@ -4857,7 +4877,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? 'Supervisor' : '') + ' · versión 5.5<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? 'Supervisor' : '') + ' · versión 5.6<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
@@ -5092,7 +5112,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         return '<button class="dvTema" data-t="' + t + '"' + (t === t0 ? ' aria-pressed="true"' : '') + '><span class="mini" style="background:' + n[3] + '"><i style="background:' + n[2] + '"><u style="background:' + n[1] + '"></u></i><em style="background:' + n[1] + '"></em><em class="b" style="background:' + n[2] + '"></em></span><span class="nm">' + n[0] + '</span><span class="ok">' + ic('check') + '</span></button>'; }).join('') + '</div>' +
       (clave ? '<div class="dvSec">SEGURIDAD</div><div class="dvGrupo"><button class="dvFila" data-salir><span class="fi">' + ic('lock') + '</span><span class="ft"><b>Pedir la clave otra vez</b><small>En este celular se vuelve a pedir la clave al abrir</small></span></button></div>' : '') +
       (ES_TEC ? '<div class="dvSec">TÉCNICO DE ESTE CELULAR</div><div class="dvGrupo"><button class="dvFila" data-perfil><span class="fi">' + ic('home') + '</span><span class="ft"><b>' + (String(ls.get('dvcr_tecnico', '')).replace(/[<>&]/g, '') || 'Sin nombre') + '</b><small>Sale en cada plano como el técnico que hizo el levantamiento · tocar para cambiar</small></span><span class="fc">' + ic('chev') + '</span></button></div>' : '') +
-      '<div class="dvSec">ACERCA DE</div><div class="dvGrupo"><div class="dvFila nf"><span class="fi">' + ic('info') + '</span><span class="ft"><b>Detección VCR 5.5' + (window.DV_APP === 'tec' ? ' · Técnico' : window.DV_APP === 'sup' ? ' · Supervisor' : '') + '</b><small>Dibujar la red · Energía por recuperar · TC por transformador · Recuperación por tabla' + (window.DV_GEO_B64 ? ' · Georreferenciación' : '') + '</small></span></div></div>');
+      '<div class="dvSec">ACERCA DE</div><div class="dvGrupo"><div class="dvFila nf"><span class="fi">' + ic('info') + '</span><span class="ft"><b>Detección VCR 5.6' + (window.DV_APP === 'tec' ? ' · Técnico' : window.DV_APP === 'sup' ? ' · Supervisor' : '') + '</b><small>Dibujar la red · Energía por recuperar · TC por transformador · Recuperación por tabla' + (window.DV_GEO_B64 ? ' · Georreferenciación' : '') + '</small></span></div></div>');
     el.querySelectorAll('.dvTema').forEach(b => b.onclick = () => ponerTema(b.dataset.t));
     const marcaAp = m => el.querySelectorAll('[data-ap]').forEach(b => { const on = b.dataset.ap === m; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
     el.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => marcaAp(window.DV_APAR(b.dataset.ap)));
