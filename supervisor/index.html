@@ -2958,14 +2958,23 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   }
   const esLum = t => !!(CARGAS[t] && CARGAS[t].lum);
   // posición de cada carga: ángulo propio (si el usuario la movió) o automático; siempre pegada al poste
+  // cada luminaria lleva su propio brazo: si la cantidad es 2 o más, se dibujan 2 o más convenciones (abiertas en abanico)
+  const nBrazos = cg => esLum(cg.t) ? Math.max(1, Math.min(6, Math.round(+cg.q || 1))) : 1;
   function posCargas(p, xy, u) {
-    const c = xy(p), cs = p.cargas || [], auto = huecoAng(p, xy);
-    return cs.map((cg, i) => {
-      const a = typeof cg.ang === 'number' ? cg.ang : auto + (i - (cs.length - 1) / 2) * 0.7;
-      const cl = cg.t === 'CL', ex = Math.cos(a), ey = Math.sin(a), d0 = 1.5 * u, dS = (esLum(cg.t) ? 4.0 : cl ? 4.2 : 4.3) * u;
-      // la caja CL va pegada al poste (sin línea larga): solo se corre lo necesario según hacia dónde quede
-      const r = esLum(cg.t) ? 0 : cl ? Math.min(1.45 / Math.max(Math.abs(ex), 1e-3), 1.05 / Math.max(Math.abs(ey), 1e-3)) * u : 1.3 * u;
-      return { a, ex, ey, x0: c[0] + ex * d0, y0: c[1] + ey * d0, x1: c[0] + ex * (dS - r), y1: c[1] + ey * (dS - r), sx: c[0] + ex * dS, sy: c[1] + ey * dS };
+    const c = xy(p), cs = p.cargas || [], auto = huecoAng(p, xy), tot = cs.reduce((n, cg) => n + nBrazos(cg), 0);
+    let k0 = 0;
+    return cs.map(cg => {
+      const n = nBrazos(cg), cl = cg.t === 'CL', abre = 0.62;
+      const a = typeof cg.ang === 'number' ? cg.ang : auto + (k0 + (n - 1) / 2 - (tot - 1) / 2) * 0.7;
+      k0 += n;
+      const brazo = aa => {
+        const ex = Math.cos(aa), ey = Math.sin(aa), d0 = 1.5 * u, dS = (esLum(cg.t) ? 4.0 : cl ? 4.2 : 4.3) * u;
+        // la caja CL va pegada al poste (sin línea larga): solo se corre lo necesario según hacia dónde quede
+        const r = esLum(cg.t) ? 0 : cl ? Math.min(1.45 / Math.max(Math.abs(ex), 1e-3), 1.05 / Math.max(Math.abs(ey), 1e-3)) * u : 1.3 * u;
+        return { a: aa, ex, ey, x0: c[0] + ex * d0, y0: c[1] + ey * d0, x1: c[0] + ex * (dS - r), y1: c[1] + ey * (dS - r), sx: c[0] + ex * dS, sy: c[1] + ey * dS };
+      };
+      const q = brazo(a); q.sub = n > 1 ? Array.from({ length: n }, (_, j) => brazo(a + (j - (n - 1) / 2) * abre)) : [q];
+      return q;
     });
   }
   // ancho real del texto (Arial) para que el recuadro y los choques sean exactos
@@ -3025,7 +3034,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     ST.pts.forEach(p => {
       const c = xy(p); cajas.push([c[0] - 1.7 * us, c[1] - 1.7 * us, c[0] + 1.7 * us, c[1] + 1.7 * us]);
       PC[p.id] = posCargas(p, xy, us);
-      PC[p.id].forEach(q => { cajas.push([q.sx - 1.3 * us, q.sy - 1.3 * us, q.sx + 1.3 * us, q.sy + 1.3 * us]); const mx = (q.x0 + q.x1) / 2, my = (q.y0 + q.y1) / 2; cajas.push([mx - 0.5 * us, my - 0.5 * us, mx + 0.5 * us, my + 0.5 * us]); });
+      PC[p.id].forEach(q0 => q0.sub.forEach(q => { cajas.push([q.sx - 1.3 * us, q.sy - 1.3 * us, q.sx + 1.3 * us, q.sy + 1.3 * us]); const mx = (q.x0 + q.x1) / 2, my = (q.y0 + q.y1) / 2; cajas.push([mx - 0.5 * us, my - 0.5 * us, mx + 0.5 * us, my + 0.5 * us]); }));
     });
     // notas sueltas del mapa (recordatorios): pin + texto; en pantalla en papelito amarillo
     if (op.notas) (ST.notas || []).forEach(nt => {
@@ -3045,7 +3054,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       const cs = p.cargas || [], pcs = PC[p.id];
       cs.forEach((cg, i) => {
         const q = pcs[i];
-        out.car += g0 + '<line x1="' + f2(q.x0) + '" y1="' + f2(q.y0) + '" x2="' + f2(q.x1) + '" y2="' + f2(q.y1) + '" stroke="#000" stroke-width="' + f2(0.25 * us) + '"/>' + symCarga(cg.t, q.sx, q.sy, us, q.a) + g1;
+        out.car += g0 + q.sub.map(b => '<line x1="' + f2(b.x0) + '" y1="' + f2(b.y0) + '" x2="' + f2(b.x1) + '" y2="' + f2(b.y1) + '" stroke="#000" stroke-width="' + f2(0.25 * us) + '"/>' + symCarga(cg.t, b.sx, b.sy, us, b.a)).join('') + g1;
         if (op.toques && op.arrastre === p.id) { const hd = Math.max(Math.hypot(q.sx - c[0], q.sy - c[1]), 30), hx = c[0] + q.ex * hd, hy = c[1] + q.ey * hd; out.asa += '<line x1="' + f2(q.sx) + '" y1="' + f2(q.sy) + '" x2="' + f2(hx) + '" y2="' + f2(hy) + '" stroke="#1F6FB2" stroke-width="1.5" stroke-dasharray="3 3"/><circle data-c="' + p.id + '|' + i + '" cx="' + f2(hx) + '" cy="' + f2(hy) + '" r="' + Math.max(13, 2.2 * us) + '" fill="rgba(31,111,178,.16)" stroke="#1F6FB2" stroke-width="2"/>'; }
       });
       if (esPV(p.k) && p.pid) { const q = P(p.pid); if (q) { const a = xy(q); out.car += g0 + '<line x1="' + f2(a[0]) + '" y1="' + f2(a[1]) + '" x2="' + f2(c[0]) + '" y2="' + f2(c[1]) + '" stroke="#1E6B2E" stroke-width="' + f2(0.22 * us) + '" stroke-dasharray="' + f2(0.9 * us) + ' ' + f2(0.6 * us) + '"/>' + g1; } }
@@ -4846,7 +4855,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? 'Supervisor' : '') + ' · versión 5.3<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? 'Supervisor' : '') + ' · versión 5.4<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
@@ -5081,7 +5090,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         return '<button class="dvTema" data-t="' + t + '"' + (t === t0 ? ' aria-pressed="true"' : '') + '><span class="mini" style="background:' + n[3] + '"><i style="background:' + n[2] + '"><u style="background:' + n[1] + '"></u></i><em style="background:' + n[1] + '"></em><em class="b" style="background:' + n[2] + '"></em></span><span class="nm">' + n[0] + '</span><span class="ok">' + ic('check') + '</span></button>'; }).join('') + '</div>' +
       (clave ? '<div class="dvSec">SEGURIDAD</div><div class="dvGrupo"><button class="dvFila" data-salir><span class="fi">' + ic('lock') + '</span><span class="ft"><b>Pedir la clave otra vez</b><small>En este celular se vuelve a pedir la clave al abrir</small></span></button></div>' : '') +
       (ES_TEC ? '<div class="dvSec">TÉCNICO DE ESTE CELULAR</div><div class="dvGrupo"><button class="dvFila" data-perfil><span class="fi">' + ic('home') + '</span><span class="ft"><b>' + (String(ls.get('dvcr_tecnico', '')).replace(/[<>&]/g, '') || 'Sin nombre') + '</b><small>Sale en cada plano como el técnico que hizo el levantamiento · tocar para cambiar</small></span><span class="fc">' + ic('chev') + '</span></button></div>' : '') +
-      '<div class="dvSec">ACERCA DE</div><div class="dvGrupo"><div class="dvFila nf"><span class="fi">' + ic('info') + '</span><span class="ft"><b>Detección VCR 5.3' + (window.DV_APP === 'tec' ? ' · Técnico' : window.DV_APP === 'sup' ? ' · Supervisor' : '') + '</b><small>Dibujar la red · Energía por recuperar · TC por transformador · Recuperación por tabla' + (window.DV_GEO_B64 ? ' · Georreferenciación' : '') + '</small></span></div></div>');
+      '<div class="dvSec">ACERCA DE</div><div class="dvGrupo"><div class="dvFila nf"><span class="fi">' + ic('info') + '</span><span class="ft"><b>Detección VCR 5.4' + (window.DV_APP === 'tec' ? ' · Técnico' : window.DV_APP === 'sup' ? ' · Supervisor' : '') + '</b><small>Dibujar la red · Energía por recuperar · TC por transformador · Recuperación por tabla' + (window.DV_GEO_B64 ? ' · Georreferenciación' : '') + '</small></span></div></div>');
     el.querySelectorAll('.dvTema').forEach(b => b.onclick = () => ponerTema(b.dataset.t));
     const marcaAp = m => el.querySelectorAll('[data-ap]').forEach(b => { const on = b.dataset.ap === m; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
     el.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => marcaAp(window.DV_APAR(b.dataset.ap)));
