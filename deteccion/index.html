@@ -1331,6 +1331,7 @@ html.dvOsc .acc button:not(.pri):not(.bad),html.dvOsc .add{color:var(--acS)!impo
 html.dvOsc .tip .ic{color:var(--acS)}
 html.dvOsc .trb{color:var(--acS)}
 html.dvOsc .trb.bad{background:#3A1518;color:#FF6961}
+html.dvOsc #dvGeo iframe{background:#000}
 </style><script>window.DV_APAR=function(m){try{if(m)localStorage.setItem("dvcr_apar",JSON.stringify(m));else m=JSON.parse(localStorage.getItem("dvcr_apar")||'"sistema"');}catch(e){m=m||"sistema";}var q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)"),o=m==="oscuro"||(m!=="claro"&&!!(q&&q.matches));document.documentElement.classList.toggle("dvOsc",o);var t=document.querySelector("meta[name=theme-color]");if(t)t.content=o?"#000000":"#F2F2F7";document.dispatchEvent(new CustomEvent("dvapar",{detail:{m:m,o:o}}));return m;};DV_APAR();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){DV_APAR()});}catch(e){}document.addEventListener("DOMContentLoaded",function(){DV_APAR()});</script>
 </head>
 <body>
@@ -4828,7 +4829,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? 'Supervisor' : '') + ' · versión 5.1<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? 'Supervisor' : '') + ' · versión 5.2<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
@@ -5063,7 +5064,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         return '<button class="dvTema" data-t="' + t + '"' + (t === t0 ? ' aria-pressed="true"' : '') + '><span class="mini" style="background:' + n[3] + '"><i style="background:' + n[2] + '"><u style="background:' + n[1] + '"></u></i><em style="background:' + n[1] + '"></em><em class="b" style="background:' + n[2] + '"></em></span><span class="nm">' + n[0] + '</span><span class="ok">' + ic('check') + '</span></button>'; }).join('') + '</div>' +
       (clave ? '<div class="dvSec">SEGURIDAD</div><div class="dvGrupo"><button class="dvFila" data-salir><span class="fi">' + ic('lock') + '</span><span class="ft"><b>Pedir la clave otra vez</b><small>En este celular se vuelve a pedir la clave al abrir</small></span></button></div>' : '') +
       (ES_TEC ? '<div class="dvSec">TÉCNICO DE ESTE CELULAR</div><div class="dvGrupo"><button class="dvFila" data-perfil><span class="fi">' + ic('home') + '</span><span class="ft"><b>' + (String(ls.get('dvcr_tecnico', '')).replace(/[<>&]/g, '') || 'Sin nombre') + '</b><small>Sale en cada plano como el técnico que hizo el levantamiento · tocar para cambiar</small></span><span class="fc">' + ic('chev') + '</span></button></div>' : '') +
-      '<div class="dvSec">ACERCA DE</div><div class="dvGrupo"><div class="dvFila nf"><span class="fi">' + ic('info') + '</span><span class="ft"><b>Detección VCR 5.1' + (window.DV_APP === 'tec' ? ' · Técnico' : window.DV_APP === 'sup' ? ' · Supervisor' : '') + '</b><small>Dibujar la red · Energía por recuperar · TC por transformador · Recuperación por tabla' + (window.DV_GEO_B64 ? ' · Georreferenciación' : '') + '</small></span></div></div>');
+      '<div class="dvSec">ACERCA DE</div><div class="dvGrupo"><div class="dvFila nf"><span class="fi">' + ic('info') + '</span><span class="ft"><b>Detección VCR 5.2' + (window.DV_APP === 'tec' ? ' · Técnico' : window.DV_APP === 'sup' ? ' · Supervisor' : '') + '</b><small>Dibujar la red · Energía por recuperar · TC por transformador · Recuperación por tabla' + (window.DV_GEO_B64 ? ' · Georreferenciación' : '') + '</small></span></div></div>');
     el.querySelectorAll('.dvTema').forEach(b => b.onclick = () => ponerTema(b.dataset.t));
     const marcaAp = m => el.querySelectorAll('[data-ap]').forEach(b => { const on = b.dataset.ap === m; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
     el.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => marcaAp(window.DV_APAR(b.dataset.ap)));
