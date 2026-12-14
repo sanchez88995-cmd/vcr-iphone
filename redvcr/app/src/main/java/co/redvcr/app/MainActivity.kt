@@ -86,7 +86,8 @@ class MainActivity : ComponentActivity() {
             textZoom = 100
             offscreenPreRaster = true
         }
-        web.setBackgroundColor(0xFF1C1F23.toInt())
+        val noche = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        web.setBackgroundColor(if (noche) 0xFF000000.toInt() else 0xFFF2F2F7.toInt())
         web.addJavascriptInterface(Puente(), "AndroidRV")
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
