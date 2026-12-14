@@ -1412,7 +1412,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   // ===================================================================
   const KIND = {
     TRAFO: { n: 'Transformador' }, MT: { n: 'Poste primario (MT)' }, BT: { n: 'Poste secundario (BT)' },
-    CAJA: { n: 'Caja / cámara' }, GAB: { n: 'Tablero / gabinete' }, SIN: { n: 'Sin tipificar' }, A8: { n: 'Clandestino (A8)' }, CLI: { n: 'Cliente' }, PV: { n: 'Poda verde (PV)' }
+    CAJA: { n: 'Caja / cámara' }, EMP: { n: 'Derivación' }, GAB: { n: 'Tablero / gabinete' }, SIN: { n: 'Sin tipificar' }, A8: { n: 'Clandestino (A8)' }, CLI: { n: 'Cliente' }, PV: { n: 'Poda verde (PV)' }
   };
   const KPOSTE = ['TRAFO', 'MT', 'BT', 'CAJA', 'GAB', 'SIN'];
   const esCasa = k => k === 'A8' || k === 'CLI';
@@ -1467,6 +1467,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   const f2 = v => Math.round(v * 100) / 100;
   function symPunto(k, x, y, u, extra) {
     extra = extra || '';
+    if (k === 'EMP') return '<circle cx="' + f2(x) + '" cy="' + f2(y) + '" r="' + f2(0.6 * u) + '" fill="#000"' + extra + '/>';   // derivación en la mitad del tramo
     const r = 1.35 * u, sw = 0.28 * u;
     if (k === 'TRAFO') { const s = 1.9 * u; return '<polygon points="' + f2(x) + ',' + f2(y - s) + ' ' + f2(x + s * 1.05) + ',' + f2(y + s * 0.8) + ' ' + f2(x - s * 1.05) + ',' + f2(y + s * 0.8) + '" fill="#000" stroke="#fff" stroke-width="' + f2(sw * 0.8) + '"' + extra + '/>'; }
     if (k === 'MT') return '<circle cx="' + f2(x) + '" cy="' + f2(y) + '" r="' + f2(r) + '" fill="#000" stroke="#fff" stroke-width="' + f2(sw * 0.6) + '"' + extra + '/>';
@@ -2556,8 +2557,8 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     ST.seg.forEach(s => {
       const a = P(s.a), b = P(s.b); if (!a || !b) return;
       const A = xy(a), B = xy(b), dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy); if (L < 0.1) return;
-      const ux = dx / L, uy = dy / L, ra = (a.k === 'CAJA' ? 1.2 : a.k === 'GAB' ? 1.15 : 1.45) * us, rb = (b.k === 'CAJA' ? 1.2 : b.k === 'GAB' ? 1.15 : 1.45) * us;
-      if (L <= ra + rb) return;
+      const ux = dx / L, uy = dy / L, ra = (a.k === 'EMP' ? 0 : a.k === 'CAJA' ? 1.2 : a.k === 'GAB' ? 1.15 : 1.45) * us, rb = (b.k === 'EMP' ? 0 : b.k === 'CAJA' ? 1.2 : b.k === 'GAB' ? 1.15 : 1.45) * us;
+      if (L <= ra + rb + 0.01) return;
       // varios circuitos entre los mismos dos postes: líneas paralelas separadas 1,6 mm
       const pr = esRed(s.t) ? PAR[parDe(s)] : null, nP = pr ? pr.ids.length : 1, iP = pr ? pr.ids.indexOf(s.id) : 0;
       // el orden de los circuitos no cambia de un tramo a otro: el 1 siempre arriba (o a la izquierda)
@@ -2616,7 +2617,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       out.pts += g0 + (rg ? '<g transform="rotate(' + f2(rg) + ' ' + f2(c[0]) + ' ' + f2(c[1]) + ')">' + symPunto(p.k, c[0], c[1], us) + '</g>' : symPunto(p.k, c[0], c[1], us)) + g1;
       // letrero: número + KVA + cargas (iguales se suman) + notas (las rojas en rojo) + acometidas
       const fueraHoja = op.bloq && op.lim && (c[0] < op.lim[0] || c[1] < op.lim[1] || c[0] > op.lim[2] || c[1] > op.lim[3]);   // en el PDF: poste fuera de la hoja → sin letrero
-      if (op.etq !== false && !fueraHoja) {
+      if (op.etq !== false && !fueraHoja && p.k !== 'EMP') {
         const grp = {}; cs.forEach(cg => { const k = cg.t + '|' + (cg.w || '') + '|' + (cg.txt || ''); grp[k] = grp[k] ? Object.assign({}, grp[k], { q: (grp[k].q || 1) + (cg.q || 1) }) : Object.assign({}, cg); });
         const LN = [{ t: p.n }].concat(p.k === 'TRAFO' && p.kva ? [{ t: p.kva + ' KVA' }] : [], p.ord && p.ord !== p.n ? [{ t: 'ORD ' + p.ord }] : [], p.cli && p.cli !== p.n ? [{ t: p.cli }] : [], Object.values(grp).map(cg => ({ t: notaCarga(cg) })), (p.notas || []).map(nt => ({ t: nt.t, r: nt.r })), op.acom && p.acom ? [{ t: 'ACOM: ' + p.acom }] : []);
         const ancho = Math.max(...LN.map((l, i) => anchoTxt(l.t, i ? fsL : fsN, i ? 600 : 700))) + 2 * pad, alto = fsN * LH + (LN.length - 1) * fsL * LH + 2 * pad;
@@ -2744,7 +2745,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
       if (MODO === 'nota' && !idn) return;   // en modo nota el toque cae al mapa aunque sea sobre la red
       if (idn) { L.DomEvent.stop(e); const nt = ST.notas.find(x => x.id === idn); if (nt) MODO === 'mover' ? aviso('Arrastra la nota a donde quieras') : hojaNota(nt); }
       else if (idp) { L.DomEvent.stop(e); tocarPunto(P(idp)); }
-      else if (ids) { L.DomEvent.stop(e); const s = ST.seg.find(x => x.id === ids); if (s) tocarTramo(s); }
+      else if (ids) { L.DomEvent.stop(e); const s = ST.seg.find(x => x.id === ids); if (s) tocarTramo(s, map.mouseEventToLatLng(e)); }
     },
     // arrastrar una luminaria alrededor de su poste, o el recuadro del plano
     _inicio(e) {
@@ -2838,6 +2839,10 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     if (!p) return;
     if (MODO === 'mover') { SEL = p.id; redibujar(); return aviso('Arrastra ' + p.n + ' o toca el mapa donde va', 2200); }
     if (esPV(p.k) && MODO !== 'mover') return hojaPV(p);
+    if (p.k === 'EMP' && MODO !== 'dibujar' && MODO !== 'casa') {
+      $('#hoja').innerHTML = '<div class="hd"><b class="tt">' + ic('route') + 'Derivación</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div><div class="inf">Punto donde la red se conecta en la mitad de un tramo. No lleva nodo ni sale en la tabla.</div><div class="acc"><button class="bad" data-q>' + ic('trash', 18) + 'Quitar derivación</button></div>';
+      abrirHoja(true); $('#hoja [data-c]').onclick = cerrarHoja; $('#hoja [data-q]').onclick = () => quitarEmp(p); return;
+    }
     if (MODO === 'casa' && CASA) {
       if (esCasa(p.k)) return aviso('Toca el POSTE al que está conectado');
       const c = CASA; CASA = null;
@@ -2858,10 +2863,43 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     }
     hojaPunto(p);
   }
-  function tocarTramo(s) {
+  // conectar la red en la mitad de un tramo: se parte el tramo con un punto de derivación
+  function derivar(s, ll) {
+    const a = P(s.a), b = P(s.b); if (!a || !b) return null;
+    const k = mPorGrado(a.lat), ax = 0, ay = 0, bx = (b.lon - a.lon) * k.lo, by = (b.lat - a.lat) * k.la, px = (ll.lng - a.lon) * k.lo, py = (ll.lat - a.lat) * k.la;
+    const L2 = bx * bx + by * by; if (!L2) return null;
+    let t = (px * bx + py * by) / L2;
+    if (t < 0.08) return a; if (t > 0.92) return b;          // muy cerca de un poste: se usa el poste
+    const lat = a.lat + (b.lat - a.lat) * t, lon = a.lon + (b.lon - a.lon) * t;
+    let J; cambio(() => {
+      J = { id: nid('p'), n: '', lat, lon, k: 'EMP', man: 1, cargas: [], acom: 0, notas: [], t: new Date().toISOString() }; ST.pts.push(J);
+      const q = ST.seg.find(x => x.id === s.id), fin = q.b; q.b = J.id;
+      ST.seg.push(Object.assign({ id: nid('s'), a: J.id, b: fin, t: q.t }, q.cir ? { cir: q.cir } : {}));
+    });
+    return P(J.id);
+  }
+  // quitar una derivación: si quedan los dos pedazos del mismo tramo, se vuelven a unir
+  function quitarEmp(p) {
+    cambio(() => {
+      const ss = ST.seg.filter(x => x.a === p.id || x.b === p.id), dos = ss.filter(x => esRed(x.t));
+      if (dos.length >= 2 && dos[0].t === dos[1].t && (dos[0].cir || '') === (dos[1].cir || '')) {
+        const o1 = dos[0].a === p.id ? dos[0].b : dos[0].a, o2 = dos[1].a === p.id ? dos[1].b : dos[1].a;
+        dos[0].a = o1; dos[0].b = o2; ST.seg = ST.seg.filter(x => x !== dos[1] && !(ss.includes(x) && x !== dos[0]));
+      } else ST.seg = ST.seg.filter(x => !ss.includes(x));
+      ST.pts = ST.pts.filter(x => x.id !== p.id);
+    });
+    cerrarHoja(); aviso('Derivación quitada');
+  }
+  function tocarTramo(s, ll) {
     if (MODO === 'dibujar') {
-      if (esRed(s.t) && (s.t !== TIPO || (esSub(TIPO) && s.cir !== cirActual()))) { cambio(() => { const q = ST.seg.find(x => x.id === s.id); q.t = TIPO; if (esSub(TIPO)) q.cir = cirActual(); else delete q.cir; }); aviso('Cambiado a ' + TIPOS[TIPO].n + (esSub(TIPO) ? ' · ' + cirDe(cirActual()).n : '')); }
-      return;
+      if (!esRed(s.t) || !ll) return;
+      const J = derivar(s, ll); if (!J) return;
+      if (J.k !== 'EMP') return tocarPunto(J);              // se tocó junto a un poste
+      if (CUR) {
+        const c = CUR; cambio(() => { ST.seg.push(Object.assign({ id: nid('s'), a: c, b: J.id, t: TIPO }, esSub(TIPO) ? { cir: cirActual() } : {})); CUR = null; });
+        return aviso('Conectado en la mitad del tramo', 2200);
+      }
+      CUR = J.id; pintar(); return aviso('Derivación en la mitad del tramo: ahora toca el mapa o el poste a donde va', 2800);
     }
     hojaTramo(s);
   }
@@ -3851,7 +3889,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
     const LET = { SODIO: 'S', LED: 'L', REFL: 'R', MH: 'MH', MERC: 'M' };
     const notaG = p => p.cargas.filter(c => LET[c.t]).map(c => LET[c.t] + ' ' + (c.w || '') + 'W' + ((c.q || 1) > 1 ? ' X' + c.q : '')).concat(ST.pts.some(q => esPV(q.k) && q.pid === p.id) ? ['PV'] : []).join(' ');
     let s = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Red VCR" xmlns="http://www.topografix.com/GPX/1/1">\n';
-    ST.pts.filter(p => !esPV(p.k)).forEach(p => s += '<wpt lat="' + p.lat + '" lon="' + p.lon + '"><name>' + xe(p.n) + '</name>' + (notaG(p) ? '<cmt>' + xe(notaG(p)) + '</cmt>' : '') + '<desc>' + xe([KIND[p.k].n].concat(p.cargas.map(notaCarga)).join(' · ')) + '</desc><sym>' + SYM[p.k] + '</sym></wpt>\n');
+    ST.pts.filter(p => !esPV(p.k) && p.k !== 'EMP').forEach(p => s += '<wpt lat="' + p.lat + '" lon="' + p.lon + '"><name>' + xe(p.n) + '</name>' + (notaG(p) ? '<cmt>' + xe(notaG(p)) + '</cmt>' : '') + '<desc>' + xe([KIND[p.k].n].concat(p.cargas.map(notaCarga)).join(' · ')) + '</desc><sym>' + SYM[p.k] + '</sym></wpt>\n');
     ST.seg.forEach(g => { const a = P(g.a), b = P(g.b); if (!a || !b) return; s += '<trk><name>' + xe(TIPOS[g.t].n + ' ' + a.n + '-' + b.n) + '</name><type>' + xe(TIPOS[g.t].n) + '</type><trkseg><trkpt lat="' + a.lat + '" lon="' + a.lon + '"/><trkpt lat="' + b.lat + '" lon="' + b.lon + '"/></trkseg></trk>\n'; });
     return s + '</gpx>\n';
   }
@@ -3885,7 +3923,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   const ORDK = ['TRAFO', 'MT', 'BT', 'SIN', 'CAJA', 'GAB', 'PV', 'A8', 'CLI'];
   function filasCoord(d) {
     const I = infoDiagrama(d), lum = p => (p.cargas || []).filter(c => esLum(c.t)), r1 = v => Math.round(v * 100) / 100;
-    return I.pts.slice().sort((a, b) => (ORDK.indexOf(a.k) - ORDK.indexOf(b.k)) || String(a.n).localeCompare(String(b.n), 'es', { numeric: true })).map((p, i) => {
+    return I.pts.filter(p => p.k !== 'EMP').sort((a, b) => (ORDK.indexOf(a.k) - ORDK.indexOf(b.k)) || String(a.n).localeCompare(String(b.n), 'es', { numeric: true })).map((p, i) => {
       const c = ida(p.lat, p.lon, SRC.cali), t = ida(p.lat, p.lon, SRC.ctm12);
       return { p, f: [i + 1, p.n, (KIND[p.k] || KIND.SIN).n.toUpperCase(), +p.lat.toFixed(7), +p.lon.toFixed(7), aGarmin(p.lat, p.lon), r1(c[0]), r1(c[1]), r1(t[0]), r1(t[1]), I.tr[p.id] || (I.unidos.has(p.id) ? 'SIN TRAFO' : 'SIN CONECTAR'),
         lum(p).map(c => notaCarga(c)).join(' / '), (p.cargas || []).filter(c => c.t === 'CL').map(c => c.txt || 'CL').join(' / '), (p.cargas || []).filter(c => !esLum(c.t) && c.t !== 'CL').map(c => notaCarga(c)).join(' / '),
@@ -3894,7 +3932,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
   }
   // revisiones para el supervisor: puntos repetidos, sin conectar, sin nombre, movidos mucho…
   function revisarDiagrama(d) {
-    const I = infoDiagrama(d), out = [], pts = I.pts;
+    const I = infoDiagrama(d), out = [], pts = I.pts.filter(p => p.k !== 'EMP');
     for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) { const a = pts[i], b = pts[j]; if (esPV(a.k) || esPV(b.k)) continue; const m = metros(a, b); if (m < 1) out.push(['PUNTO REPETIDO', a.n + ' y ' + b.n, 'A ' + Math.round(m * 100) + ' cm: revisar si se tomó dos veces']); }
     pts.forEach(p => {
       if (!I.unidos.has(p.id) && !esPV(p.k)) out.push(['SIN CONECTAR', p.n, (KIND[p.k] || KIND.SIN).n + ' sin red: ¿sobra o falta dibujar el tramo?']);
@@ -4331,7 +4369,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? 'Supervisor' : '') + ' · versión 4.8<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? 'Supervisor' : '') + ' · versión 4.9<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
@@ -4564,7 +4602,7 @@ if(typeof window!=="undefined")try{window.XLSX=XLSX}catch(e){}
         return '<button class="dvTema" data-t="' + t + '"' + (t === t0 ? ' aria-pressed="true"' : '') + '><span class="mini" style="background:' + n[3] + '"><i style="background:' + n[2] + '"><u style="background:' + n[1] + '"></u></i><em style="background:' + n[1] + '"></em><em class="b" style="background:' + n[2] + '"></em></span><span class="nm">' + n[0] + '</span><span class="ok">' + ic('check') + '</span></button>'; }).join('') + '</div>' +
       (clave ? '<div class="dvSec">SEGURIDAD</div><div class="dvGrupo"><button class="dvFila" data-salir><span class="fi">' + ic('lock') + '</span><span class="ft"><b>Pedir la clave otra vez</b><small>En este celular se vuelve a pedir la clave al abrir</small></span></button></div>' : '') +
       (ES_TEC ? '<div class="dvSec">TÉCNICO DE ESTE CELULAR</div><div class="dvGrupo"><button class="dvFila" data-perfil><span class="fi">' + ic('home') + '</span><span class="ft"><b>' + (String(ls.get('dvcr_tecnico', '')).replace(/[<>&]/g, '') || 'Sin nombre') + '</b><small>Sale en cada plano como el técnico que hizo el levantamiento · tocar para cambiar</small></span><span class="fc">' + ic('chev') + '</span></button></div>' : '') +
-      '<div class="dvSec">ACERCA DE</div><div class="dvGrupo"><div class="dvFila nf"><span class="fi">' + ic('info') + '</span><span class="ft"><b>Detección VCR 4.8' + (window.DV_APP === 'tec' ? ' · Técnico' : window.DV_APP === 'sup' ? ' · Supervisor' : '') + '</b><small>Dibujar la red · Energía por recuperar · TC por transformador · Recuperación por tabla' + (window.DV_GEO_B64 ? ' · Georreferenciación' : '') + '</small></span></div></div>');
+      '<div class="dvSec">ACERCA DE</div><div class="dvGrupo"><div class="dvFila nf"><span class="fi">' + ic('info') + '</span><span class="ft"><b>Detección VCR 4.9' + (window.DV_APP === 'tec' ? ' · Técnico' : window.DV_APP === 'sup' ? ' · Supervisor' : '') + '</b><small>Dibujar la red · Energía por recuperar · TC por transformador · Recuperación por tabla' + (window.DV_GEO_B64 ? ' · Georreferenciación' : '') + '</small></span></div></div>');
     el.querySelectorAll('.dvTema').forEach(b => b.onclick = () => ponerTema(b.dataset.t));
     const bp = el.querySelector('[data-perfil]'); if (bp) bp.onclick = () => pedirPerfil(false);
     ponerTema(t0);
