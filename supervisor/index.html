@@ -2959,6 +2959,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   const esLum = t => !!(CARGAS[t] && CARGAS[t].lum);
   // posición de cada carga: ángulo propio (si el usuario la movió) o automático; siempre pegada al poste
   // cada luminaria lleva su propio brazo: si la cantidad es 2 o más, se dibujan 2 o más convenciones (abiertas en abanico)
+  let ULT_PC = {};  // brazos de las luminarias tal como se ven en el mapa
   const nBrazos = cg => esLum(cg.t) ? Math.max(1, Math.min(6, Math.round(+cg.q || 1))) : 1;
   function posCargas(p, xy, u) {
     const c = xy(p), cs = p.cargas || [], auto = huecoAng(p, xy), tot = cs.reduce((n, cg) => n + nBrazos(cg), 0);
@@ -2973,7 +2974,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         const r = esLum(cg.t) ? 0 : cl ? Math.min(1.45 / Math.max(Math.abs(ex), 1e-3), 1.05 / Math.max(Math.abs(ey), 1e-3)) * u : 1.3 * u;
         return { a: aa, ex, ey, x0: c[0] + ex * d0, y0: c[1] + ey * d0, x1: c[0] + ex * (dS - r), y1: c[1] + ey * (dS - r), sx: c[0] + ex * dS, sy: c[1] + ey * dS };
       };
-      const q = brazo(a); q.sub = n > 1 ? Array.from({ length: n }, (_, j) => brazo(a + (j - (n - 1) / 2) * abre)) : [q];
+      // cada luminaria de la cantidad tiene su propio ángulo (se mueve sola); si no la han movido, va en abanico
+      const q = brazo(a); q.sub = n > 1 ? Array.from({ length: n }, (_, j) => brazo(cg.angs && typeof cg.angs[j] === 'number' ? cg.angs[j] : a + (j - (n - 1) / 2) * abre)) : [q];
       return q;
     });
   }
@@ -3030,7 +3032,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       for (let k = 1; k < n; k++) { const qx = A[0] + ux * k * paso, qy = A[1] + uy * k * paso; cajas.push([qx - h, qy - h, qx + h, qy + h]); }
       if (op.toques) out.hit += '<line data-s="' + s.id + '" x1="' + f2(A[0] + ox) + '" y1="' + f2(A[1] + oy) + '" x2="' + f2(B[0] + ox) + '" y2="' + f2(B[1] + oy) + '" stroke="transparent" stroke-width="' + (nP > 1 ? Math.max(8, Math.min(22, pr.sep * us)) : 22) + '" />';
     });
-    const PC = {}, XYS = ST.pts.map(p => { const v = xy(p); return [p.id, v[0], v[1]]; });
+    const PC = {}, XYS = ST.pts.map(p => { const v = xy(p); return [p.id, v[0], v[1]]; }); if (op.toques) ULT_PC = PC;
     ST.pts.forEach(p => {
       const c = xy(p); cajas.push([c[0] - 1.7 * us, c[1] - 1.7 * us, c[0] + 1.7 * us, c[1] + 1.7 * us]);
       PC[p.id] = posCargas(p, xy, us);
@@ -3055,7 +3057,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       cs.forEach((cg, i) => {
         const q = pcs[i];
         out.car += g0 + q.sub.map(b => '<line x1="' + f2(b.x0) + '" y1="' + f2(b.y0) + '" x2="' + f2(b.x1) + '" y2="' + f2(b.y1) + '" stroke="#000" stroke-width="' + f2(0.25 * us) + '"/>' + symCarga(cg.t, b.sx, b.sy, us, b.a)).join('') + g1;
-        if (op.toques && op.arrastre === p.id) { const hd = Math.max(Math.hypot(q.sx - c[0], q.sy - c[1]), 30), hx = c[0] + q.ex * hd, hy = c[1] + q.ey * hd; out.asa += '<line x1="' + f2(q.sx) + '" y1="' + f2(q.sy) + '" x2="' + f2(hx) + '" y2="' + f2(hy) + '" stroke="#1F6FB2" stroke-width="1.5" stroke-dasharray="3 3"/><circle data-c="' + p.id + '|' + i + '" cx="' + f2(hx) + '" cy="' + f2(hy) + '" r="' + Math.max(13, 2.2 * us) + '" fill="rgba(31,111,178,.16)" stroke="#1F6FB2" stroke-width="2"/>'; }
+        if (op.toques && op.arrastre === p.id) q.sub.forEach((q, j, sb) => { const hd = Math.max(Math.hypot(q.sx - c[0], q.sy - c[1]), sb.length > 1 ? 44 : 30), hx = c[0] + q.ex * hd, hy = c[1] + q.ey * hd; out.asa += '<line x1="' + f2(q.sx) + '" y1="' + f2(q.sy) + '" x2="' + f2(hx) + '" y2="' + f2(hy) + '" stroke="#1F6FB2" stroke-width="1.5" stroke-dasharray="3 3"/><circle data-c="' + p.id + '|' + i + '|' + j + '" cx="' + f2(hx) + '" cy="' + f2(hy) + '" r="' + Math.max(13, 2.2 * us) + '" fill="rgba(31,111,178,.16)" stroke="#1F6FB2" stroke-width="2"/>'; });
       });
       if (esPV(p.k) && p.pid) { const q = P(p.pid); if (q) { const a = xy(q); out.car += g0 + '<line x1="' + f2(a[0]) + '" y1="' + f2(a[1]) + '" x2="' + f2(c[0]) + '" y2="' + f2(c[1]) + '" stroke="#1E6B2E" stroke-width="' + f2(0.22 * us) + '" stroke-dasharray="' + f2(0.9 * us) + ' ' + f2(0.6 * us) + '"/>' + g1; } }
       if (op.sel === p.id) out.sel += '<circle cx="' + f2(c[0]) + '" cy="' + f2(c[1]) + '" r="' + f2(Math.max(2.6 * us, 13)) + '" fill="#F2C230" fill-opacity=".45" stroke="#0F2A3D" stroke-width="' + f2(Math.max(0.35 * us, 2)) + '"/>';
@@ -3207,8 +3209,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         const p = P(t.getAttribute('data-p')); if (!p) return;
         ARR = { tipo: 'p', p, la0: p.lat, lo0: p.lon, p0: pto(e), movio: 0 };
       } else if (t.getAttribute('data-c')) {
-        const [pid, i] = t.getAttribute('data-c').split('|'), p = P(pid); if (!p) return;
-        ARR = { tipo: 'c', p, i: +i, p0: pto(e), movio: 0 };
+        const [pid, i, j] = t.getAttribute('data-c').split('|'), p = P(pid); if (!p) return;
+        ARR = { tipo: 'c', p, i: +i, j: +j || 0, p0: pto(e), movio: 0 };
       } else {
         const f = marcoPlano(); if (!f) return;
         ARR = { tipo: 'm', c0: m.latLngToContainerPoint([f.lat0, f.lon0]), p0: pto(e), movio: 0 };
@@ -3218,7 +3220,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         const q0 = pto(ev); if (!ARR.movio && q0.distanceTo(ARR.p0) < 5) return;
         ARR.movio = 1;
         if (ARR.tipo === 'p' || ARR.tipo === 'n') { const ll = m.containerPointToLatLng(q0); ARR.p.lat = ll.lat; ARR.p.lon = ll.lng; }
-        else if (ARR.tipo === 'c') { const c = m.latLngToContainerPoint([ARR.p.lat, ARR.p.lon]), q = pto(ev); ARR.p.cargas[ARR.i].ang = Math.atan2(q.y - c.y, q.x - c.x); }
+        else if (ARR.tipo === 'c') { const c = m.latLngToContainerPoint([ARR.p.lat, ARR.p.lon]), q = pto(ev); const cg = ARR.p.cargas[ARR.i], an = Math.atan2(q.y - c.y, q.x - c.x), n = nBrazos(cg); if (n > 1) { if (!Array.isArray(cg.angs) || cg.angs.length < n) { const ac = (ULT_PC[ARR.p.id] && ULT_PC[ARR.p.id][ARR.i] && ULT_PC[ARR.p.id][ARR.i].sub) || []; cg.angs = Array.from({ length: n }, (_, k) => cg.angs && typeof cg.angs[k] === 'number' ? cg.angs[k] : ac[k] ? ac[k].a : an); } cg.angs[ARR.j] = an; } else cg.ang = an; }
         else { const q = pto(ev), ll = m.containerPointToLatLng(ARR.c0.add(q.subtract(ARR.p0))); ST.plano.centro = [ll.lat, ll.lng]; }
         this._dib0();
       };
@@ -3530,7 +3532,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     H.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { cambio(() => { P(p.id).cargas.splice(+b.dataset.rc, 1); }); hojaPunto(P(p.id)); });
     const ad = H.querySelector('[data-addc]'); if (ad) ad.onclick = () => hojaCarga(p);
     const acl = H.querySelector('[data-addcl]'); if (acl) acl.onclick = () => hojaCarga(p, { t: 'CL', txt: 'CL-' });
-    const au = H.querySelector('[data-auto]'); if (au) au.onclick = e => { e.preventDefault(); cambio(() => { P(p.id).cargas.forEach(c => delete c.ang); }); hojaPunto(P(p.id)); };
+    const au = H.querySelector('[data-auto]'); if (au) au.onclick = e => { e.preventDefault(); cambio(() => { P(p.id).cargas.forEach(c => { delete c.ang; delete c.angs; }); }); hojaPunto(P(p.id)); };
     const ponNota = (t, r) => { t = (t || '').trim().toUpperCase(); if (!t) return; cambio(() => { P(p.id).notas.push(r ? { t, r: 1 } : { t }); }); hojaPunto(P(p.id)); };
     const nT = H.querySelector('#nT');
     H.querySelector('[data-on]').onclick = () => ponNota(nT.value, hojaPunto.rojo);
@@ -4855,7 +4857,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? 'Supervisor' : '') + ' · versión 5.4<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? 'Supervisor' : '') + ' · versión 5.5<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
@@ -5090,7 +5092,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         return '<button class="dvTema" data-t="' + t + '"' + (t === t0 ? ' aria-pressed="true"' : '') + '><span class="mini" style="background:' + n[3] + '"><i style="background:' + n[2] + '"><u style="background:' + n[1] + '"></u></i><em style="background:' + n[1] + '"></em><em class="b" style="background:' + n[2] + '"></em></span><span class="nm">' + n[0] + '</span><span class="ok">' + ic('check') + '</span></button>'; }).join('') + '</div>' +
       (clave ? '<div class="dvSec">SEGURIDAD</div><div class="dvGrupo"><button class="dvFila" data-salir><span class="fi">' + ic('lock') + '</span><span class="ft"><b>Pedir la clave otra vez</b><small>En este celular se vuelve a pedir la clave al abrir</small></span></button></div>' : '') +
       (ES_TEC ? '<div class="dvSec">TÉCNICO DE ESTE CELULAR</div><div class="dvGrupo"><button class="dvFila" data-perfil><span class="fi">' + ic('home') + '</span><span class="ft"><b>' + (String(ls.get('dvcr_tecnico', '')).replace(/[<>&]/g, '') || 'Sin nombre') + '</b><small>Sale en cada plano como el técnico que hizo el levantamiento · tocar para cambiar</small></span><span class="fc">' + ic('chev') + '</span></button></div>' : '') +
-      '<div class="dvSec">ACERCA DE</div><div class="dvGrupo"><div class="dvFila nf"><span class="fi">' + ic('info') + '</span><span class="ft"><b>Detección VCR 5.4' + (window.DV_APP === 'tec' ? ' · Técnico' : window.DV_APP === 'sup' ? ' · Supervisor' : '') + '</b><small>Dibujar la red · Energía por recuperar · TC por transformador · Recuperación por tabla' + (window.DV_GEO_B64 ? ' · Georreferenciación' : '') + '</small></span></div></div>');
+      '<div class="dvSec">ACERCA DE</div><div class="dvGrupo"><div class="dvFila nf"><span class="fi">' + ic('info') + '</span><span class="ft"><b>Detección VCR 5.5' + (window.DV_APP === 'tec' ? ' · Técnico' : window.DV_APP === 'sup' ? ' · Supervisor' : '') + '</b><small>Dibujar la red · Energía por recuperar · TC por transformador · Recuperación por tabla' + (window.DV_GEO_B64 ? ' · Georreferenciación' : '') + '</small></span></div></div>');
     el.querySelectorAll('.dvTema').forEach(b => b.onclick = () => ponerTema(b.dataset.t));
     const marcaAp = m => el.querySelectorAll('[data-ap]').forEach(b => { const on = b.dataset.ap === m; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
     el.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => marcaAp(window.DV_APAR(b.dataset.ap)));
