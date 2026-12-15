@@ -12,8 +12,8 @@ document.body.appendChild(g);var f=g.querySelector('form'),i=g.querySelector('in
 f.onsubmit=function(ev){ev.preventDefault();crypto.subtle.digest('SHA-256',new TextEncoder().encode(S+i.value)).then(function(d){if(hex(d)===H){try{localStorage.setItem(K,H)}catch(x){}g.remove();document.documentElement.classList.remove('vcrBloq');}else{e.textContent='Clave incorrecta';i.value='';i.focus();}});};}
 if(document.body)poner();else document.addEventListener('DOMContentLoaded',poner);})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f4f6">
+<script>window.DV_APAR=function(m){try{if(m)localStorage.setItem("dvcr_apar",JSON.stringify(m));else m=JSON.parse(localStorage.getItem("dvcr_apar")||'"sistema"');}catch(e){m=m||"sistema";}var q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)"),o=m==="oscuro"||(m!=="claro"&&!!(q&&q.matches));document.documentElement.classList.toggle("dvOsc",o);var t=document.querySelector("meta[name=theme-color]");if(t)t.content=o?"#0e0f12":"#f3f4f6";return m;};DV_APAR();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){DV_APAR()});}catch(e){}</script>
 <title>Actas Macro</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,8 +21,8 @@ if(document.body)poner();else document.addEventListener('DOMContentLoaded',poner
 <meta name="apple-mobile-web-app-title" content="Actas Macro">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-  <script type="module" crossorigin src="./assets/index-BjFYGlwP.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BKwWGIfP.css">
+  <script type="module" crossorigin src="./assets/index-CubJjHmI.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bln_tpNB.css">
 <link rel="manifest" href="./manifest.webmanifest"></head>
 <body>
 <div id="app"></div>
