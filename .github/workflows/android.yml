@@ -24,19 +24,24 @@ jobs:
           # si Maven Central contesta 429 (demasiadas descargas), se reintenta
           for i in 1 2 3 4; do ./gradlew --no-daemon assembleDebug -PvcrPrueba=true && break; [ $i = 4 ] && exit 1; echo "Reintento $i en 60 s"; sleep 60; done
           cp app/build/outputs/apk/debug/app-debug.apk ../VCR_prueba.apk
+          # la VCR normal (co.vcr.app), la que reemplaza a la instalada
+          for i in 1 2 3 4; do ./gradlew --no-daemon assembleDebug && break; [ $i = 4 ] && exit 1; echo "Reintento $i en 60 s"; sleep 60; done
+          cp app/build/outputs/apk/debug/app-debug.apk ../VCR.apk
       - uses: actions/upload-artifact@v4
         with:
           name: VCR-Android
-          path: VCR_prueba.apk
+          path: |
+            VCR_prueba.apk
+            VCR.apk
       - name: Guardar APK en la rama "apk" (para descargarla fácil)
         run: |
-          mkdir -p /tmp/out && cp VCR_prueba.apk /tmp/out/
+          mkdir -p /tmp/out && cp VCR_prueba.apk VCR.apk /tmp/out/
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git checkout --orphan apk
           git rm -rf --cached . > /dev/null
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp /tmp/out/VCR_prueba.apk .
-          git add VCR_prueba.apk
+          cp /tmp/out/VCR_prueba.apk /tmp/out/VCR.apk .
+          git add VCR_prueba.apk VCR.apk
           git commit -m "VCR_prueba.apk"
           git push -f origin apk

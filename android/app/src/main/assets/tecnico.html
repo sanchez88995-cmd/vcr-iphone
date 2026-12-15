@@ -1285,12 +1285,18 @@ function asignar() {
     const nuevas = [...new Set(r.plat.map(p => fotoCarpeta(p.name)).filter(f => f && !ya.has(f)))];
     if (nuevas.length) { if (!S.asig.has(r.key)) S.asig.set(r.key, []); S.asig.get(r.key).push(...nuevas); }
   });
-  // sin enlaces de la plataforma: fotos "OC-<número del cliente>" de la misma orden
+  // fotos "OC-<número del cliente>" (orden interna o externa de un cliente del amarre, ej. "…_OC-20912.jpg"): son del cliente,
+  // aunque el técnico las haya marcado OC y aunque el cliente ya tenga fotos C-. Quedan marcadas para que no salgan como otra carga.
+  S.fotos.forEach(f => { if (f.deCliente) delete f.deCliente; });
   S.rows.forEach(r => {
-    if (r.esNE || (S.asig.get(r.key) || []).length) return;
-    const ids = [r.clave, r.alt].filter(Boolean).map(numId);
+    if (r.esNE) return;
+    const ids = [r.clave, r.alt].filter(Boolean).map(numId).filter(x => String(x).length >= 4);
+    if (!ids.length) return;
+    const ya = new Set(S.asig.get(r.key) || []);
     const oc = S.fotos.filter(f => f.tipo === 'OC' && f.id && ids.includes(f.id) && (f.orden === r.orden || f.orden === '*'));
-    if (oc.length) S.asig.set(r.key, oc.slice());
+    oc.forEach(f => f.deCliente = r.key);
+    const nuevas = oc.filter(f => !ya.has(f));
+    if (nuevas.length) { if (!S.asig.has(r.key)) S.asig.set(r.key, []); S.asig.get(r.key).push(...nuevas); }
   });
   const rowDe = new Map(); S.asig.forEach((v, k) => rowDe.set(k, S.rows.find(r => r.key === k)));
   S.asig.forEach((v, k) => { const r = rowDe.get(k), dig = f => r && r.plat.some(p => mismaFoto(f.name, p.name)) ? 0 : 1; v.sort((a, b) => dig(a) - dig(b) || a.name.localeCompare(b.name)); });
@@ -1406,7 +1412,41 @@ function pintarAvisos() {
     if (faltan.length && faltan.length === Object.keys(S.ordenes).length) a.push('⚠ La carpeta cargada es de la(s) orden(es) ' + [...S.carpetaOrd].join(', ') + ', pero el amarre es de la(s) orden(es) ' + Object.keys(S.ordenes).join(', ') + '. Revisa que sea la carpeta correcta.');
     else if (faltan.length) a.push('ℹ No se cargó carpeta de fotos para la(s) orden(es): ' + faltan.join(', ') + '.');
   }
-  $('#avisos').innerHTML = a.map(x => '<div class="aviso">' + ic(/^ℹ/.test(x) ? 'info' : 'alert') + '<span>' + esc(x.replace(/^[⚠ℹ]\s*/, '')) + '</span></div>').join('');
+  let ht = '';
+  try { ht = revAnteriorHTML(); } catch (e) { }
+  $('#avisos').innerHTML = a.map(x => '<div class="aviso">' + ic(/^ℹ/.test(x) ? 'info' : 'alert') + '<span>' + esc(x.replace(/^[⚠ℹ]\s*/, '')) + '</span></div>').join('') + ht;
+}
+// ---------- revisión anterior: el trafo volvió (devuelto / fotos nuevas) y los clientes siguen marcados revisados de antes
+const REV_NUEVA = 'vcr_rev_nueva_v1';   // { orden: ms de "empezar revisión nueva" }
+const revNuevaG = () => { try { return JSON.parse(localStorage.getItem(REV_NUEVA) || '{}') || {}; } catch (e) { return {}; } };
+const fmtF = ms => { const d = new Date(ms), p = n => String(n).padStart(2, '0'); return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); };
+function revAnteriorHTML() {
+  const hoy0 = new Date(); hoy0.setHours(0, 0, 0, 0);
+  const ords = Object.keys(S.ordenes || {}).filter(o => !S.ordenSel || o === S.ordenSel), nv = revNuevaG();
+  return ords.map(o => {
+    const rs = S.rows.filter(r => r.orden === o), mk = rs.filter(esRev);
+    if (!mk.length) return '';
+    const ult = Math.max(...mk.map(r => tRev(REV[r.key]) || 0));
+    if (nv[o] && nv[o] > ult - 1) return '';
+    // fotos tomadas después de la última marca (fecha en el nombre: 20261204_112510)
+    let fNueva = 0;
+    S.fotos.filter(f => f.orden === o || f.orden === '*').forEach(f => { const t = tsFoto(f.name); if (t) { const ms = Date.parse(t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + 'T' + t.slice(8, 10) + ':' + t.slice(10, 12)); if (ms > fNueva) fNueva = ms; } });
+    const hayNuevas = fNueva && ult && fNueva > ult;
+    if (ult >= hoy0.getTime() && !hayNuevas) return '';   // lo marcó hoy: es esta revisión
+    return '<div class="aviso" style="background:' + (hayNuevas ? '#FDECEA' : '#FEF7E0') + '">' + ic('alert') + '<span><b>Orden ' + esc(o) + ': ' + mk.length + ' de ' + rs.length + ' clientes vienen marcados como revisados de una revisión anterior</b>' + (ult ? ' (última marca ' + fmtF(ult) + ')' : '') + '.' +
+      (hayNuevas ? ' La carpeta tiene fotos del <b>' + fmtF(fNueva) + '</b>, tomadas después: el trafo volvió.' : '') +
+      ' Si la estás revisando de nuevo, empieza en 0 (lo anterior queda guardado aparte, no se borra). <button class="btn okb" style="margin-left:6px" onclick="revNueva(\'' + esc(o) + '\')">Empezar revisión nueva</button></span></div>';
+  }).join('');
+}
+function revNueva(o) {
+  const rs = S.rows.filter(r => r.orden === o), ahoraMs = Date.now();
+  let arch = {}; try { arch = JSON.parse(localStorage.getItem('vcr_rev_archivo_v1') || '{}') || {}; } catch (e) { }
+  (arch[o] || (arch[o] = [])).push({ t: ahoraMs, rev: Object.fromEntries(rs.filter(r => REV[r.key]).map(r => [r.key, REV[r.key]])) });
+  try { localStorage.setItem('vcr_rev_archivo_v1', JSON.stringify(arch)); } catch (e) { toast('No pude guardar la copia de la revisión anterior: no cambié nada.', 5000); return; }
+  rs.forEach(r => { if (REV[r.key]) REV[r.key] = { r: false, m: ahoraMs }; });
+  const nv = revNuevaG(); nv[o] = ahoraMs; try { localStorage.setItem(REV_NUEVA, JSON.stringify(nv)); } catch (e) { }
+  guardar(); todo();
+  toast('Orden ' + o + ': revisión nueva. ' + rs.length + ' clientes por revisar (la anterior quedó guardada aparte).', 5000);
 }
 // revisados que todavía no están en el sistema (o cambiaron después de subirlos)
 const porSubir = r => esRev(r) && plValores(r).length > 0 && plFalta(r);
@@ -4468,13 +4508,32 @@ const ocdDep = tec => (OCD_FORM && OCD_FORM.campos && OCD_FORM.campos.dep && OCD
 const ocdNodoNum = v => { const t = String(v == null ? '' : v).trim(), m = t.match(/^(\d+)\s*[_-]?\s*ileg/i); return m ? m[1] : t.replace(/[^\d]/g, ''); };
 const ocdGuardar = () => { try { localStorage.setItem('vcr_ocdig', JSON.stringify(OCD)); } catch (e) { } };
 const ocdOrden = () => S.ordenSel || Object.keys(S.ordenes || {})[0] || '';
+// foto de otra carga: la que el clasificador marcó OC, o la que trae "OC" en el nombre (ej. "…_8151-----_OC-5128528", "…_OC-20_ilegible") y no es de cliente
+const ocdEsOC = f => !f.deCliente && (f.tipo === 'OC' || (f.tipo !== 'C' && f.tipo !== 'T' && /(?:^|[^a-z])oc(?:[^a-z]|$)/i.test(String(f.name || '').replace(/^.*?\d{8}[_-]?\d{6}[_-]?/, '').replace(/\.[^.]+$/, ''))));
+// por qué no salen fotos OC para digitar: la carpeta es de otra orden, ya están todas en cargas digitadas, o de verdad no hay
+function ocdDiag(orden) {
+  const otra = !S.carpetaGlobal && S.carpetaOrd && !S.carpetaOrd.has(orden), ords = [...(S.carpetaOrd || [])];
+  const btn = '<div class="acts" style="justify-content:flex-start;margin:6px 0 0">' + (typeof CG !== 'undefined' && CG.h ? '<button class="btn okb" onclick="ocdBuscarCarpeta(\'' + esc(orden) + '\')">' + ic('folder') + 'Buscar fotos de la orden ' + esc(orden) + ' en Carpeta general</button>' : '') + '<button class="btn" onclick="cerrarModal();document.getElementById(\'bFotos\')&&document.getElementById(\'bFotos\').click()">' + ic('folder') + 'Cargar la carpeta a mano</button></div>';
+  if (!S.fotos.length) return '<p class="aviso" style="background:#FEF7E0">' + ic('alert') + 'No hay carpeta de fotos cargada para la orden ' + esc(orden) + '.</p>' + btn;
+  if (otra) return '<p class="aviso" style="background:#FDECEA">' + ic('alert') + '<span>La carpeta cargada es de la orden <b>' + esc(ords.join(', ') || '?') + '</b>' + (S.carpetaNombre ? ' (' + esc(S.carpetaNombre) + ')' : '') + ', no de la <b>' + esc(orden) + '</b>. Por eso no aparecen sus fotos OC.</span></p>' + btn;
+  const de = S.fotos.filter(f => f.orden === orden || f.orden === '*'), oc = de.filter(ocdEsOC);
+  if (!oc.length) return '<p class="okmsg">' + ic('check') + 'La carpeta de la orden ' + esc(orden) + ' (' + de.length + ' fotos) no tiene fotos de otras cargas (OC).</p>';
+  let usadas = new Set(); try { usadas = ocDigitadas(); } catch (e) { }
+  const nU = oc.filter(f => usadas.has(f)).length, nodos = [...new Set((S.oc || []).filter(c => c.orden === orden).map(c => c.nodo).filter(Boolean))];
+  return '<p class="okmsg">' + ic('check') + 'Las ' + oc.length + ' fotos OC de la orden ' + esc(orden) + ' ya tienen carga en el sistema' + (nU ? ' (' + nU + ' digitadas tal cual)' : '') + (nodos.length ? '. Nodos con carga: ' + esc(nodos.join(', ')) : '') + '.</p>';
+}
+async function ocdBuscarCarpeta(orden) {
+  cerrarModal(); if (typeof CG === 'undefined' || !CG.h) { toast('Conecta la Carpeta general o carga la carpeta a mano.', 4000); return; }
+  await cgBuscarYCargar([orden]);
+  if (S.carpetaOrd && S.carpetaOrd.has(orden)) verOcDig(orden);
+}
 // grupos de fotos OC de la orden que no son de ninguna carga digitada (por poste / nodo)
 function ocdGrupos(orden) {
   let usadas = new Set(); try { usadas = ocDigitadas(); } catch (e) { }
   const nodoN = v => { const m = String(v == null ? '' : v).trim().match(/^(\d+)\s*[_-]?\s*ileg/i); return m ? String(+m[1]) : numId(v); };
   const nodosDig = new Set((S.oc || []).filter(c => c.orden === orden).map(c => nodoN(c.nodo)).filter(Boolean));
   const g = new Map();
-  S.fotos.filter(f => f.tipo === 'OC' && !usadas.has(f) && (f.orden === orden || f.orden === '*')).forEach(f => {
+  S.fotos.filter(f => ocdEsOC(f) && !usadas.has(f) && (f.orden === orden || f.orden === '*')).forEach(f => {
     let k = ''; try { k = posteDeFotoOC(f.name); } catch (e) { k = f.id || ''; }
     if (f.nodo) k = f.nodo;
     if (!g.has(k)) g.set(k, { k, fotos: [] }); g.get(k).fotos.push(f);
@@ -4517,8 +4576,25 @@ function ocdCorregirCorridos(d) {
   d.rows.forEach(r => { if (r.st === 'ok') return; const h = String(r.lv_tiempo_uso || '').trim(), p = String(r.lv_potencia || '').trim();
     if (h && !['0', '12', '24'].includes(h) && /^\d{1,2}$/.test(h)) { r.lv_cantidad = h; r.lv_tiempo_uso = ['0', '12', '24'].includes(p) ? p : ''; if (['0', '12', '24'].includes(p)) r.lv_potencia = ''; r.revisar = 1; } });
 }
-async function ocdArmar(orden) {
+// filas repetidas (mismo poste/nodo o mismas fotos): queda UNA, la que ya subió o la que tiene más datos
+function ocdSinRepetidas(d) {
+  const peso = r => (r.st === 'ok' ? 1000 : r.st === 'cola' ? 500 : 0) + ['fk_lv_conf_insp_id_trafo', 'lv_potencia', 'lv_tiempo_uso', 'lv_latitud'].filter(c => String(r[c] || '').trim()).length * 10 + (r.no ? 0 : 1);
+  const vistos = new Map(), out = [];
+  for (const r of d.rows) {
+    if (/^manual/.test(r.k)) { out.push(r); continue; }
+    const kf = 'f:' + (r.fotos || []).slice().sort().join('|'), kk = 'k:' + r.k;
+    const ya = vistos.get(kk) || ((r.fotos || []).length ? vistos.get(kf) : null);
+    if (!ya) { out.push(r); vistos.set(kk, r); vistos.set(kf, r); continue; }
+    if (peso(r) > peso(ya)) { out[out.indexOf(ya)] = r; vistos.set(kk, r); vistos.set(kf, r); }
+  }
+  const n = d.rows.length - out.length; d.rows = out; return n;
+}
+// una sola armada a la vez: si se abre dos veces seguido (botón, puente, carpeta que termina de cargar) no se duplican filas
+let OCD_LOCK = Promise.resolve();
+function ocdArmar(orden) { const p = OCD_LOCK.then(() => ocdArmar1(orden)); OCD_LOCK = p.catch(() => { }); return p; }
+async function ocdArmar1(orden) {
   const d = OCD[orden] || (OCD[orden] = { rows: [], v2: 1 }), gs = ocdGrupos(orden);
+  ocdSinRepetidas(d);
   ocdCorregirCorridos(d);
   { const ks = new Map(gs.map(g => [g.k, g])); d.rows = d.rows.filter(r => r.st === 'ok' || r.st === 'cola' || /^manual/.test(r.k) || ks.has(r.k)); }
   for (const g of gs) {
@@ -4526,9 +4602,10 @@ async function ocdArmar(orden) {
     let gps = null; for (const f of g.fotos) { if (f.file && /\.jpe?g$/i.test(f.name)) { gps = await ocdGps(f.file); if (gps) break; } }
     const nodo = ocdNodoNum(/^\d{7}$/.test(g.k) || /_ILEGIBLE$/i.test(g.k) ? g.k : (g.fotos[0].nodo || g.k));
     const pista = MAYUS(g.fotos.map(f => f.name).join(' ')), sug = [[/OPERADOR|\bTV\b|FUENTE/, 'FUENTES OPERADORES TV'], [/CAMARA/, 'CAMARA DE VIGILANCIA'], [/SEMAFORO/, 'SEMAFOROS LED'], [/VALLA/, 'VALLAS PUBLICITARIAS'], [/PANTALLA/, 'PANTALLAS LED PUBLICITARIAS'], [/REFLECTOR/, 'REFLECTORES'], [/ANTENA/, 'ANTENAS'], [/WIFI/, 'ZONAS WIFI'], [/ROUTER/, 'ROUTER CELULAR 4G/LTE'], [/SIRENA/, 'SIRENA ELECTRONICA'], [/AMPLIFICADOR/, 'AMPLIFICADOR'], [/NODO\s*OPTICO/, 'NODO OPTICO'], [/SODIO/, 'LUMINARIAS SODIO'], [/LED/, 'LUMINARIAS LED']].find(([re]) => re.test(pista));
+    if (d.rows.some(r => r.k === g.k)) continue;
     d.rows.push({ k: g.k, lv_nodo_secundario: nodo, fk_lv_conf_insp_id_trafo: sug ? sug[1] : '', lv_potencia: '', lv_tiempo_uso: '', lv_cantidad: '1', lv_encendido_dia: 'NO', lv_latitud: gps ? gps[0] : '', lv_longitud: gps ? gps[1] : '', fotos: g.fotos.map(f => f.name), st: '', msg: '' });
   }
-  ocdGuardar(); return d;
+  ocdSinRepetidas(d); ocdGuardar(); return d;
 }
 const ocdFotos = (orden, r) => r.fotos.map(n => S.fotos.find(f => f.name === n && (f.orden === orden || f.orden === '*'))).filter(Boolean);
 // "Subiendo…" que nunca contestó (el puente se cerró, se recargó o se quedó pegado): después de un tiempo vuelve a quedar para subir
@@ -4542,7 +4619,11 @@ function ocdVencidas(sinPintar) {
 async function verOcDig(orden) {
   ocdVencidas(true);
   orden = orden || ocdOrden(); if (!orden) { toast('Carga primero el amarre.', 3000); return; }
-  if (!S.fotos.length) { toast('Carga primero la carpeta de fotos de la orden.', 3000); return; }
+  const otraCarp = !S.fotos.length || (!S.carpetaGlobal && S.carpetaOrd && !S.carpetaOrd.has(orden));
+  if (otraCarp && typeof CG !== 'undefined' && CG.h && !verOcDig.buscando) {
+    toast(S.fotos.length ? 'La carpeta cargada es de la orden ' + [...S.carpetaOrd].join(', ') + ': busco las fotos de la ' + orden + '…' : 'Busco las fotos de la orden ' + orden + '…', 4000);
+    verOcDig.buscando = 1; try { await cgBuscarYCargar([orden]); } catch (e) { } finally { verOcDig.buscando = 0; }
+  }
   const d = await ocdArmar(orden);
   ocdPedirForm(orden);
   const opcHTML = (campo, val) => { const l = ocdOpc(campo); return '<option value=""></option>' + (val && !l.includes(val) ? '<option selected>' + esc(val) + '</option>' : '') + l.map(o => '<option' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>').join(''); };
@@ -4566,7 +4647,7 @@ async function verOcDig(orden) {
     (d.rows.some(r => r.revisar) ? '<p class="aviso" style="margin:0 0 8px;background:#FEF7E0">' + ic('alert') + 'Las columnas estaban corridas en la versión anterior. Ya acomodé las filas en amarillo (las horas y la cantidad que habías puesto); revísalas y completa la potencia.</p>' : '') +
     (OCD_FORM && OCD_FORM.t ? '' : '<p class="aviso" style="margin:0 0 8px">' + ic('info') + 'Las tecnologías son las de la plataforma. La lista de potencias de cada tecnología se termina de cargar cuando conectes el puente nuevo; mientras tanto, si escribes una potencia que la plataforma no tiene, al subir te avisa cuáles sí hay y no crea nada.</p>') +
     (d.rows.length ? '<div class="ocdScroll" style="overflow:auto;max-height:58vh;border:1px solid var(--line);border-radius:10px"><table class="t" style="margin:0;font-size:12.5px"><tr><th>Fotos</th><th>Subir</th>' + OCD_CAMPOS.map(([, l]) => '<th>' + l + '</th>').join('') + '<th>kWh/mes</th></tr>' + d.rows.map(fila).join('') + '</table></div>'
-      : '<p class="okmsg">' + ic('check') + 'No hay fotos OC sin carga en esta orden.</p>') +
+      : ocdDiag(orden)) +
     '<div class="acts"><button class="btn" id="ocdMas">+ Agregar carga a mano</button><button class="btn" id="ocdCopia" title="Copiar los datos de la primera fila marcada a las demás marcadas (tecnología, potencia, horas…)">Copiar datos a las marcadas</button>' +
     '<button class="btn okb big" id="ocdSubir"' + (pend.length ? '' : ' disabled') + '>' + ic('up') + 'Subir a sistema (' + pend.filter(r => !r.no).length + ')</button><button class="btn" id="ocdCe">Cerrar</button></div>' +
     '<p class="hint">Se guarda solo en este computador mientras digitas. Al subir se usan los nombres de las listas tal como están en la plataforma. Las fotos de más de 2 MB se achican (conservan el GPS).</p></div>');
@@ -4854,7 +4935,7 @@ async function cgMenu() {
 const LA_CG = leerAmarre;
 leerAmarre = async function (f) {
   const r = await LA_CG.apply(this, arguments);
-  try { if (CG.h && !hayCarpeta()) { const o = cgOrdenesSinFotos(); if (o.length) cgBuscarYCargar(o); } } catch (e) { }
+  try { if (CG.h) { const o = cgOrdenesSinFotos(); if (o.length) cgBuscarYCargar(o); } } catch (e) { }
   return r;
 };
 (async function () {
@@ -5827,6 +5908,450 @@ function verFaltantes() {
     b.innerHTML = '<span style="font-size:15px;line-height:1">🗺</span><span class="lbl">Red</span>';
     b.onclick = abrir; ref.parentNode.insertBefore(b, ref);
   }
+})();
+
+</script>
+<script>
+// =====================================================================
+// CARPETA GENERAL · BÚSQUEDA DIRECTA (no recorre carpeta por carpeta)
+// Va derecho a  <carpeta general> / AÑO / MES / DÍA / TÉCNICO / <orden>_<trafo>_…
+// con la fecha de programación y el técnico de la orden (del amarre, o los que escriba César).
+// Solo lee. Si no la encuentra ahí, mira los días vecinos y los otros técnicos de ese día,
+// y solo si César lo pide busca en toda la carpeta (lo lento de antes).
+// =====================================================================
+(function () {
+  if (typeof CG === 'undefined' || typeof cgBuscarYCargar !== 'function') return;
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const FK = 'vcrFechaProg';   // fechas que escribió César, por orden
+  const fechasG = () => { try { return JSON.parse(localStorage.getItem(FK) || '{}'); } catch (e) { return {}; } };
+  const guardaF = (o, f) => { const m = fechasG(); m[o] = f; try { localStorage.setItem(FK, JSON.stringify(m)); } catch (e) { } };
+  // "30/11/2026", "30-11-2026 08:00", "2026-11-30" → {a,m,d}
+  function leeFecha(s) {
+    s = String(s || '').trim(); let m;
+    if ((m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))) return { a: +m[1], m: +m[2], d: +m[3] };
+    if ((m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/))) return { a: +m[3] < 100 ? 2000 + +m[3] : +m[3], m: +m[2], d: +m[1] };
+    return null;
+  }
+  const iso = f => f ? f.a + '-' + String(f.m).padStart(2, '0') + '-' + String(f.d).padStart(2, '0') : '';
+  const dmy = f => f ? String(f.d).padStart(2, '0') + '/' + String(f.m).padStart(2, '0') + '/' + f.a : '';
+  const tecLimpio = t => String(t || '').replace(/^\s*\d+\s*-\s*/, '').trim();
+  const fechaDe = o => { const x = (S.ordenes || {})[o] || {}; return leeFecha(fechasG()[o]) || leeFecha(x.fecha); };
+
+  async function hijos(h) { const l = []; try { for await (const [n, e] of h.entries()) if (e.kind === 'directory' && !/^\./.test(n)) l.push([n, e]); } catch (e) { } return l; }
+  const esAno = (n, a) => norm(n) === String(a);
+  const esMes = (n, m) => { const x = norm(n), nom = MESES[m - 1]; return x === nom || x === nom.slice(0, 3) || x === String(m) || x === String(m).padStart(2, '0') || new RegExp('(^| )0?' + m + ' ' + nom + '|' + nom + '( |$)').test(x) && !MESES.some((o, i) => i !== m - 1 && x.includes(o)); };
+  const esDia = (n, d) => { const x = norm(n); return x === String(d) || x === String(d).padStart(2, '0') || new RegExp('^0?' + d + '( |$)').test(x); };
+  const esOrden = (n, o) => new RegExp('^(?:ot|orden|ord)?[\\s_-]*0*' + o + '(?:\\D|$)', 'i').test(n);
+  function puntajeTec(carpeta, tecnico) {
+    const a = norm(carpeta).split(' ').filter(w => w.length > 1), b = new Set(norm(tecLimpio(tecnico)).split(' ').filter(w => w.length > 1));
+    if (!a.length || !b.size) return 0;
+    const n = a.filter(w => b.has(w)).length;
+    return n === a.length ? 10 + n : n >= 2 ? n : 0;
+  }
+  // la carpeta del AÑO: la general puede ser «VINCULO CLIENTE TRANSFORMADOR», «EVIDENCIAS…», el año o el mes mismo
+  async function carpetaAno(a) {
+    const raiz = CG.h; if (!raiz) return null;
+    if (esAno(raiz.name, a)) return { h: raiz, p: [] };
+    const memo = await cgGet('anoP' + a);
+    if (memo) { const h = await cgResolver(memo); if (h) return { h, p: memo }; }
+    let cola = [[raiz, []]];
+    for (let prof = 0; prof < 3 && cola.length; prof++) {
+      const sig = [];
+      for (const [h, p] of cola) for (const [n, e] of await hijos(h)) {
+        if (esAno(n, a)) { await cgPut('anoP' + a, p.concat(n)); return { h: e, p: p.concat(n) }; }
+        if (prof < 2 && /vinculo|evidencia|cliente|transformador|foto/i.test(norm(n))) sig.push([e, p.concat(n)]);
+      }
+      cola = sig;
+    }
+    return null;
+  }
+  async function carpetaDia(f) {
+    let base;
+    if (CG.h && esMes(CG.h.name, f.m)) base = { h: CG.h, p: [] };          // conectó directamente el mes
+    else {
+      const an = await carpetaAno(f.a); if (!an) return { error: 'no encontré la carpeta del año ' + f.a };
+      const mes = (await hijos(an.h)).find(([n]) => esMes(n, f.m));
+      if (!mes) return { error: 'no encontré ' + MESES[f.m - 1] + ' dentro de ' + an.p.concat([]).join(' / ') };
+      base = { h: mes[1], p: an.p.concat(mes[0]) };
+    }
+    return { mes: base, dias: await hijos(base.h) };
+  }
+  async function enDia(dia, p, o, tecnico, soloTec) {
+    const tecs = (await hijos(dia)).map(([n, e]) => ({ n, e, s: puntajeTec(n, tecnico) })).sort((x, y) => y.s - x.s);
+    const orden = soloTec ? tecs.filter(t => t.s > 0) : tecs;
+    for (const t of orden) {
+      const subs = await hijos(t.e);
+      const hit = subs.find(([n]) => esOrden(n, o));
+      if (hit) return { h: hit[1], n: hit[0], p: p.concat(t.n, hit[0]), tec: t.n, padre: t.e, padreN: t.n };
+    }
+    // el técnico dejó las fotos sueltas en su carpeta del día, sin carpeta de la orden
+    for (const t of tecs.filter(t => t.s > 0)) { const sx = await sueltas(t.e, o, t.n); if (sx.length) return { h: null, n: o + '_' + t.n, p: p.concat(t.n), tec: t.n, padre: t.e, padreN: t.n, soloSueltas: sx }; }
+    // a veces la carpeta de la orden queda suelta en el día (sin carpeta del técnico)
+    if (!soloTec) { const suelta = (await hijos(dia)).find(([n]) => esOrden(n, o)); if (suelta) return { h: suelta[1], n: suelta[0], p: p.concat(suelta[0]), padre: dia, padreN: p[p.length - 1] }; }
+    return null;
+  }
+  // números que identifican la orden en el nombre de una foto: orden internas/externas de sus clientes, trafo y la orden
+  function idsOrden(o) {
+    const ids = new Set(), x = (S.ordenes || {})[o] || {};
+    (S.rows || []).filter(r => String(r.orden) === String(o)).forEach(r => [r.oi, r.oe].forEach(v => { v = String(v || '').replace(/\D/g, '').replace(/^0+/, ''); if (v.length >= 3) ids.add(v); }));
+    const tr = String(x.trafo || '').replace(/\D/g, '').replace(/^0+/, ''); if (tr.length >= 3) ids.add(tr);
+    if (String(o).length >= 4) ids.add(String(+o));
+    return ids;
+  }
+  const IMG = /\.(jpe?g|png|heic|heif|webp)$/i;
+  // fotos SUELTAS (directas, sin subcarpeta) de la carpeta del técnico que son de esta orden: por número de cliente, trafo u orden
+  async function sueltas(h, o, nomPadre) {
+    const ids = idsOrden(o), out = []; if (!h || !ids.size) return out;
+    const reO = new RegExp('orden[\\s_-]*0*' + o + '(?:\\D|$)', 'i');
+    try {
+      for await (const [n, e] of h.entries()) {
+        if (e.kind !== 'file' || !IMG.test(n)) continue;
+        const resto = n.replace(/\.[^.]+$/, '').replace(/^\D*\d{8}[_-]?\d{6,9}/, '');
+        const nums = (resto.match(/\d{3,}/g) || []).map(v => v.replace(/^0+/, ''));
+        if (nums.some(v => ids.has(v)) || reO.test(resto)) { try { out.push({ file: await e.getFile(), path: '', name: n }); } catch (er) { } }
+      }
+    } catch (er) { }
+    return out;
+  }
+  // búsqueda directa: día exacto + técnico → mismo día otros técnicos → días vecinos (±3)
+  async function cgDirecta(o, f, tecnico) {
+    const D = await carpetaDia(f); if (D.error) return { error: D.error };
+    const ruta = D.mes.p, dias = D.dias;
+    const dia0 = dias.find(([n]) => esDia(n, f.d));
+    const intento = [];
+    if (dia0) {
+      if (tecnico) { const r = await enDia(dia0[1], ruta.concat(dia0[0]), o, tecnico, true); if (r) return r; }
+      const r2 = await enDia(dia0[1], ruta.concat(dia0[0]), o, tecnico, false); if (r2) return r2;
+      intento.push(dia0[0]);
+    }
+    for (const k of [1, -1, 2, -2, 3, -3]) {
+      const dd = f.d + k, d = dias.find(([n]) => esDia(n, dd)); if (!d) continue;
+      const r = await enDia(d[1], ruta.concat(d[0]), o, tecnico, false); if (r) return r;
+    }
+    return { error: 'no está en ' + ruta.concat(dia0 ? dia0[0] : String(f.d)).join(' / ') + (tecnico ? ' (' + tecLimpio(tecnico) + ')' : '') + ' ni en los días vecinos' };
+  }
+
+  function pedirFecha(o, alListo) {
+    const x = (S.ordenes || {})[o] || {}, f = fechaDe(o);
+    modal('<h2>' + ic('folder') + ' Fotos de la orden ' + esc(o) + '</h2>' +
+      '<p>Dame la <b>fecha de programación</b> y voy directo a la carpeta: <i>año / mes / día / técnico / orden</i>.</p>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0"><label>Fecha de programación<input id="cfF" type="date" value="' + iso(f) + '" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px"></label>' +
+      '<label>Técnico<input id="cfT" value="' + esc(tecLimpio(x.tecnico)) + '" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px"></label></div>' +
+      '<div class="acts"><button class="btn okb" id="cfGo">Buscar fotos</button><button class="btn" id="cfCe">Cancelar</button></div>');
+    const go = () => {
+      const fv = leeFecha(document.getElementById('cfF').value); if (!fv) { document.getElementById('cfF').focus(); return; }
+      const tv = document.getElementById('cfT').value.trim(); guardaF(o, iso(fv)); if (tv && S.ordenes[o]) S.ordenes[o].tecnicoCarpeta = tv;
+      cerrarModal(); alListo();
+    };
+    document.getElementById('cfGo').onclick = go; document.getElementById('cfCe').onclick = cerrarModal;
+    document.getElementById('cfF').onkeydown = e => { if (e.key === 'Enter') go(); };
+  }
+  function ofrecerTodo(o, motivo) {
+    modal('<h2>' + ic('folder') + ' No encontré la orden ' + esc(o) + '</h2><p>Busqué directo y ' + esc(motivo) + '.</p>' +
+      '<p class="hint">Revisa la fecha de programación o el técnico. También puedo buscar en toda la carpeta general (es lo lento de antes) o la buscas tú con <b>Carpeta</b>.</p>' +
+      '<div class="acts"><button class="btn okb" id="cxF">Cambiar fecha / técnico</button><button class="btn" id="cxT">Buscar en toda la carpeta</button><button class="btn" id="cxC">Cerrar</button></div>');
+    document.getElementById('cxF').onclick = () => { cerrarModal(); pedirFecha(o, () => cgBuscarYCargar([o])); };
+    document.getElementById('cxT').onclick = () => { cerrarModal(); VIEJO([o]); };
+    document.getElementById('cxC').onclick = cerrarModal;
+  }
+
+  const VIEJO = cgBuscarYCargar;
+  cgBuscarYCargar = async function (ordenes, elegir) {
+    if (!CG.h) { cgMenu(); return; }
+    if (!(await cgPermiso(true))) { cgPintar(); toast('Toca "Carpeta general" para dar permiso de lectura y buscar las fotos.', 5000); return; }
+    for (const o of ordenes) {
+      const x = (S.ordenes || {})[o] || {}, f = fechaDe(o), tec = x.tecnicoCarpeta || x.tecnico || '';
+      if (!f) { pedirFecha(o, () => cgBuscarYCargar([o], elegir)); return; }
+      const t0 = performance.now(); cgEstado('Buscando la orden ' + o + ' (' + dmy(f) + ')…');
+      let r; try { r = await cgDirecta(o, f, tec); } catch (e) { r = { error: e.message }; }
+      if (r && (r.h || r.soloSueltas)) {
+        const l = r.h ? await cgLeerFotos(r.h, r.n) : [];
+        // + las fotos de esta orden que quedaron sueltas en la carpeta del técnico (fuera de la carpeta de la orden)
+        cgEstado('Buscando fotos sueltas de la orden ' + o + ' en ' + (r.padreN || 'la carpeta del técnico') + '…');
+        const sx = r.soloSueltas || (r.padre ? await sueltas(r.padre, o, r.padreN) : []);
+        const ya = new Set(l.map(z => z.file.name + '|' + z.file.size)); let nS = 0;
+        const carpO = r.h ? r.n : String(o) + '_SUELTAS';
+        sx.forEach(z => { if (ya.has(z.file.name + '|' + z.file.size)) return; ya.add(z.file.name + '|' + z.file.size); l.push({ file: z.file, path: carpO + '/' + z.file.name }); nS++; });
+        cgEstado('');
+        if (l.length) {
+          // reemplaza la carpeta de otra orden; si lo cargado es de otra orden del MISMO amarre, la suma
+          const sumar = S.fotos.length && !S.carpetaGlobal && [...(S.carpetaOrd || [])].some(x => x !== String(+o) && (S.ordenes || {})[x]);
+          const nom0 = S.carpetaNombre; await cargarFotos(l, !!sumar); S.carpetaNombre = sumar && nom0 ? nom0 + ' + ' + r.n : r.n; pintarBarra();
+          toast('Fotos de la orden ' + o + ': ' + (l.length - nS) + ' en la carpeta' + (nS ? ' + ' + nS + ' sueltas en ' + r.padreN : '') + ' · ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s · ' + r.p.join(' / '), 7000);
+        } else toast('La carpeta ' + r.p.join(' / ') + ' no tiene fotos.', 6000);
+        continue;
+      }
+      cgEstado('');
+      // ¿ya estaba en el índice viejo? (sin volver a indexar)
+      const ya = ((CG.idx && CG.idx.list) || []).filter(z => z.o === String(+o));
+      if (ya.length) { await VIEJO([o], elegir); continue; }
+      ofrecerTodo(o, r && r.error || 'no apareció');
+    }
+  };
+
+  // el menú de Carpeta general: además del número de orden, fecha de programación y técnico
+  const MENU = cgMenu;
+  cgMenu = async function () {
+    await MENU();
+    const q = document.getElementById('cgQ'); if (!q || !CG.h) return;
+    const o0 = () => q.value.replace(/\D/g, '');
+    const x = (S.ordenes || {})[o0()] || {};
+    const fila = document.createElement('div'); fila.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:-4px 0 10px';
+    const fA = leeFecha(x.fecha), fM = leeFecha(fechasG()[o0()]);
+    fila.innerHTML = '<div style="grid-column:1/-1;font-size:12.5px;color:var(--mut)">' + (fM ? '✍️ <b>Manual</b>: ' + dmy(fM) + (fA ? ' (la del amarre es ' + dmy(fA) + ')' : '') + ' · <a href="#" id="cgAuto">volver a automático</a>' : fA ? '⚙️ <b>Automático</b>: fecha de programación del amarre (' + dmy(fA) + '). Cámbiala para ir a la fija a otro día.' : 'Escribe la fecha de programación/asignación para ir a la fija.') + '</div>' +
+      '<label style="font-size:13px">Fecha de programación<input id="cgF" type="date" value="' + iso(fechaDe(o0())) + '" style="width:100%;font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px"></label>' +
+      '<label style="font-size:13px">Técnico<input id="cgT" value="' + esc(tecLimpio(x.tecnicoCarpeta || x.tecnico)) + '" style="width:100%;font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px"></label>';
+    q.parentNode.after(fila);
+    const au = document.getElementById('cgAuto'); if (au) au.onclick = e => { e.preventDefault(); const m = fechasG(); delete m[o0()]; try { localStorage.setItem(FK, JSON.stringify(m)); } catch (er) { } cerrarModal(); cgMenu(); };
+    q.oninput = () => { const y = (S.ordenes || {})[o0()] || {}; const f = fechaDe(o0()); if (f) document.getElementById('cgF').value = iso(f); if (y.tecnico) document.getElementById('cgT').value = tecLimpio(y.tecnicoCarpeta || y.tecnico); };
+    const go = () => {
+      const o = o0(); if (!o) { q.focus(); return; }
+      const f = leeFecha(document.getElementById('cgF').value), t = document.getElementById('cgT').value.trim();
+      const fAm = leeFecha(((S.ordenes || {})[o] || {}).fecha);
+      if (f && !(fAm && iso(fAm) === iso(f))) guardaF(o, iso(f));
+      if (t) { S.ordenes = S.ordenes || {}; if (S.ordenes[o]) S.ordenes[o].tecnicoCarpeta = t; else TEC_SUELTO[o] = t; }
+      cerrarModal(); cgBuscarYCargar([o]);
+    };
+    document.getElementById('cgGo').onclick = go; q.onkeydown = e => { if (e.key === 'Enter') go(); };
+    const p = document.querySelector('#mbody p'); if (p && /Conectada/.test(p.innerHTML)) p.insertAdjacentHTML('beforeend', '<br><small style="color:var(--mut)">Busca directo en <i>año / mes / día / técnico / orden</i> con la fecha de programación.</small>');
+  };
+  const TEC_SUELTO = {};
+  // si la orden no es del amarre cargado, usa el técnico que escribió
+  window.__cgTecSuelto = TEC_SUELTO;
+  const ORIG_DIRECTA = cgDirecta;
+  cgDirecta = async function (o, f, tecnico) { return ORIG_DIRECTA(o, f, tecnico || TEC_SUELTO[o] || ''); };
+  window.__cgDirecta = (o, f, t) => cgDirecta(o, leeFecha(f), t);   // para pruebas
+})();
+
+</script>
+<style id="kitOsc">/* ===== MODO OSCURO de las pantallas de revisión (html.dvOsc) ===== */
+html.dvOsc{color-scheme:dark;
+  --bench:#0E1116;--panel:#1A1F27;--line:#323A46;--line2:#272E38;--ink:#E8EDF3;--mut:#9AA6B5;
+  --ebg:#3A1A17;--dbg:#382A12;--okbg:#13301F;--adbg:#172742;--despbg:#16253A;--coordbg:#3A1A17;--auxbg:#352B0E;
+  --e:#FF7B6B;--d:#F0B04A;--ok:#4FD18B;--ad:#7AA7FF;--desp:#6FA6E8;--coord:#F07A6C;--aux:#E8C14A;
+  --lcd:#3B4A30;--lcdink:#DCEAC8}
+html.dvOsc body{background:var(--bench);color:var(--ink)}
+html.dvOsc #work,html.dvOsc main,html.dvOsc .work{background:var(--bench)}
+html.dvOsc #bar{background:var(--panel)!important;border-color:var(--line)!important}
+html.dvOsc .btn:not(.pri):not(.on):not(.carga){background:var(--panel);color:var(--ink);border-color:var(--line)}
+html.dvOsc .btn.carga,html.dvOsc .btn.pri{background:#E8EDF3;color:#0E1116;border-color:#E8EDF3}
+html.dvOsc input,html.dvOsc select,html.dvOsc textarea{background-color:#232A34;color:var(--ink);border-color:var(--line)}
+html.dvOsc input::placeholder,html.dvOsc textarea::placeholder{color:#7C8796}
+html.dvOsc .modal>div,html.dvOsc .modal .box,html.dvOsc .mbox,html.dvOsc #mbody{background:var(--panel);color:var(--ink)}
+html.dvOsc table th{background:#232A34;color:var(--ink)}
+html.dvOsc table td{border-color:var(--line)}
+html.dvOsc ::-webkit-scrollbar-thumb{background:#3A4350}
+html.dvOsc kbd{background:#2C333E!important;color:var(--ink)!important;border-color:var(--line)!important}
+
+html.dvOsc .cd.o{background:#232A34!important}
+html.dvOsc .btn:hover{background:var(--panel)!important}
+html.dvOsc .btn.ghost:hover{background:var(--panel)!important}
+html.dvOsc .cf.ro input{background:var(--panel)!important}
+html.dvOsc #bSync.pend{background:color-mix(in srgb,#fff3dc 14%,var(--panel))!important}
+html.dvOsc .ftog.fed{background:var(--panel)!important}
+html.dvOsc .ficha .edt>.fv,html.dvOsc .ficha .edt .fsub .fv{background:color-mix(in srgb,#fff1e0 14%,var(--panel))!important}
+html.dvOsc .ficha .edok>.fv{background:var(--panel)!important}
+html.dvOsc .edf input,html.dvOsc .edf select,html.dvOsc .edf textarea{background:var(--panel)!important}
+html.dvOsc .edf.cam input,html.dvOsc .edf.cam select,html.dvOsc .edf.cam textarea{background:var(--panel)!important}
+html.dvOsc .edlist{background:var(--panel)!important}
+html.dvOsc .btn.modo.on{background:var(--panel)!important}
+html.dvOsc .btn.modo.off{background:var(--panel)!important}
+html.dvOsc .tab.psub.on{background:color-mix(in srgb,#fef3c7 14%,var(--panel))!important}
+html.dvOsc .evtag button:hover{background:var(--panel)!important}
+html.dvOsc .ficha.editable .edcel:hover>.fv,html.dvOsc .ficha.editable .edclick:hover>.fv{background:color-mix(in srgb,#fff8e1 14%,var(--panel))!important}
+html.dvOsc .ficha.editable .edcel:focus-within>.fv{background:var(--panel)!important}
+html.dvOsc .fmas{background:var(--panel)!important}
+html.dvOsc .fmas .fmi:hover{background:color-mix(in srgb,#fff8e1 14%,var(--panel))!important}
+html.dvOsc .fmas .fmi.edt{background:color-mix(in srgb,#ffedd5 14%,var(--panel))!important}
+html.dvOsc .it .edb{background:color-mix(in srgb,#ffedd5 14%,var(--panel))!important}
+html.dvOsc .ficha>*{background:var(--panel)!important}
+html.dvOsc .fh{background:var(--panel)!important;border-bottom-color:var(--line)!important}
+html.dvOsc .fsub{background:#232A34!important}
+html.dvOsc .fs{background:var(--panel)!important}
+html.dvOsc .fsh{background:var(--panel)!important;border-bottom-color:var(--line)!important}
+html.dvOsc .fv[data-cp]:hover{background:var(--panel)!important}
+html.dvOsc .on.warn .fv{background:color-mix(in srgb,#fbe3b4 22%,var(--panel))!important}
+html.dvOsc .on.bad .fv{background:color-mix(in srgb,#f8d2cb 22%,var(--panel))!important}
+html.dvOsc .on.okc .fv{background:color-mix(in srgb,#cdebd9 22%,var(--panel))!important}
+html.dvOsc .on.blue .fv{background:color-mix(in srgb,#d5e2fa 22%,var(--panel))!important}
+html.dvOsc .on.neu .fv{background:#232A34!important}
+html.dvOsc .fs.warn .fv{background:color-mix(in srgb,#fff3dc 14%,var(--panel))!important}
+html.dvOsc .an1.o .fv{background:var(--panel)!important}
+html.dvOsc .obsf.has .fv{background:color-mix(in srgb,#fffbea 14%,var(--panel))!important}
+html.dvOsc .fextra{background:var(--panel)!important}
+html.dvOsc .tira img{background:#232A34!important}
+html.dvOsc .tira .tsep.adi{background:var(--panel)!important}
+html.dvOsc .zipcta{background:var(--panel)!important}
+html.dvOsc .ptile{background:var(--panel)!important}
+html.dvOsc .extra-f a{background:var(--panel)!important}
+html.dvOsc .an.o{background:var(--panel)!important}
+html.dvOsc .obs{background:var(--panel)!important}
+html.dvOsc textarea#just{background:var(--panel)!important}
+html.dvOsc textarea#just:focus{background:var(--panel)!important}
+html.dvOsc .dz{background:var(--panel)!important}
+html.dvOsc .mx{background:var(--panel)!important}
+html.dvOsc .mx:hover{background:#232A34!important}
+html.dvOsc table.t th{background:var(--panel)!important}
+html.dvOsc table.t td{border-bottom-color:var(--line)!important}
+html.dvOsc table.t tr.cl:hover td{background:var(--panel)!important}
+html.dvOsc .res div{background:var(--panel)!important}
+html.dvOsc table.t tr.e-tot td{background:var(--panel)!important}
+html.dvOsc .galeria img{background:#232A34!important}
+html.dvOsc .coddesc{background:var(--panel)!important}
+html.dvOsc #tpop{background:var(--panel)!important}
+html.dvOsc .tp-c{background:var(--panel)!important}
+html.dvOsc .tp-l button{background:var(--panel)!important}
+html.dvOsc #geoWrap iframe{background:var(--panel)!important}
+html.dvOsc .pasosbar{background:var(--panel)!important}
+html.dvOsc .pasosbar .vb i{background:#232A34!important}
+html.dvOsc .pasosbar .vb.on{background:var(--panel)!important}
+html.dvOsc .calsel .seg button.on{color:var(--ink)!important}
+html.dvOsc .calsel .seg button.on b{color:var(--ink)!important}
+html.dvOsc .it .pl.ok{background:color-mix(in srgb,#dcfce7 14%,var(--panel))!important}
+html.dvOsc .it .pl.er{background:color-mix(in srgb,#fee2e2 22%,var(--panel))!important}
+html.dvOsc .it .pl.pe{background:#232A34!important}
+html.dvOsc .plst{background:var(--panel)!important}
+html.dvOsc .plst.ok{background:color-mix(in srgb,#dcfce7 14%,var(--panel))!important}
+html.dvOsc .plst.er{background:color-mix(in srgb,#fee2e2 22%,var(--panel))!important}
+html.dvOsc .plst.pe{background:color-mix(in srgb,#fef3c7 14%,var(--panel))!important}
+html.dvOsc .plst button{background:var(--panel)!important}
+html.dvOsc .chip.tec{background:color-mix(in srgb,#fff4cc 14%,var(--panel))!important}
+html.dvOsc .evcard.falta{background:var(--panel)!important}
+html.dvOsc .btn.evc{background:var(--panel)!important}
+html.dvOsc #evQ{background:var(--panel)!important}
+html.dvOsc .nc{background:var(--panel)!important}
+html.dvOsc #ctlSup .kblo{background:var(--panel)!important}
+html.dvOsc #enerModal .recbox{background:color-mix(in srgb,#fde7e7 22%,var(--panel))!important}
+html.dvOsc #enerModal .recc{background:var(--panel)!important}
+html.dvOsc #enerModal .recc:hover{background:var(--panel)!important}
+html.dvOsc #enerModal .recok{background:var(--panel)!important}
+html.dvOsc if (/PENDIENTE/i.test(r.estado)) chips.push('<span class="chip bad">Inspección PENDIENTE</span>');
+  if (S.hayCal && r.calidad) chips.push('<span class="chip' + (r.calidad === 'TECNICA' ? ' tec' : '') + '" title="' + (r.calidad === 'TECNICA' ? 'Le toca revisarlo a supervisión' : 'Lo revisa calidad') + '">Calidad <b>' + (r.calidad === 'TECNICA' ? 'TÉCNICA' : 'INFORMACIÓN') + '</b></span>');
+  if (hayCarpeta() && r.porAlt && fs.length) chips.push('<span class="chip warn" title="Según el tipo de amarre las fotos debían ir con C-' + esc(r.clave) + '">Fotos nombradas con la orden ' + (r.esAD ? 'interna' : 'externa') + '</span>');
+  if (Object.keys(S.ordenes).length > 1) chips.push('<span class="chip">Orden <b>' + esc(r.orden) + '</b></span>');
+  // fotos
+  let fh,html.dvOsc nF;
+  if (r.esNE){border-color:var(--line)!important}
+html.dvOsc else if (hayCarpeta()){border-color:var(--line)!important}
+html.dvOsc else{border-color:var(--line)!important}
+html.dvOsc \n.hbox{background:var(--panel)!important}
+html.dvOsc \n.htab{border-color:var(--line)!important;background:var(--panel)!important}
+html.dvOsc .htab th,html.dvOsc .htab td{border-bottom-color:var(--line)!important}
+html.dvOsc .htab th{background:var(--panel)!important}
+html.dvOsc .hwarn{background:var(--panel)!important}
+html.dvOsc .hinfo{background:var(--panel)!important}
+html.dvOsc \n#ttAsk .ttc{background:var(--panel)!important}
+html.dvOsc \n#ttAsk .ttb{border-color:var(--line)!important;background:var(--panel)!important}
+html.dvOsc #ttAsk .ttb:hover{background:var(--panel)!important}
+html.dvOsc \ntextarea{background:var(--panel)!important}
+html.dvOsc \n.alert{background:var(--panel)!important}
+html.dvOsc \n.alert.info{background:var(--panel)!important}
+html.dvOsc \n\n.phbox,html.dvOsc .acobox{background:var(--panel)!important}
+html.dvOsc \n.phbox.drag{background:var(--panel)!important}
+html.dvOsc \n.chip{background:var(--panel)!important}
+html.dvOsc \n.bar{background:#232A34!important}
+html.dvOsc \n#tbl tbody tr:hover td{background:var(--panel)!important}
+html.dvOsc \ntr.done td{background:var(--panel)!important}
+html.dvOsc \ntr.sel td{background:#232A34!important}
+html.dvOsc \n.chk{background:var(--panel)!important}
+html.dvOsc \n.tag{background:var(--panel)!important}
+html.dvOsc \n.north{background:var(--panel)!important}
+html.dvOsc \n.okb{border-color:var(--line)!important}
+html.dvOsc \n.ocb i{background:var(--panel)!important;color:var(--ink)!important}
+html.dvOsc \n\n.fondos{background:var(--panel)!important}
+html.dvOsc \n.fondos .fcab{background:var(--panel)!important}
+html.dvOsc \n.fondos .flist button{border-bottom-color:var(--line)!important;background:var(--panel)!important}
+html.dvOsc \n.fondos .flist button.on{background:color-mix(in srgb,#e7f5ff 14%,var(--panel))!important}
+html.dvOsc \n.herr .hbus{background:var(--panel)!important}
+html.dvOsc \n.herr .hbus button{background:var(--panel)!important}
+html.dvOsc \n.herr .hbtn button{background:var(--panel)!important}
+html.dvOsc \n.medbox{background:var(--panel)!important}
+html.dvOsc \n.capas{background:var(--panel)!important}
+html.dvOsc \n.capas .ch{background:var(--panel)!important}
+html.dvOsc \n.sw.ed:hover{background:#232A34!important}
+html.dvOsc \n.amb{background:var(--panel)!important}
+html.dvOsc \n.enth select{background:var(--panel)!important}
+html.dvOsc \n.th{background:#232A34!important}
+html.dvOsc \n\n.fx{border-color:var(--line)!important}
+html.dvOsc \n.fx>div{background:var(--panel)!important}
+html.dvOsc \n.fx>div.bad{background:var(--panel)!important}
+html.dvOsc \nbutton.tx:hover{background:color-mix(in srgb,#ffe3e3 22%,var(--panel))!important}
+html.dvOsc );\n  const css = document.createElement('style');\n  css.textContent = '.ctxbox{border-color:var(--line)!important;background:var(--panel)!important}
+html.dvOsc .cgrid input{border-color:var(--line)!important}
+html.dvOsc ' +\n    '.movb{background:color-mix(in srgb,#fff0e6 14%,var(--panel))!important}
+html.dvOsc ' +\n    '.corr{background:var(--panel)!important}
+html.dvOsc .crow input{border-color:var(--line)!important}
+html.dvOsc .crow button,html.dvOsc .btnl{border-color:var(--line)!important;background:var(--panel)!important;color:var(--ink)!important}
+html.dvOsc .hprec{border-top-color:var(--line)!important}
+html.dvOsc .newb{background:color-mix(in srgb,#e7f5ff 14%,var(--panel))!important}
+html.dvOsc ' +\n    '.tipbox{background:var(--panel)!important}
+html.dvOsc .seg button{border-color:var(--line)!important;background:var(--panel)!important;color:var(--ink)!important}
+html.dvOsc ' +\n    '.adddlg{background:var(--panel)!important}
+html.dvOsc .adddlg input{border-color:var(--line)!important}
+html.dvOsc .adddlg .crow button{border-color:var(--line)!important;background:var(--panel)!important}
+html.dvOsc ' +
+    '.gpsban.mal{background:color-mix(in srgb,#fde7e7 22%,var(--panel))!important}
+html.dvOsc .gpsban.amb{background:color-mix(in srgb,#fef7e0 14%,var(--panel))!important}
+html.dvOsc .gpsban.ok{background:var(--panel)!important}
+html.dvOsc const css = document.createElement('style'); css.textContent = '.fsn{background:color-mix(in srgb,#fef7e0 14%,var(--panel))!important}
+html.dvOsc .fsn.cola{background:color-mix(in srgb,#e8f0fe 14%,var(--panel))!important}
+html.dvOsc .fsn.ok{background:var(--panel)!important}
+html.dvOsc .fsn.err{background:color-mix(in srgb,#fde7e7 22%,var(--panel))!important}
+html.dvOsc .faltauto{background:color-mix(in srgb,#fff4e6 14%,var(--panel))!important}
+html.dvOsc [style*="background:#fff"],html.dvOsc [style*="background: #fff"],html.dvOsc [style*="background:#FFF"],html.dvOsc [style*="background:white"],html.dvOsc [style*="background-color:#fff"],html.dvOsc [style*="background:#FEF7E0"],html.dvOsc [style*="background:#FDECEA"]{background:var(--panel)!important;color:var(--ink)!important}
+html.dvOsc [style*="color:#18222D"],html.dvOsc [style*="color:#000"],html.dvOsc [style*="color:#333"],html.dvOsc [style*="color:#222"]{color:var(--ink)!important}</style><script id="kitPortada">/* Modo claro / oscuro / sistema para las apps del trabajo (misma clave 'dvcr_apar' en todas).
+   Pone un botón discreto «Modo» en la barra de la app (o flotante abajo a la izquierda si no hay barra). */
+(function () {
+  if (window.__kitModo) return; window.__kitModo = 1;
+  const get = () => { try { return JSON.parse(localStorage.getItem('dvcr_apar') || '"sistema"'); } catch (e) { return 'sistema'; } };
+  if (!window.DV_APAR) {
+    window.DV_APAR = function (m) {
+      if (m) { try { localStorage.setItem('dvcr_apar', JSON.stringify(m)); } catch (e) { } } else m = get();
+      const q = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
+      const o = m === 'oscuro' || (m !== 'claro' && !!(q && q.matches));
+      document.documentElement.classList.toggle('dvOsc', o);
+      const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = o ? '#0E1116' : (t.dataset.claro || (t.dataset.claro = t.content));
+      return m;
+    };
+    try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => DV_APAR()); } catch (e) { }
+    window.addEventListener('storage', e => { if (e.key === 'dvcr_apar') DV_APAR(); });
+  }
+  DV_APAR();
+  const css = document.createElement('style');
+  css.textContent = '#kmB{display:inline-flex;align-items:center;gap:6px}#kmB.flot{position:fixed;left:12px;bottom:12px;z-index:3000;border:1px solid #d3dae2;background:#fff;color:#18222D;border-radius:99px;padding:8px 12px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:pointer}' +
+    'html.dvOsc #kmB.flot{background:#1A1F27;color:#E8EDF3;border-color:#323A46}' +
+    '#kmM{position:fixed;z-index:3001;background:#fff;color:#18222D;border:1px solid #d3dae2;border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.22);padding:6px;display:flex;flex-direction:column;min-width:170px;font:600 14px system-ui,sans-serif}' +
+    'html.dvOsc #kmM{background:#1A1F27;color:#E8EDF3;border-color:#323A46}' +
+    '#kmM button{border:0;background:none;color:inherit;text-align:left;padding:9px 12px;border-radius:8px;font:inherit;cursor:pointer}#kmM button:hover,#kmM button:focus-visible{background:rgba(127,127,127,.16);outline:none}#kmM button[aria-checked=true]::after{content:" ✓";float:right}' +
+    '#kmM small{padding:4px 12px 6px;color:#8D9DAF;font-weight:500;font-size:12px}';
+  document.head.appendChild(css);
+  const ICO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>';
+  function menu(b) {
+    let m = document.getElementById('kmM'); if (m) { m.remove(); return; }
+    m = document.createElement('div'); m.id = 'kmM'; m.setAttribute('role', 'menu');
+    const a = get();
+    m.innerHTML = '<small>Modo de la pantalla</small>' + [['claro', 'Claro'], ['oscuro', 'Oscuro'], ['sistema', 'Sistema (como Windows / el celular)']].map(x => '<button type="button" role="menuitemradio" aria-checked="' + (x[0] === a) + '" data-m="' + x[0] + '">' + x[1] + '</button>').join('');
+    document.body.appendChild(m);
+    const r = b.getBoundingClientRect();
+    m.style.left = Math.min(r.left, innerWidth - m.offsetWidth - 8) + 'px';
+    m.style.top = (r.bottom + 6 + m.offsetHeight > innerHeight ? r.top - m.offsetHeight - 6 : r.bottom + 6) + 'px';
+    m.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { DV_APAR(x.dataset.m); m.remove(); });
+    m.querySelector('[aria-checked=true]').focus();
+    const fuera = e => { if (!m.contains(e.target) && e.target !== b) { m.remove(); document.removeEventListener('pointerdown', fuera, true); } };
+    document.addEventListener('pointerdown', fuera, true);
+    m.addEventListener('keydown', e => { if (e.key === 'Escape') { m.remove(); b.focus(); } });
+  }
+  function poner() {
+    if (document.getElementById('kmB')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'kmB'; b.title = 'Modo claro / oscuro / sistema'; b.setAttribute('aria-haspopup', 'menu');
+    b.innerHTML = ICO + '<span>Modo</span>';
+    const bar = document.querySelector(window.KM_BARRA || '#bar');
+    if (bar) { b.className = 'btn'; bar.appendChild(b); } else { b.className = 'flot'; document.body.appendChild(b); }
+    b.onclick = () => menu(b);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poner); else poner();
+  window.KIT_MODO = { menu: () => menu(document.getElementById('kmB')) };
 })();
 </script>
 </body>
