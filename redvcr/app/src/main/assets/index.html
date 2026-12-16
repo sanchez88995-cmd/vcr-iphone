@@ -4514,9 +4514,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
   // ---------- columnas del amarre (se adivinan por el encabezado; se pueden cambiar)
   const COLS = [
-    ['ord', 'Orden', /ORDEN|^OT$|SOLICITUD|N.?\s*SERVICIO/],
+    ['oext', 'Orden externa (A8)', /ORDEN\s*EXTERNA/],
+    ['prod', 'Con producto (NO = A8)', /CON\s*PRODUCTO|TIENE\s*PRODUCTO/],
+    ['ord', 'Orden', /^(?!.*(TRAFO|PROG)).*(ORDEN|^OT$|SOLICITUD|N.?\s*SERVICIO)/],
     ['nom', 'Nombre', /NOMBRE|SUSCRIPTOR|CLIENTE|USUARIO|PROPIETARIO/],
     ['nodo', 'Nodo / poste', /NODO|POSTE|APOYO/],
+    ['dir', 'Dirección', /DIRECCION/],
     ['anom', 'Anomalía', /ANOMAL|IRREGULAR|COD.*ANOM/],
     ['desc', 'Tipo / descripción', /DESCRIP|TIPO|CARGA|LUMINARIA|CLASE|ELEMENTO/],
     ['pot', 'Potencia (W)', /POTENCIA|VATIO|WATT|^W$|\(W\)/],
@@ -4546,7 +4549,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // ---------- cruces
   function cruceA8(d, T, M) {
     const C = casasDe(d), usa = new Set(), out = [];
-    let rows = T.filas.map((f, i) => ({ i, ord: M.ord != null ? digitos(f[M.ord]) : '', nom: M.nom != null ? f[M.nom] : '', nodo: M.nodo != null ? f[M.nodo] : '', anom: M.anom != null ? f[M.anom] : '' }));
+    let rows = T.filas.map((f, i) => ({ i, ord: M.ord != null ? digitos(f[M.ord]) : '', nom: M.nom != null ? f[M.nom] : '', nodo: M.nodo != null ? f[M.nodo] : '', anom: M.anom != null ? f[M.anom] : '', dir: M.dir != null ? f[M.dir] : '', ext: M.ext != null ? f[M.ext] : '' }));
     if (M.anom != null && rows.some(r => /A\s*8/i.test(r.anom))) rows = rows.filter(r => /A\s*8/i.test(r.anom));
     rows = rows.filter(r => r.ord || r.nom);
     const fila = (r, c, est, cls, det) => {
@@ -4573,6 +4576,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     pend2.forEach(r => {   // 3) orden con un dígito distinto
       const c = r.ord.length >= 5 && C.find(c => !usa.has(c.p.id) && c.ord && lev(c.ord, r.ord) === 1);
       if (c) fila(r, c, 'ORDEN CON UN DÍGITO DISTINTO', 'av', (r.nom || '') + ': orden amarre ' + r.ord + ' · plano ' + c.ord);
+      else if (r.ext) fila(r, null, 'FALTA EL A8 EN EL PLANO', 'mal', 'Orden externa ' + (r.ord || '—') + (r.dir ? ' · ' + r.dir : '') + (r.nodo ? ' · nodo ' + r.nodo : '') + ': el amarre la trae sin producto (A8) y el técnico no la dibujó');
       else fila(r, null, 'NO ESTÁ EN EL DIAGRAMA', 'mal', 'Orden ' + (r.ord || '—') + ' · ' + (r.nom || 'sin nombre') + (r.nodo ? ' · nodo ' + r.nodo : '') + ': falta la casa A8 con su coordenada en el plano');
     });
     C.filter(c => !usa.has(c.p.id)).forEach(c => fila(null, c, 'EN EL DIAGRAMA · NO EN EL AMARRE', 'mal', c.p.n + (c.ord ? ' · orden ' + c.ord : '') + (c.nom ? ' · ' + c.nom : '') + ': clandestino dibujado que no aparece digitado'));
@@ -4595,13 +4599,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       const M = h.M; h.T.filas.forEach(f => {
         const g = k => M[k] != null ? String(f[M[k]] || '').trim() : '';
         const todo = norm(f.join(' '));
-        out.push({ hoja: h.n, ord: digitos(g('ord')), nom: g('nom'), nodo: g('nodo'), anom: g('anom'), desc: g('desc'), w: Math.round(parseFloat(g('pot').replace(',', '.')) || 0), q: parseInt(g('cant')) || 1, todo });
+        const prod = M.prod != null ? norm(g('prod')) : '', a8p = prod === 'NO', nom = /^0*$/.test(g('nom')) ? '' : g('nom');
+        out.push({ hoja: h.n, prod, a8p, oext: digitos(g('oext')), dir: g('dir'), ord: a8p ? digitos(g('oext')) : digitos(g('ord')), nom, nodo: g('nodo'), anom: g('anom'), desc: g('desc'), w: Math.round(parseFloat(g('pot').replace(',', '.')) || 0), q: parseInt(g('cant')) || 1, todo });
       });
     });
     return out;
   }
-  const esA8 = r => /\bA\s*-?\s*8\b/.test(norm(r.anom)) || (!r.anom && /\bA8\b/.test(r.todo) && !!(r.ord || r.nom));
-  const esOC = r => !esA8(r) && (r.desc ? RE_OC.test(norm(r.desc)) : /\bOC\b|OTRA\s*CARGA/.test(r.todo) || RE_LUM.test(r.todo));
+  const esA8 = r => r.prod ? r.a8p : /\bA\s*-?\s*8\b/.test(norm(r.anom)) || (!r.anom && /\bA8\b/.test(r.todo) && !!(r.ord || r.nom));
+  const esOC = r => !esA8(r) && (r.prod ? !!r.desc && RE_OC.test(norm(r.desc)) : r.desc ? RE_OC.test(norm(r.desc)) : /\bOC\b|OTRA\s*CARGA/.test(r.todo) || RE_LUM.test(r.todo));
 
   // cruce de otras cargas por nodo y por tipo
   function cruceOC(d, R) {
@@ -4634,14 +4639,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   }
   // A8: reutiliza el cruce por orden / nombre con las filas ya clasificadas
   function cruceA8b(d, R) {
-    const T = { filas: R.filter(esA8).map(r => [r.ord, r.nom, r.nodo, 'A8']) };
-    const res = cruceA8(d, T, { ord: 0, nom: 1, nodo: 2, anom: 3 });
+    const T = { filas: R.filter(esA8).map(r => [r.ord, r.nom, r.nodo, 'A8', r.dir, r.a8p ? 1 : '']) };
+    const res = cruceA8(d, T, { ord: 0, nom: 1, nodo: 2, anom: 3, dir: 4, ext: 5 });
     // datos que faltan en el plano
+    const conProd = R.some(r => r.prod);
     casasDe(d).forEach(c => {
-      const falta = [!c.ord && 'orden', !c.nom && 'nombre', !c.poste && 'poste al que se conecta'].filter(Boolean);
+      const falta = [!c.ord && (conProd ? 'orden externa' : 'orden'), !c.nom && !conProd && 'nombre', !c.poste && 'poste al que se conecta'].filter(Boolean);
       if (falta.length) res.out.push({ cls: 'av', est: 'A8 INCOMPLETO EN EL PLANO', det: c.p.n + ': falta ' + falta.join(', '), f: ['A8 INCOMPLETO EN EL PLANO', '', '', '', c.p.n, c.ord, c.nom, c.poste, +c.p.lat.toFixed(7), +c.p.lon.toFixed(7), UT().aGarmin(c.p.lat, c.p.lon)] });
     });
-    R.filter(esA8).forEach(r => { if (!r.ord || !r.nom) res.out.push({ cls: 'av', est: 'A8 INCOMPLETO EN EL AMARRE', det: (r.ord || r.nom || 'Fila') + ': falta ' + [!r.ord && 'orden', !r.nom && 'nombre'].filter(Boolean).join(' y '), f: ['A8 INCOMPLETO EN EL AMARRE', r.ord, r.nom, r.nodo, '', '', '', '', '', '', ''] }); });
+    R.filter(esA8).forEach(r => { if (r.a8p) { if (!r.ord) res.out.push({ cls: 'mal', est: 'A8 SIN ORDEN EXTERNA EN EL AMARRE', det: (r.dir || 'Fila') + (r.nodo ? ' · nodo ' + r.nodo : '') + ': con_producto NO pero sin orden externa', f: ['A8 SIN ORDEN EXTERNA EN EL AMARRE', '', '', r.nodo, '', '', '', '', '', '', ''] }); return; } if (!r.ord || !r.nom) res.out.push({ cls: 'av', est: 'A8 INCOMPLETO EN EL AMARRE', det: (r.ord || r.nom || 'Fila') + ': falta ' + [!r.ord && 'orden', !r.nom && 'nombre'].filter(Boolean).join(' y '), f: ['A8 INCOMPLETO EN EL AMARRE', r.ord, r.nom, r.nodo, '', '', '', '', '', '', ''] }); });
     return res;
   }
 
@@ -4701,7 +4707,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
           (sinT ? '<div class="cxAviso">' + sinT + ' punto(s) sin tipificar (TIPIFICACION vacía): ' + esc(F.filter(f => !f[4]).map(f => f[3]).slice(0, 6).join(', ')) + '</div>' : '') +
           '<div class="cxTblW"><table class="cxTbl"><thead><tr>' + CAB_CTRL.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + F.map(f => '<tr>' + f.map((v, i) => '<td' + (i === 3 ? ' class="b"' : '') + '>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
           '<div class="cxNota">Copia y pega en la hoja de control desde la columna INSPECTOR. La ALTURA y la FECHA salen del Garmin; los puntos puestos a mano llevan la fecha en que se agregaron.</div></div>' +
-          '<div class="dvGrupo" style="margin-top:8px"><button class="dvFila" data-ab><span class="fi">' + ic('red') + '</span><span class="ft"><b>Ver el plano</b><small>Abrirlo en Dibujar la red</small></span><span class="fc">' + ic('chev') + '</span></button></div>';
+          (window.DV_SOLO ? '' : '<div class="dvGrupo" style="margin-top:8px"><button class="dvFila" data-ab><span class="fi">' + ic('red') + '</span><span class="ft"><b>Ver el plano</b><small>Abrirlo en Dibujar la red</small></span><span class="fc">' + ic('chev') + '</span></button></div>');
       }
       if (d && R) {
         const OC = S.OC = cruceOC(d, R), A8 = S.A8 = cruceA8b(d, R), rv = U.revisarDiagrama(d).filter(r => !/^A8 SIN ORDEN|^CASA SIN POSTE/.test(r[0]));
@@ -4716,7 +4722,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
           '<div class="cxR cOk"><i></i><span><b>' + (S.ver === 'alertas' ? 'Sin alertas: el plano y el amarre coinciden' : 'Nada para mostrar') + '</b></span></div>') + '</div>' +
           '<button class="dvBtn pri" data-xl>' + ic('file') + 'Descargar el cruce en Excel</button>';
         if (S.hojas) h += '<details class="cxAj"><summary>Columnas del amarre (se detectan solas)</summary>' + S.hojas.map((hj, i) => '<div class="cxCols"><b class="cxHn">' + esc(hj.n) + ' · ' + hj.T.filas.length + ' filas</b>' + COLS.filter(c => c[0] !== 'lat' && c[0] !== 'lon').map(([k, n]) => '<div class="cxCol"><label>' + n + '</label><select data-h="' + i + '" data-col="' + k + '"><option value="">— no tiene —</option>' + hj.T.cab.map((c, j) => '<option value="' + j + '"' + (hj.M[k] === j ? ' selected' : '') + '>' + esc(c || ('Columna ' + (j + 1))) + '</option>').join('') + '</select></div>').join('') + '</div>').join('') + '</details>';
-      } else if (!d) h += '<div class="cxVacio">' + ic('cruce') + '<b>Sube el amarre y el plano</b><span>Se cruzan solos: las <b>otras cargas</b> digitadas (luminarias, cámaras, cajas PRONE…) contra las dibujadas en cada poste, y los <b>clandestinos A8</b> por orden y nombre. Si falta un dato sale una alerta.</span></div>';
+      } else if (!d) h += '<div class="cxVacio">' + ic('cruce') + '<b>Sube el amarre y el plano</b><span>Se cruzan solos: las <b>otras cargas</b> digitadas (luminarias, cámaras, cajas PRONE…) contra las dibujadas en cada poste, y los <b>clandestinos A8</b> (con producto «NO») por su orden externa, que tiene que estar en el plano. Si falta un A8 o un dato sale una alerta.</span></div>';
       B.innerHTML = h;
       const q = s => B.querySelector(s);
       q('#cxA').accept = '.xlsx,.xls,.csv,.txt'; q('#cxF').accept = '.json,.redvcr,application/json';
@@ -4857,7 +4863,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   const fila = (m, icono, t, d, extra) => '<button class="dvFila" data-m="' + m + '"' + (extra || '') + '><span class="fi">' + ic(icono) + '</span><span class="ft"><b>' + t + '</b><small>' + d + '</small></span><span class="fc">' + ic('chev') + '</span></button>';
   const ini = document.createElement('div'); ini.id = 'dvIni';
   const hoy = new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
-  const APP = window.DV_APP || '', TEC = APP !== 'sup', SUP = APP !== 'tec';
+  const APP = window.DV_APP || '', TEC = APP !== 'sup', SUP = APP !== 'tec', SOLO = APP === 'sup' && !!window.DV_SOLO;
   const calc = '<div class="dvSec">CÁLCULOS Y CONSULTAS</div><div class="dvGrupo">' +
     fila('kwh', 'kwh', 'Energía por recuperar', 'Corrientes medidas y factor de utilización') +
     fila('tc', 'tc', 'TC por transformador', 'Por kVA o por corriente · NTC 5019') +
@@ -4869,12 +4875,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     (APP === 'sup'
       ? '<button class="dvHero" data-m="cruce"><span class="hi">' + ic('cruce') + '</span><span class="ht"><small>SUPERVISIÓN TÉCNICA</small><b>Cruce y coordenadas</b><span>Amarre digitado contra el plano del técnico: otras cargas, A8 y coordenadas definitivas</span></span><span class="hc">' + ic('chev') + '</span></button>' +
         '<div class="dvSec">REVISIÓN</div><div class="dvGrupo">' + (window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') +
-        fila('red', 'red', 'Ver y corregir planos', 'Abrir el plano del técnico en el mapa') + fila('trf', 'list', 'Mis trafos', 'Planos guardados en este equipo') + '</div>' + calc
+        (SOLO ? '' : fila('red', 'red', 'Ver y corregir planos', 'Abrir el plano del técnico en el mapa') + fila('trf', 'list', 'Mis trafos', 'Planos guardados en este equipo')) + '</div>' + (SOLO ? '' : calc)
       : '<button class="dvHero" data-m="red"><span class="hi">' + ic('red') + '</span><span class="ht"><small>LEVANTAMIENTO EN TERRENO</small><b>Dibujar la red</b><span>Puntos del Garmin, red MT · BT · alumbrado, circuitos, luminarias y plano a escala</span></span><span class="hc">' + ic('chev') + '</span></button>' +
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? 'Supervisor' : '') + ' · versión 6.0<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 6.1<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
@@ -4911,6 +4917,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   let ACT = '';
   function inicio() { document.querySelectorAll('.dvMod.on').forEach(m => m.classList.remove('on')); ini.classList.remove('off'); ACT = ''; document.dispatchEvent(new Event('dvinicio')); }
   function abrir(m) {
+    if (SOLO && !/^(cruce|geo|cfg)$/.test(m)) { inicio(); return; }
     ACT = m;
     if (m === 'red' || m === 'trf') { ini.classList.add('off'); try { window.dispatchEvent(new Event('resize')); } catch (e) { } if (m === 'trf') { ACT = 'red'; const b = document.getElementById('bTraf'); if (b) setTimeout(() => b.click(), 60); } return; }
     const el = MODS[m](); ini.classList.add('off'); el.classList.add('on'); el.scrollTop = 0;
@@ -5134,12 +5141,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     if (atrasRed && atrasRed()) return true;
     inicio(); return true;
   };
-  if (recibir) window.RV_recibir = function () { abrir('red'); return recibir.apply(this, arguments); };
+  if (recibir && !SOLO) window.RV_recibir = function () { abrir('red'); return recibir.apply(this, arguments); };
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && ACT && ACT !== 'red') inicio();
     if (ACT === 'geo' && (e.key === 'k' || e.key === 'K') && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) { try { const g = document.getElementById('geoFr').contentWindow.GEO_catastro; if (g) g.poner(!g.estado()); } catch (x) { } }
   });
-  if (location.hash === '#red') abrir('red');
+  if (location.hash === '#red' && !SOLO) abrir('red');
   window.DV_DATOS = { TC_TRAFO, NTC, TABLA, tcNTC };
 })();
 </script>
@@ -5248,7 +5255,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
   // ---------- portada ----------
   const movil = () => innerWidth < 760 || innerWidth < innerHeight * 1.08;
-  let P, temaId = LS.get('kit_tema', DV && movil() ? 'clasico' : '01');
+  const SOLO = DV && window.DV_SOLO, PERM = /^dv:(cruce|geo|cfg|inicio|perfil|mas)$/;
+  let P, temaId = LS.get('kit_tema', DV && (movil() || SOLO) ? 'clasico' : '01');
   if (!TEMAS.some(t => t.id === temaId) && !(DV && temaId === 'clasico')) temaId = '01';
   const fechaTxt = () => {
     let d = new Date(); const fd = $('#fDia');
@@ -5266,6 +5274,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         const a = b.dataset.accion;
         if (DV && a.startsWith('dv:')) {
           const m = a.slice(3);
+          if (SOLO && !PERM.test(a)) return toast('Esta versión solo tiene Cruce y coordenadas y Georreferenciación', 2800);
           if (m === 'inicio') return pintar();
           if (m === 'mas') return dlgHerr();
           if (m === 'geo' && !window.DV_GEO_B64) { cerrar(); return dvAbrir('trf'); }
@@ -5291,6 +5300,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       const s = b.querySelector('.txt'); if (s) s.textContent = cm[a];
       b.setAttribute('aria-label', cm[a]);
     }));
+    // versión solo cruce: se esconden los accesos que no tiene
+    if (SOLO) P.querySelectorAll('[data-accion^="dv:"]').forEach(b => { if (!PERM.test(b.dataset.accion)) { b.style.visibility = 'hidden'; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); b.inert = true; } });
     // anillo de progreso dinámico (Jade)
     P.querySelectorAll('img.ring').forEach(im => { const d = document.createElement('div'); d.className = 'piece kitRing'; d.style.cssText = im.style.cssText; im.replaceWith(d); anillo(d); });
     P.querySelectorAll('.kmRing').forEach(anillo);
