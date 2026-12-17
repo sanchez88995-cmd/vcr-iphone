@@ -1874,7 +1874,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   const nodoIleg = (n, k) => { const t = String(n || '').trim(); if (k && !['BT', 'MT', 'SIN', ''].includes(k)) return t; const m = t.match(/^([1-9]\d{0,2})$/); return m && +m[1] >= 1 && +m[1] <= 500 ? +m[1] + '_ILEGIBLE' : t; };
   // circuitos: en redes subterráneas cada circuito tiene color, nombre y nota (ej. 3F-1N CALIBRE 4/0 COBRE); en aéreas se dibujan en paralelo
   const esSub = t => t === 'BTS' || t === 'MTS';
-  const CCOL = [['#D7261E', 'Rojo'], ['#1F5FD1', 'Azul'], ['#1E9E4A', 'Verde'], ['#F08C00', 'Naranja'], ['#7B3FC4', 'Morado'], ['#8B5A2B', 'Café'], ['#D6338A', 'Magenta'], ['#0B9AAE', 'Cian'], ['#5B6770', 'Gris'], ['#C9A400', 'Amarillo']];
+  const CCOL = [['#000000', 'Negro'], ['#D7261E', 'Rojo'], ['#1F5FD1', 'Azul'], ['#1E9E4A', 'Verde'], ['#F08C00', 'Naranja'], ['#7B3FC4', 'Morado'], ['#8B5A2B', 'Café'], ['#D6338A', 'Magenta'], ['#0B9AAE', 'Cian'], ['#5B6770', 'Gris'], ['#C9A400', 'Amarillo']];
   const cirDe = id => (ST.circ || []).find(c => c.id === id);
   const parDe = s => s.a < s.b ? s.a + '|' + s.b : s.b + '|' + s.a;
   // otras cargas (las del revisor). Las luminarias usan la convención estándar + nota.
@@ -5016,7 +5016,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 6.4<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 6.5<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
