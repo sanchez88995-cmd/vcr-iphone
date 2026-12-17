@@ -691,9 +691,9 @@ header .volver{background:var(--bad);border-color:var(--bad)}
 .redsvg [data-p],.redsvg [data-s],.redsvg [data-c],.redsvg [data-mf]{pointer-events:auto;cursor:pointer}
 .redsvg [data-n]{pointer-events:auto;cursor:pointer}body[data-modo="mover"] .redsvg [data-n],body[data-modo="mover"] .redsvg [data-p]{cursor:move}body[data-modo="nota"] #map{cursor:crosshair}
 #hoja textarea{width:100%;font:600 15px inherit;padding:9px 10px;border:1px solid #C3CFDA;border-radius:10px;resize:vertical;text-transform:uppercase}
-body.cel .tb-row button{font-size:11px}body.cel .tb-row button.mini{flex:0 0 40px}
+body.cel .tb-row{gap:1px}body.cel .tb-row button{font-size:10px;letter-spacing:-.2px;padding:3px 0}body.cel .tb-row button.mini{flex:0 0 32px}body.cel .tb-row .sep{margin:8px 1px}.tb-row b{font-weight:inherit}.tb-row .lgC{display:none}body.cel .tb-row .lgC{display:inline}body.cel .tb-row .lgL{display:none}
 .redsvg [data-c]{cursor:grab}.redsvg [data-mf]{cursor:move}
-body[data-modo="dibujar"] #map,body[data-modo="punto"] #map,body[data-modo="casa"] #map{cursor:crosshair}
+body[data-modo="dibujar"] #map,body[data-modo="punto"] #map,body[data-modo="casa"] #map,body[data-modo="lum"] #map{cursor:crosshair}
 #cnt{position:absolute;left:10px;top:10px;z-index:500;background:rgba(14,36,56,.9);color:#fff;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:9px;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 #vacio{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:500;background:#fff;border:1px solid var(--bd);border-radius:18px;padding:22px 20px;width:min(88vw,360px);text-align:center;box-shadow:0 14px 40px rgba(14,36,56,.18)}
 #vacio .ico{width:52px;height:52px;border-radius:14px;background:#EEF3F8;color:var(--az);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
@@ -1218,7 +1218,7 @@ body.cel #chipCat{top:calc(var(--top) + 96px)!important;left:8px!important;right
 .cxR{display:flex;gap:10px;padding:10px 14px;border-bottom:.5px solid var(--sep);align-items:flex-start}
 .cxR:last-child{border-bottom:0}
 .cxR i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;background:#C7C7CC}
-.cxR.cOk i{background:#34C759}.cxR.cAv i{background:#FF9F0A}.cxR.cMal i{background:#FF3B30}
+.cxR.cOk i{background:#34C759}.cxR.cNf i{background:#AEAEB2}.cxR.cNf{opacity:.8}.cxR.cAv i{background:#FF9F0A}.cxR.cMal i{background:#FF3B30}
 .cxR span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .cxR b{font-size:13px;font-weight:700;letter-spacing:.01em}
 .cxR em{font-style:normal;font-size:14px;color:var(--tx);word-break:break-word}
@@ -1282,6 +1282,7 @@ html.dvOsc .dvSeg button.on svg{color:#fff}
 .dvKit button{display:flex;align-items:center;gap:10px;border:1px solid var(--sep);border-radius:12px;background:var(--card);color:var(--tx);padding:11px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
 .dvKit button i{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 .dvKit button[aria-checked=true]{box-shadow:0 0 0 2px var(--ac) inset;border-color:var(--ac)}
+.cxLimp{display:flex;justify-content:flex-end;margin:-4px 0 6px}.cxLimp .dvBtn{min-height:36px;padding:6px 14px}
 </style><style id="dvosc">/* ===== MODO OSCURO (html.dvOsc) · se pone encima de cualquier tema de color ===== */
 html.dvOsc{color-scheme:dark;
   --tx:#F2F2F7;--tx2:#D1D1D6;--mu:#9A9AA1;--sep:rgba(84,84,88,.55);--fill:rgba(118,118,128,.24);--fill2:rgba(118,118,128,.36);
@@ -1373,8 +1374,9 @@ html.dvOsc #dvGeo iframe{background:#000}
     <div class="tb-row">
       <button data-modo="ver" title="Seleccionar"><span data-ic="pointer"></span>Ver</button>
       <button data-modo="dibujar" title="Dibujar red"><span data-ic="route"></span>Red</button>
-      <button data-modo="punto" title="Agregar coordenada: poste, trafo, gabinete, A8…"><span data-ic="target"></span>Coordenada</button>
+      <button data-modo="punto" title="Agregar coordenada: poste, trafo, gabinete, A8…"><span data-ic="target"></span><b class="lgL">Coordenada</b><b class="lgC">Punto</b></button>
       <button data-modo="casa" title="Casa / clandestino A8"><span data-ic="home"></span>Casa</button>
+      <button data-modo="lum" title="Luminaria en fachada o en la red (no es coordenada)"><span data-ic="bulb"></span><b class="lgL">Luminaria</b><b class="lgC">Lámpara</b></button>
       <button data-modo="nota" title="Poner una nota en el mapa"><span data-ic="note"></span>Notas</button>
       <button data-modo="mover" title="Mover postes y notas (arrastrar)"><span data-ic="move"></span>Mover</button>
       <span class="sep"></span>
@@ -1847,12 +1849,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // ===================================================================
   const KIND = {
     TRAFO: { n: 'Transformador' }, MT: { n: 'Poste primario (MT)' }, BT: { n: 'Poste secundario (BT)' },
-    CAJA: { n: 'Caja / cámara' }, EMP: { n: 'Derivación' }, GAB: { n: 'Tablero / gabinete' }, SIN: { n: 'Sin tipificar' }, A8: { n: 'Clandestino (A8)' }, CLI: { n: 'Cliente' }, PV: { n: 'Poda verde (PV)' }
+    CAJA: { n: 'Caja / cámara' }, EMP: { n: 'Derivación' }, GAB: { n: 'Tablero / gabinete' }, SIN: { n: 'Sin tipificar' }, A8: { n: 'Clandestino (A8)' }, CLI: { n: 'Cliente' }, PV: { n: 'Poda verde (PV)' }, LF: { n: 'Luminaria en fachada / red' }
   };
   const KPOSTE = ['TRAFO', 'MT', 'BT', 'CAJA', 'GAB', 'SIN'];
   const esCasa = k => k === 'A8' || k === 'CLI';
   const esPV = k => k === 'PV';
-  const noPoste = k => esCasa(k) || esPV(k);
+  const esLF = k => k === 'LF';   // luminaria suelta: en la pared de una fachada o a mitad de la red. No es coordenada.
+  const noPoste = k => esCasa(k) || esPV(k) || esLF(k);
   const TIPOS = {
     BTT: { n: 'BT trenzada (preensamblada)', c: 'BT trenzada' },
     BTA: { n: 'BT abierta', c: 'BT abierta' },
@@ -1867,6 +1870,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // notas rápidas del poste (las rojas salen en rojo en pantalla y en el plano)
   const NOTAS_RAP = [{ t: 'POSTE DESPOLOMADO' }, { t: 'LUMINARIA 24 H', r: 1 }, { t: 'POSTE EN MAL ESTADO' }, { t: 'LUMINARIA APAGADA' }, { t: 'SIN PLACA' }, { t: 'RETENIDA' }, { t: 'ACOMETIDA FRAUDULENTA', r: 1 }];
   const esRed = t => TRED.includes(t);
+  // al escribir el número de un poste: 1 a 500 es un ilegible (30 → 30_ILEGIBLE)
+  const nodoIleg = (n, k) => { const t = String(n || '').trim(); if (k && !['BT', 'MT', 'SIN', ''].includes(k)) return t; const m = t.match(/^([1-9]\d{0,2})$/); return m && +m[1] >= 1 && +m[1] <= 500 ? +m[1] + '_ILEGIBLE' : t; };
   // circuitos: en redes subterráneas cada circuito tiene color, nombre y nota (ej. 3F-1N CALIBRE 4/0 COBRE); en aéreas se dibujan en paralelo
   const esSub = t => t === 'BTS' || t === 'MTS';
   const CCOL = [['#D7261E', 'Rojo'], ['#1F5FD1', 'Azul'], ['#1E9E4A', 'Verde'], ['#F08C00', 'Naranja'], ['#7B3FC4', 'Morado'], ['#8B5A2B', 'Café'], ['#D6338A', 'Magenta'], ['#0B9AAE', 'Cian'], ['#5B6770', 'Gris'], ['#C9A400', 'Amarillo']];
@@ -1903,6 +1908,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   function symPunto(k, x, y, u, extra) {
     extra = extra || '';
     if (k === 'EMP') return '<circle cx="' + f2(x) + '" cy="' + f2(y) + '" r="' + f2(0.6 * u) + '" fill="#000"' + extra + '/>';   // derivación en la mitad del tramo
+    // luminaria en fachada: soporte en la pared (raya gruesa), brazo y la luminaria (cruz con punto). Gira con p.rot.
+    if (k === 'LF') { const sw = f2(0.25 * u), w = x - 1.7 * u; return '<line x1="' + f2(w) + '" y1="' + f2(y - 1.1 * u) + '" x2="' + f2(w) + '" y2="' + f2(y + 1.1 * u) + '" stroke="#000" stroke-width="' + f2(0.55 * u) + '"/><line x1="' + f2(w) + '" y1="' + f2(y) + '" x2="' + f2(x) + '" y2="' + f2(y) + '" stroke="#000" stroke-width="' + sw + '"/><line x1="' + f2(x) + '" y1="' + f2(y) + '" x2="' + f2(x + 1.2 * u) + '" y2="' + f2(y) + '" stroke="#000" stroke-width="' + sw + '"/><line x1="' + f2(x) + '" y1="' + f2(y - 1.2 * u) + '" x2="' + f2(x) + '" y2="' + f2(y + 1.2 * u) + '" stroke="#000" stroke-width="' + sw + '"/><circle cx="' + f2(x) + '" cy="' + f2(y) + '" r="' + f2(0.5 * u) + '" fill="#000"' + extra + '/>'; }
     const r = 1.35 * u, sw = 0.28 * u;
     if (k === 'TRAFO') { const s = 1.9 * u; return '<polygon points="' + f2(x) + ',' + f2(y - s) + ' ' + f2(x + s * 1.05) + ',' + f2(y + s * 0.8) + ' ' + f2(x - s * 1.05) + ',' + f2(y + s * 0.8) + '" fill="#000" stroke="#fff" stroke-width="' + f2(sw * 0.8) + '"' + extra + '/>'; }
     if (k === 'MT') return '<circle cx="' + f2(x) + '" cy="' + f2(y) + '" r="' + f2(r) + '" fill="#000" stroke="#fff" stroke-width="' + f2(sw * 0.6) + '"' + extra + '/>';
@@ -2115,7 +2122,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   const _nm = x => String(x || '').trim().toUpperCase();
   function yaEsta(q) {
     return ST.pts.find(p => {
-      if (p.k === 'EMP' || esPV(p.k)) return false;
+      if (p.k === 'EMP' || esPV(p.k) || esLF(p.k)) return false;
       const o = p.lat0 != null ? { lat: p.lat0, lon: p.lon0 } : p, d = Math.min(metros(o, q), metros(p, q));
       if (q.t && p.t && q.t === p.t && d < 30) return true;
       if (_nm(p.n) === _nm(q.n) && d < 8) return true;
@@ -2952,7 +2959,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // ¿lleva terminal el tramo s en el punto p?  · fin de línea (un solo tramo de red)  · o la red de ese tipo TERMINA ahí y sigue otra
   // (ej. llega trenzada y continúa alumbrado: terminal al final de la trenzada). Si no hay trafo para saber el sentido, se marcan los dos lados.
   function llevaTerminal(s, p, G, TP, D) {
-    if (!p || p.k === 'TRAFO' || !esRed(s.t)) return false;
+    if (!p || p.k === 'TRAFO' || p.k === 'LF' || !esRed(s.t)) return false;   // en la luminaria suelta solo llega la conexión
     if (G[p.id] === 1) return true;
     if ((TP[p.id] || {})[s.t] !== 1) return false;   // la misma red sigue por otro tramo
     const o = s.a === p.id ? s.b : s.a;
@@ -3038,7 +3045,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     ST.seg.forEach(s => {
       const a = P(s.a), b = P(s.b); if (!a || !b) return;
       const A = xy(a), B = xy(b), dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy); if (L < 0.1) return;
-      const ux = dx / L, uy = dy / L, ra = (a.k === 'EMP' ? 0 : a.k === 'CAJA' ? 1.2 : a.k === 'GAB' ? 1.15 : 1.45) * us, rb = (b.k === 'EMP' ? 0 : b.k === 'CAJA' ? 1.2 : b.k === 'GAB' ? 1.15 : 1.45) * us;
+      const ux = dx / L, uy = dy / L, ra = (a.k === 'EMP' ? 0 : a.k === 'LF' ? 0.5 : a.k === 'CAJA' ? 1.2 : a.k === 'GAB' ? 1.15 : 1.45) * us, rb = (b.k === 'EMP' ? 0 : b.k === 'LF' ? 0.5 : b.k === 'CAJA' ? 1.2 : b.k === 'GAB' ? 1.15 : 1.45) * us;
       if (L <= ra + rb + 0.01) return;
       // varios circuitos entre los mismos dos postes: líneas paralelas separadas 1,6 mm
       const pr = esRed(s.t) ? PAR[parDe(s)] : null, nP = pr ? pr.ids.length : 1, iP = pr ? pr.ids.indexOf(s.id) : 0;
@@ -3063,7 +3070,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
           out.ter += '<text x="' + f2(mx + ox2) + '" y="' + f2(my + oy2) + '" transform="rotate(' + f2(ang) + ' ' + f2(mx + ox2) + ' ' + f2(my + oy2) + ')" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="' + f2(fz) + '" font-weight="700" fill="#D7261E" stroke="#fff" stroke-width="' + f2(0.45 * fz) + '" paint-order="stroke" stroke-linejoin="round"' + (apag ? ' opacity=".22"' : '') + '>' + tx0 + '</text>';
         }
       }
-      if (esRed(s.t)) [[a, x1, y1, 1], [b, x2, y2, -1]].forEach(([p, x, y, sg]) => {
+      if (esRed(s.t) && !(a && a.k === 'LF') && !(b && b.k === 'LF')) [[a, x1, y1, 1], [b, x2, y2, -1]].forEach(([p, x, y, sg]) => {   // ramal a luminaria suelta: solo la conexión
         if (!llevaTerminal(s, p, G, TPn, DT)) return;
         const px = -uy, py = ux, tx = x + ux * 0.35 * us * sg, ty = y + uy * 0.35 * us * sg;
         out.ter += '<line x1="' + f2(tx - px * 1.15 * us) + '" y1="' + f2(ty - py * 1.15 * us) + '" x2="' + f2(tx + px * 1.15 * us) + '" y2="' + f2(ty + py * 1.15 * us) + '" stroke="#000" stroke-width="' + f2(0.38 * us) + '"' + (apag ? ' opacity=".22"' : '') + '/>';
@@ -3102,7 +3109,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       });
       if (esPV(p.k) && p.pid) { const q = P(p.pid); if (q) { const a = xy(q); out.car += g0 + '<line x1="' + f2(a[0]) + '" y1="' + f2(a[1]) + '" x2="' + f2(c[0]) + '" y2="' + f2(c[1]) + '" stroke="#1E6B2E" stroke-width="' + f2(0.22 * us) + '" stroke-dasharray="' + f2(0.9 * us) + ' ' + f2(0.6 * us) + '"/>' + g1; } }
       if (op.sel === p.id) out.sel += '<circle cx="' + f2(c[0]) + '" cy="' + f2(c[1]) + '" r="' + f2(Math.max(2.6 * us, 13)) + '" fill="#F2C230" fill-opacity=".45" stroke="#0F2A3D" stroke-width="' + f2(Math.max(0.35 * us, 2)) + '"/>';
-      const rg = (p.k === 'CAJA' || p.k === 'GAB') ? giroDe(p, xy) : 0;
+      const rg = (p.k === 'CAJA' || p.k === 'GAB') ? giroDe(p, xy) : p.k === 'LF' ? (+p.rot || 0) : 0;
       out.pts += g0 + (rg ? '<g transform="rotate(' + f2(rg) + ' ' + f2(c[0]) + ' ' + f2(c[1]) + ')">' + symPunto(p.k, c[0], c[1], us) + '</g>' : symPunto(p.k, c[0], c[1], us)) + g1;
       // letrero: número + KVA + cargas (iguales se suman) + notas (las rojas en rojo) + acometidas
       const fueraHoja = op.bloq && op.lim && (c[0] < op.lim[0] || c[1] < op.lim[1] || c[0] > op.lim[2] || c[1] > op.lim[3]);   // en el PDF: poste fuera de la hoja → sin letrero
@@ -3326,10 +3333,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // ===================================================================
   // INTERACCIÓN
   // ===================================================================
+  const tipoCon = (a, b) => ((P(a) && esLF(P(a).k)) || (P(b) && esLF(P(b).k))) ? 'ALP' : TIPO;   // con una luminaria suelta, el tramo es de alumbrado público
   function tocarPunto(p) {
     if (!p) return;
     if (MODO === 'mover') { SEL = p.id; redibujar(); return aviso('Arrastra ' + p.n + ' o toca el mapa donde va', 2200); }
     if (esPV(p.k) && MODO !== 'mover') return hojaPV(p);
+    if (esLF(p.k) && MODO !== 'dibujar' && MODO !== 'casa') return hojaLF(p);
     if (p.k === 'EMP' && MODO !== 'dibujar' && MODO !== 'casa') {
       $('#hoja').innerHTML = '<div class="hd"><b class="tt">' + ic('route') + 'Derivación</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div><div class="inf">Punto donde la red se conecta en la mitad de un tramo. No lleva nodo ni sale en la tabla.</div><div class="acc"><button class="bad" data-q>' + ic('trash', 18) + 'Quitar derivación</button></div>';
       abrirHoja(true); $('#hoja [data-c]').onclick = cerrarHoja; $('#hoja [data-q]').onclick = () => quitarEmp(p); return;
@@ -3355,7 +3364,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       const a = CUR, ya = ST.seg.filter(s => esRed(s.t) && ((s.a === a && s.b === p.id) || (s.b === a && s.a === p.id)));
       // volver a dibujar entre dos postes ya unidos = otro circuito (en subterránea: el circuito escogido)
       if (ya.length && esSub(TIPO)) { const c = cirActual(); if (ya.some(s => s.t === TIPO && s.cir === c)) { CUR = p.id; pintar(); return aviso('Ese circuito ya pasa por aquí'); } }
-      cambio(() => { ST.seg.push(Object.assign({ id: nid('s'), a, b: p.id, t: TIPO }, esSub(TIPO) ? { cir: cirActual() } : {})); CUR = p.id; });
+      cambio(() => { const tt = tipoCon(a, p.id); ST.seg.push(Object.assign({ id: nid('s'), a, b: p.id, t: tt }, esSub(tt) ? { cir: cirActual() } : {})); CUR = p.id; });
       if (ya.length) aviso('Circuito ' + (ya.length + 1) + ' entre ' + P(a).n + ' y ' + p.n + (esSub(TIPO) ? ' · ' + cirDe(cirActual()).n : '') + ' · Deshacer si fue sin querer', 3200);
       return;
     }
@@ -3394,7 +3403,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       const J = derivar(s, ll); if (!J) return;
       if (J.k !== 'EMP') return tocarPunto(J);              // se tocó junto a un poste
       if (CUR) {
-        const c = CUR; cambio(() => { ST.seg.push(Object.assign({ id: nid('s'), a: c, b: J.id, t: TIPO }, esSub(TIPO) ? { cir: cirActual() } : {})); CUR = null; });
+        const c = CUR; cambio(() => { const tt = tipoCon(c, J.id); ST.seg.push(Object.assign({ id: nid('s'), a: c, b: J.id, t: tt }, esSub(tt) ? { cir: cirActual() } : {})); CUR = null; });
         return aviso('Conectado en la mitad del tramo', 2200);
       }
       CUR = J.id; pintar(); return aviso('Derivación en la mitad del tramo: ahora toca el mapa o el poste a donde va', 2800);
@@ -3407,7 +3416,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     if (MODO === 'dibujar') {
       let np; cambio(() => {
         np = { id: nid('p'), n: 'P' + (ST.pts.filter(p => /^P\d+$/.test(p.n)).length + 1), lat: ll.lat, lon: ll.lng, k: TIPO.startsWith('MT') ? 'MT' : TIPO === 'BTS' ? 'CAJA' : 'BT', man: 1, cargas: [], acom: 0 };
-        ST.pts.push(np); if (CUR) ST.seg.push(Object.assign({ id: nid('s'), a: CUR, b: np.id, t: TIPO }, esSub(TIPO) ? { cir: cirActual() } : {})); CUR = np.id;
+        ST.pts.push(np); if (CUR) { const tt = tipoCon(CUR, np.id); ST.seg.push(Object.assign({ id: nid('s'), a: CUR, b: np.id, t: tt }, esSub(tt) ? { cir: cirActual() } : {})); } CUR = np.id;
       });
     } else if (MODO === 'punto') {
       crearPunto(ll.lat, ll.lng);
@@ -3416,6 +3425,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       let np; const k = $('#casaTipo').value;
       cambio(() => { np = { id: nid('p'), n: k === 'A8' ? 'A8' : 'C-', lat: ll.lat, lon: ll.lng, k, man: 1, cargas: [], acom: 0 }; ST.pts.push(np); });
       CASA = np.id; redibujar(); aviso('Ahora toca el poste del que se conecta');
+    } else if (MODO === 'lum') {
+      const lc = (lumRec()[0] && { t: lumRec()[0][0], w: lumRec()[0][1] }) || hojaLF.ult || { t: 'LED', w: 60 };
+      let np; cambio(() => { np = { id: nid('p'), n: notaCarga(lc), lat: ll.lat, lon: ll.lng, k: 'LF', lc: Object.assign({}, lc), rot: hojaLF.rot || 0, man: 1, cargas: [], acom: 0, notas: [] }; ST.pts.push(np); });
+      hojaLF(P(np.id)); aviso('Luminaria puesta: gírala para acomodarla a la fachada o a la red', 2600);
     } else if (MODO === 'nota') {
       const nt = { id: nid('n'), lat: ll.lat, lon: ll.lng, t: '' };
       ST.notas.push(nt); redibujar(); hojaNota(nt, true);
@@ -3484,7 +3497,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     H.querySelector('[data-c]').onclick = () => { hojaQue.pid = null; cambio(() => { ST.pts = ST.pts.filter(q => q.id !== p.id); }); SEL = null; cerrarHoja(); };
     const fin = () => {
       const kk = PTIPO, cuenta = re => ST.pts.filter(q => re.test(q.n)).length + 1;
-      let n = N ? N.value.trim().toUpperCase() : '';
+      let n = N ? nodoIleg(N.value.trim().toUpperCase(), kk) : '';
       if (!n) n = kk === 'TRAFO' ? 'TRAFO' : kk === 'CAJA' ? 'C' + cuenta(/^C\d+$/) : kk === 'GAB' ? 'TABLERO ' + cuenta(/^TABLERO \d+$/) : kk === 'A8' ? 'A8' : kk === 'CLI' ? 'C-' : kk === 'PV' ? 'PV' : 'P' + cuenta(/^P\d+$/);
       cambio(() => {
         const q = P(p.id); q.k = kk; q.n = n;
@@ -3527,6 +3540,35 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   function lumRecPon(t, w) { if (!CARGAS[t] || !CARGAS[t].lum || !(+w > 0) || esRap(t, w)) return; const l = lumRec().filter(x => !(x[0] === t && +x[1] === +w)); l.unshift([t, +w]); try { localStorage.setItem('dvcr_lumrec', JSON.stringify(l.slice(0, 4))); } catch (e) { } }
   function lumRecQuita(t, w) { try { localStorage.setItem('dvcr_lumrec', JSON.stringify(lumRec().filter(x => !(x[0] === t && +x[1] === +w)))); } catch (e) { } }
   function sumarCarga(pid, c) { cambio(() => { const q = P(pid), ya = q.cargas.find(x => x.t === c.t && (x.w || 0) === (c.w || 0) && !x.txt); if (ya) ya.q = (ya.q || 1) + (c.q || 1); else q.cargas.push(Object.assign({}, c)); }); }
+  function hojaLF(p) {
+    const H0 = $('#hoja'), mismo = H0.classList.contains('on') && hojaLF.id === p.id, sc = mismo ? H0.scrollTop : 0;
+    hojaLF.id = p.id; SEL = p.id; redibujar();
+    const lc = p.lc || { t: 'LED', w: 60 }, rot = Math.round(((+p.rot || 0) % 360 + 360) % 360), tramos = ST.seg.filter(s => s.a === p.id || s.b === p.id);
+    $('#hoja').innerHTML = '<div class="hd"><span class="sy">' + puntoMuestra('LF', 26) + '</span><b class="tt">Luminaria en fachada / red</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div>' +
+      '<div class="tip">' + ic('info', 16) + '<span>No es una coordenada: no sale en el Excel de coordenadas ni en el GPX. Va donde la pongas (pared de una fachada o mitad de la red) y se une con <b>red de alumbrado público</b> con la herramienta Red.</span></div>' +
+      '<div class="sec">' + ic('bulb', 15) + 'Tipo y potencia</div>' +
+      '<div class="lrap">' + lumRec().concat(LUM_RAP.filter(r => !lumRec().some(x => x[0] === r[0] && +x[1] === r[1]))).map(([t, w]) => '<button class="' + (lc.t === t && +lc.w === +w ? 'on' : '') + '" data-lt="' + t + '|' + w + '">' + cargaMuestra(t, 16) + '<span>' + (CARGAS[t].nota === 'REFLECTOR' ? 'REFL' : CARGAS[t].nota) + ' <b>' + w + 'W</b></span></button>').join('') + '</div>' +
+      '<div class="fila"><label>Otra potencia</label><input id="lfW" inputmode="numeric" value="' + esc(lc.w || '') + '" placeholder="W"></div>' +
+      '<div class="sec">Girar · ' + rot + '°</div>' +
+      '<div class="fila"><div class="ws"><button class="wb" data-g="-15">⟲ 15°</button><button class="wb" data-g="-3">⟲ 3°</button><button class="wb" data-g="3">⟳ 3°</button><button class="wb" data-g="15">⟳ 15°</button><button class="wb" data-g="90">⟳ 90°</button><button class="wb" data-g="180">Voltear</button></div></div>' +
+      '<div class="fila"><input id="lfR" type="range" min="0" max="359" step="1" value="' + rot + '" aria-label="Ángulo" style="width:100%"></div>' +
+      '<div class="acc"><button data-mv>' + ic('move', 18) + 'Mover</button><button data-red>' + ic('route', 18) + 'Unir con alumbrado</button><button class="bad" data-del aria-label="Borrar">' + ic('trash', 18) + '</button></div>' +
+      '<div class="inf">' + tramos.length + ' tramo(s) de alumbrado</div>';
+    abrirHoja(true); if (mismo) H0.scrollTop = sc;
+    const H = $('#hoja');
+    H.querySelector('[data-c]').onclick = () => { SEL = null; cerrarHoja(); redibujar(); };
+    const pon = (t, w) => { cambio(() => { const q = P(p.id); q.lc = { t, w: +w || 0 }; q.n = notaCarga(q.lc); }); hojaLF.ult = { t, w: +w || 0 }; lumRecPon(t, +w); hojaLF(P(p.id)); };
+    H.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { const [t, w] = b.dataset.lt.split('|'); pon(t, w); });
+    H.querySelector('#lfW').onchange = e => { const w = +String(e.target.value).replace(/\D+/g, ''); if (w > 0) pon((P(p.id).lc || lc).t, w); };
+    const gira = g => { cambio(() => { const q = P(p.id); q.rot = (((+q.rot || 0) + g) % 360 + 360) % 360; hojaLF.rot = q.rot; }); hojaLF(P(p.id)); };
+    H.querySelectorAll('[data-g]').forEach(b => b.onclick = () => gira(+b.dataset.g));
+    const rg = H.querySelector('#lfR'); let antes = null;
+    rg.oninput = () => { const q = P(p.id); if (antes == null) { antes = JSON.stringify(ST); } q.rot = +rg.value; redibujar(); };
+    rg.onchange = () => { const v = +rg.value; if (antes != null) { HIS.push(antes); antes = null; } P(p.id).rot = v; hojaLF.rot = v; guardar(); hojaLF(P(p.id)); };
+    H.querySelector('[data-mv]').onclick = () => { cerrarHoja(); modo('mover'); SEL = p.id; redibujar(); };
+    H.querySelector('[data-red]').onclick = () => { cerrarHoja(); TIPO = 'ALP'; modo('dibujar'); CUR = p.id; pintar(); aviso('Alumbrado público desde la luminaria: toca el poste o la otra luminaria', 3000); };
+    H.querySelector('[data-del]').onclick = () => { cambio(() => { ST.pts = ST.pts.filter(x => x.id !== p.id); ST.seg = ST.seg.filter(s => s.a !== p.id && s.b !== p.id); }); SEL = null; cerrarHoja(); aviso('Luminaria borrada'); };
+  }
   function hojaPunto(p) {
     // si se vuelve a pintar el mismo poste (al agregar algo), la hoja no se devuelve arriba ni mueve el mapa
     const H0 = $('#hoja'), mismo = H0.classList.contains('on') && hojaPunto.id === p.id, sc = mismo ? H0.scrollTop : 0;
@@ -3572,7 +3614,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       }
     });
     H.querySelectorAll('[data-cq]').forEach(b => b.onclick = () => { const [i, d] = b.dataset.cq.split('|'); cambio(() => { const c = P(p.id).cargas[+i]; if (!c) return; c.q = (c.q || 1) + (+d); if (c.q < 1) P(p.id).cargas.splice(+i, 1); else if (c.q === 1) delete c.q; }); hojaPunto(P(p.id)); });
-    const inp = H.querySelector('#hN'); inp.onchange = () => { const v = inp.value.trim(); if (v && v !== p.n) cambio(() => { P(p.id).n = v; }); };
+    const inp = H.querySelector('#hN'); inp.onchange = () => { const v = nodoIleg(inp.value, p.k); if (v && v !== p.n) { cambio(() => { P(p.id).n = v; }); if (v !== inp.value.trim()) { inp.value = v; aviso('Quedó como ' + v, 1600); } } };
     const kv = H.querySelector('#hK'); if (kv) kv.onchange = () => cambio(() => { P(p.id).kva = kv.value.trim(); });
     const ho = H.querySelector('#hO'); if (ho) ho.onchange = () => cambio(() => { const v = ho.value.replace(/\s+/g, '').toUpperCase(); if (v) P(p.id).ord = v; else delete P(p.id).ord; });
     const hc = H.querySelector('#hC'); if (hc) hc.onchange = () => cambio(() => { const v = hc.value.trim().toUpperCase().replace(/\s+/g, ' '); if (v) P(p.id).cli = v; else delete P(p.id).cli; });
@@ -3731,6 +3773,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   function modo(m) {
     MODO = m; CUR = null; CASA = null; if (m !== 'casa') CASA_PUNTO = false; document.body.dataset.modo = m; pintar();
     if (m === 'dibujar') aviso('Toca un poste y luego el siguiente · mapa vacío = poste nuevo · mismo poste = terminar', 4000);
+    if (m === 'lum') aviso('Toca el mapa donde va la luminaria (pared de la fachada o la red). No es coordenada.', 3500);
     if (m === 'punto') aviso('Toca el mapa donde va, usa tu ubicación o escribe la coordenada; luego escoges qué es', 3200);
     if (m === 'casa') aviso('Toca el mapa donde está la casa y luego el poste', 3000);
     if (m === 'nota') aviso('Toca el mapa donde va la nota', 2500);
@@ -3911,7 +3954,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     };
     const una = () => {
       const c = leerCualquiera(C.value); if (!c) { C.focus(); return aviso('No entendí la coordenada. Ejemplo: N3 23.062 W76 34.343'); }
-      const n = N.value.trim().toUpperCase(); meter([{ n, lat: c.lat, lon: c.lon }]);
+      const n = nodoIleg(N.value.trim().toUpperCase(), K === 'TRAFO' || K === 'CAJA' || K === 'GAB' || K === 'PV' ? K : ''); meter([{ n, lat: c.lat, lon: c.lon }]);
       const p = ST.pts[ST.pts.length - 1]; map.setView([p.lat, p.lon], Math.max(map.getZoom(), 18));
       aviso((n || p.n) + ' agregado · ' + aGarmin(c.lat, c.lon) + (p.k === 'PV' && p.pid ? ' · amarrado a ' + P(p.pid).n : ''), 2400);
       const mm = n.match(/^(\d{1,3})_ILEG/); N.value = mm ? (+mm[1] + 1) + '_ILEGIBLE' : ''; C.value = ''; V.hidden = true; (K === 'PV' ? C : N).focus();
@@ -4317,7 +4360,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(s) + '"' + (b ? ' font-weight="700"' : '') + (a ? ' text-anchor="' + a + '"' : '') + '>' + esc(t) + '</text>';
     };
     const usados = new Set(ST.seg.filter(s => !ALC || ALC.s.has(s.id)).map(s => s.t)), kUsados = new Set(puntosPlano().map(p => p.k)), cUsadas = new Set(); puntosPlano().forEach(p => p.cargas.forEach(c => cUsadas.add(CARGAS[c.t] && CARGAS[c.t].lum ? 'SODIO' : c.t)));
-    const leyItems = [].concat(['TRAFO', 'MT', 'BT', 'CAJA', 'GAB', 'A8', 'CLI', 'PV'].filter(k => kUsados.has(k)).map(k => ({ s: symPunto(k, 0, 0, 0.95), t: k === 'MT' ? 'Poste primario existente' : k === 'BT' ? 'Poste secundario existente' : k === 'TRAFO' ? 'Transformador existente' : KIND[k].n })),
+    const leyItems = [].concat(['TRAFO', 'MT', 'BT', 'CAJA', 'GAB', 'A8', 'CLI', 'PV', 'LF'].filter(k => kUsados.has(k)).map(k => ({ s: symPunto(k, k === 'LF' ? 0.6 : 0, 0, k === 'LF' ? 0.75 : 0.95), t: k === 'MT' ? 'Poste primario existente' : k === 'BT' ? 'Poste secundario existente' : k === 'TRAFO' ? 'Transformador existente' : k === 'LF' ? 'Luminaria en fachada / red' : KIND[k].n })),
       [...cUsadas].map(t => ({ s: t === 'SODIO' ? lumLey(1.2, 0, 0.8) : symCarga(t, 0, 0, t === 'CL' ? 0.7 : 0.8), t: t === 'SODIO' ? 'Luminaria existente' : t === 'CL' ? 'Caja PRONE (medida centralizada)' : (CARGAS[t] || CARGAS.OTRA || { n: t }).n })),
       TRED.concat(['ACO', 'A8L']).filter(t => usados.has(t)).map(t => ({ s: trazoRed(t, -4, 0, 4, 0, 0.9), t: TIPOS[t].n })),
       TRED.some(t => usados.has(t)) ? [{ s: '<line x1="-4" y1="0" x2="3" y2="0" stroke="#000" stroke-width="0.27"/><line x1="3" y1="-1" x2="3" y2="1" stroke="#000" stroke-width="0.34"/>', t: 'Terminal de red' }] : []);
@@ -4438,7 +4481,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     Object.keys(KIND).forEach(k => s += '<Style id="k' + k + '"><IconStyle><color>' + KC[k] + '</color><scale>' + (k === 'TRAFO' ? 1.3 : 0.9) + '</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/' + IC[k] + '.png</href></Icon></IconStyle><LabelStyle><scale>0.8</scale></LabelStyle></Style>\n');
     Object.keys(TIPOS).forEach(t => s += '<Style id="t' + t + '"><LineStyle><color>' + LC[t] + '</color><width>' + (t.startsWith('MT') ? 5 : t === 'ACO' || t === 'A8L' ? 2 : 3.5) + '</width></LineStyle></Style>\n');
     s += '<Folder><name>Puntos</name>\n';
-    ST.pts.forEach(p => s += '<Placemark><name>' + xe(p.n) + '</name><description>' + xe([KIND[p.k].n].concat(p.cargas.map(notaCarga), p.acom ? ['Acometidas: ' + p.acom] : []).join(' · ')) + '</description><styleUrl>#k' + p.k + '</styleUrl><Point><coordinates>' + p.lon + ',' + p.lat + ',0</coordinates></Point></Placemark>\n');
+    ST.pts.filter(p => p.k !== 'EMP' && !esLF(p.k)).forEach(p => s += '<Placemark><name>' + xe(p.n) + '</name><description>' + xe([KIND[p.k].n].concat(p.cargas.map(notaCarga), p.acom ? ['Acometidas: ' + p.acom] : []).join(' · ')) + '</description><styleUrl>#k' + p.k + '</styleUrl><Point><coordinates>' + p.lon + ',' + p.lat + ',0</coordinates></Point></Placemark>\n');
     s += '</Folder><Folder><name>Red</name>\n';
     ST.seg.forEach(g => { const a = P(g.a), b = P(g.b); if (!a || !b) return; s += '<Placemark><name>' + xe(TIPOS[g.t].n + ': ' + a.n + ' → ' + b.n) + '</name><description>' + xe(fm(largo(g))) + '</description><styleUrl>#t' + g.t + '</styleUrl><LineString><tessellate>1</tessellate><coordinates>' + a.lon + ',' + a.lat + ',0 ' + b.lon + ',' + b.lat + ',0</coordinates></LineString></Placemark>\n'; });
     return s + '</Folder></Document></kml>\n';
@@ -4448,7 +4491,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const LET = { SODIO: 'S', LED: 'L', REFL: 'R', MH: 'MH', MERC: 'M' };
     const notaG = p => p.cargas.filter(c => LET[c.t]).map(c => LET[c.t] + ' ' + (c.w || '') + 'W' + ((c.q || 1) > 1 ? ' X' + c.q : '')).concat(ST.pts.some(q => esPV(q.k) && q.pid === p.id) ? ['PV'] : []).join(' ');
     let s = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Red VCR" xmlns="http://www.topografix.com/GPX/1/1">\n';
-    ST.pts.filter(p => !esPV(p.k) && p.k !== 'EMP').forEach(p => s += '<wpt lat="' + p.lat + '" lon="' + p.lon + '"><name>' + xe(p.n) + '</name>' + (notaG(p) ? '<cmt>' + xe(notaG(p)) + '</cmt>' : '') + '<desc>' + xe([KIND[p.k].n].concat(p.cargas.map(notaCarga)).join(' · ')) + '</desc><sym>' + SYM[p.k] + '</sym></wpt>\n');
+    ST.pts.filter(p => !esPV(p.k) && p.k !== 'EMP' && !esLF(p.k)).forEach(p => s += '<wpt lat="' + p.lat + '" lon="' + p.lon + '"><name>' + xe(p.n) + '</name>' + (notaG(p) ? '<cmt>' + xe(notaG(p)) + '</cmt>' : '') + '<desc>' + xe([KIND[p.k].n].concat(p.cargas.map(notaCarga)).join(' · ')) + '</desc><sym>' + SYM[p.k] + '</sym></wpt>\n');
     ST.seg.forEach(g => { const a = P(g.a), b = P(g.b); if (!a || !b) return; s += '<trk><name>' + xe(TIPOS[g.t].n + ' ' + a.n + '-' + b.n) + '</name><type>' + xe(TIPOS[g.t].n) + '</type><trkseg><trkpt lat="' + a.lat + '" lon="' + a.lon + '"/><trkpt lat="' + b.lat + '" lon="' + b.lon + '"/></trkseg></trk>\n'; });
     return s + '</gpx>\n';
   }
@@ -4482,7 +4525,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   const ORDK = ['TRAFO', 'MT', 'BT', 'SIN', 'CAJA', 'GAB', 'PV', 'A8', 'CLI'];
   function filasCoord(d) {
     const I = infoDiagrama(d), lum = p => (p.cargas || []).filter(c => esLum(c.t)), r1 = v => Math.round(v * 100) / 100;
-    return I.pts.filter(p => p.k !== 'EMP').sort((a, b) => (ORDK.indexOf(a.k) - ORDK.indexOf(b.k)) || String(a.n).localeCompare(String(b.n), 'es', { numeric: true })).map((p, i) => {
+    return I.pts.filter(p => p.k !== 'EMP' && !esLF(p.k)).sort((a, b) => (ORDK.indexOf(a.k) - ORDK.indexOf(b.k)) || String(a.n).localeCompare(String(b.n), 'es', { numeric: true })).map((p, i) => {
       const c = ida(p.lat, p.lon, SRC.cali), t = ida(p.lat, p.lon, SRC.ctm12);
       return { p, f: [i + 1, p.n, (KIND[p.k] || KIND.SIN).n.toUpperCase(), +p.lat.toFixed(7), +p.lon.toFixed(7), aGarmin(p.lat, p.lon), r1(c[0]), r1(c[1]), r1(t[0]), r1(t[1]), I.tr[p.id] || (I.unidos.has(p.id) ? 'SIN TRAFO' : 'SIN CONECTAR'),
         lum(p).map(c => notaCarga(c)).join(' / '), (p.cargas || []).filter(c => c.t === 'CL').map(c => c.txt || 'CL').join(' / '), (p.cargas || []).filter(c => !esLum(c.t) && c.t !== 'CL').map(c => notaCarga(c)).join(' / '),
@@ -4491,7 +4534,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   }
   // revisiones para el supervisor: puntos repetidos, sin conectar, sin nombre, movidos mucho…
   function revisarDiagrama(d) {
-    const I = infoDiagrama(d), out = [], pts = I.pts.filter(p => p.k !== 'EMP');
+    const I = infoDiagrama(d), out = [], pts = I.pts.filter(p => p.k !== 'EMP' && !esLF(p.k));
     for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) { const a = pts[i], b = pts[j]; if (esPV(a.k) || esPV(b.k)) continue; const m = metros(a, b); if (m < 1) out.push(['PUNTO REPETIDO', a.n + ' y ' + b.n, 'A ' + Math.round(m * 100) + ' cm: revisar si se tomó dos veces']); }
     pts.forEach(p => {
       if (!I.unidos.has(p.id) && !esPV(p.k)) out.push(['SIN CONECTAR', p.n, (KIND[p.k] || KIND.SIN).n + ' sin red: ¿sobra o falta dibujar el tramo?']);
@@ -4563,7 +4606,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     return 2 * k / (A.length + B.length);
   }
   function lev(a, b) { if (Math.abs(a.length - b.length) > 1) return 9; const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; for (let j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return d[a.length][b.length]; }
-  const n7 = s => { const d = digitos(s); return d.length >= 5 ? d : norm(s).replace(/\s+/g, ''); };   // nodo: los dígitos (5580951) o el texto (3_ILEGIBLE)
+  // nodo: los dígitos (5580951) o el texto (3_ILEGIBLE). En el amarre los ilegibles vienen solo con el número (1, 2, 3): son 1_ILEGIBLE, 2_ILEGIBLE…
+  const n7 = s => { const t = String(s == null ? '' : s).trim(), d = digitos(t); if (d.length >= 5) return d; if (/^\d{1,3}$/.test(t)) return String(+t) + 'ILEGIBLE'; const n = norm(t).replace(/\s+/g, ''); const m = n.match(/^0*(\d{1,3})ILEG/); return m ? String(+m[1]) + 'ILEGIBLE' : n; };
 
   // ---------- columnas del amarre (se adivinan por el encabezado; se pueden cambiar)
   const COLS = [
@@ -4573,6 +4617,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     ['nom', 'Nombre', /NOMBRE|SUSCRIPTOR|CLIENTE|USUARIO|PROPIETARIO/],
     ['nodo', 'Nodo / poste', /NODO|POSTE|APOYO/],
     ['dir', 'Dirección', /DIRECCION/],
+    ['est', 'Estado del amarre', /^AMARRE$|ESTADO\s*(DEL\s*)?AMARRE|^VINCULO$/],
     ['anom', 'Anomalía', /ANOMAL|IRREGULAR|COD.*ANOM/],
     ['desc', 'Tipo / descripción', /DESCRIP|TIPO|CARGA|LUMINARIA|CLASE|ELEMENTO/],
     ['pot', 'Potencia (W)', /POTENCIA|VATIO|WATT|^W$|\(W\)/],
@@ -4653,7 +4698,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         const g = k => M[k] != null ? String(f[M[k]] || '').trim() : '';
         const todo = norm(f.join(' '));
         const prod = M.prod != null ? norm(g('prod')) : '', a8p = prod === 'NO', nom = /^0*$/.test(g('nom')) ? '' : g('nom');
-        out.push({ hoja: h.n, prod, a8p, oext: digitos(g('oext')), dir: g('dir'), ord: a8p ? digitos(g('oext')) : digitos(g('ord')), nom, nodo: g('nodo'), anom: g('anom'), desc: g('desc'), w: Math.round(parseFloat(g('pot').replace(',', '.')) || 0), q: parseInt(g('cant')) || 1, todo });
+        out.push({ hoja: h.n, prod, a8p, oext: digitos(g('oext')), dir: g('dir'), ord: a8p ? digitos(g('oext')) : digitos(g('ord')), est: norm(g('est')), nom, nodo: g('nodo'), anom: g('anom'), desc: g('desc'), w: Math.round(parseFloat(g('pot').replace(',', '.')) || 0), q: parseInt(g('cant')) || 1, todo });
       });
     });
     return out;
@@ -4671,6 +4716,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       const k = n7(r.nodo), x = (am[k] = am[k] || { nodo: r.nodo, c: {} }), y = (x.c[cat] = x.c[cat] || []); for (let i = 0; i < r.q; i++) y.push(r.w);
     });
     postesDe(d).forEach(p => (p.cargas || []).forEach(c => { const k = n7(p.n), x = (dg[k] = dg[k] || { p, c: {} }), y = (x.c[catPlano(c, U)] = x.c[catPlano(c, U)] || []); for (let i = 0; i < (c.q || 1); i++) y.push(c.w || 0); }));
+    // luminarias sueltas (en fachada o en la red): cuentan en el poste al que están unidas por el alumbrado, o en el más cercano (30 m)
+    (d.pts || []).filter(p => p.k === 'LF' && p.lc).forEach(l => {
+      const ps = postesDe(d), seg = d.seg || [], byId = id => (d.pts || []).find(q => q.id === id);
+      let po = null; const vis = new Set([l.id]), cola = [l.id];
+      while (cola.length && !po) { const u = cola.shift(); seg.forEach(sg => { if (po || (sg.a !== u && sg.b !== u)) return; const v = sg.a === u ? sg.b : sg.a; if (vis.has(v)) return; vis.add(v); const q = byId(v); if (!q) return; if (ps.includes(q)) po = q; else if (q.k === 'LF' || q.k === 'EMP') cola.push(v); }); }
+      if (!po) { let dm = 30; ps.forEach(q => { const m = U.metros(q, l); if (m < dm) { dm = m; po = q; } }); }
+      if (!po) return;
+      const k = n7(po.n), x = (dg[k] = dg[k] || { p: po, c: {} }), y = (x.c[catPlano(l.lc, U)] = x.c[catPlano(l.lc, U)] || []); y.push(l.lc.w || 0);
+    });
     const ks = new Set(Object.keys(am).concat(Object.keys(dg)));
     ks.forEach(k => {
       const A = am[k], D = dg[k], p = (D && D.p) || P[k], nodo = A ? A.nodo : p.n, ll = p ? [+p.lat.toFixed(7), +p.lon.toFixed(7)] : ['', ''];
@@ -4689,6 +4743,24 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       });
     });
     return { cab: ['ESTADO', 'NODO', 'CARGA', 'CANT. AMARRE', 'POTENCIA AMARRE (W)', 'POSTE PLANO', 'CANT. PLANO', 'POTENCIA PLANO (W)', 'LATITUD', 'LONGITUD'], out, anchos: [32, 14, 20, 12, 18, 14, 12, 18, 12, 13] };
+  }
+  // nodos: los del amarre (clientes que pertenecen o se adicionan) contra los postes del plano
+  function cruceNodos(d, R) {
+    const out = [], P = {}, am = {};
+    postesDe(d).forEach(p => { P[n7(p.n)] = p; });
+    R.forEach(r => {
+      if (esOC(r)) return;
+      if (/NO\s*PERTENECE|NO\s*ENCONTRADO|RETIRAR/.test(r.est || '')) return;   // no son de este trafo
+      if (!r.nodo) { if (r.est && !esA8(r)) out.push({ cls: 'av', est: 'CLIENTE SIN NODO EN EL AMARRE', det: (r.nom || 'Cliente') + (r.dir ? ' · ' + r.dir : '') + (r.ord ? ' · orden ' + r.ord : ''), f: ['CLIENTE SIN NODO EN EL AMARRE', '', '', 1, ''] }); return; }
+      const k = n7(r.nodo), x = am[k] = am[k] || { nodo: r.nodo, n: 0, a8: 0 }; x.n++; if (esA8(r)) x.a8++;
+    });
+    Object.keys(am).forEach(k => {
+      const A = am[k], p = P[k], cli = A.n + ' cliente(s)' + (A.a8 ? ' · ' + A.a8 + ' A8' : '');
+      if (p) out.push({ cls: 'ok', est: 'COINCIDE', det: '', f: ['COINCIDE', A.nodo, p.n, A.n, p.k] });
+      else out.push({ cls: 'mal', est: 'NODO DEL AMARRE NO ESTÁ EN EL PLANO', det: 'Nodo ' + A.nodo + ' (' + cli + ' en el amarre) no está dibujado en el plano', f: ['NODO DEL AMARRE NO ESTÁ EN EL PLANO', A.nodo, '', A.n, ''] });
+    });
+    Object.keys(P).forEach(k => { if (!am[k]) out.push({ cls: 'nf', est: 'EN EL PLANO · SIN CLIENTES EN EL AMARRE', det: 'Poste ' + P[k].n + ' (' + P[k].k + ')', f: ['EN EL PLANO · SIN CLIENTES EN EL AMARRE', '', P[k].n, 0, P[k].k] }); });
+    return { cab: ['ESTADO', 'NODO AMARRE', 'NODO PLANO', 'CLIENTES EN EL AMARRE', 'TIPO EN EL PLANO'], out, anchos: [40, 14, 14, 12, 12], nA: Object.keys(am).length };
   }
   // A8: reutiliza el cruce por orden / nombre con las filas ya clasificadas
   function cruceA8b(d, R) {
@@ -4723,7 +4795,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const pts = (d.pts || []).filter(p => TIP[p.k] || (conA8 && p.k === 'A8'));
     const conT = pts.some(p => p.t);
     if (conT) pts.sort((a, b) => (a.t ? Date.parse(a.t) : 9e15) - (b.t ? Date.parse(b.t) : 9e15));
-    return pts.map(p => { const t = TIP[p.k] || ['BT', 'A8']; return [M.insp, M.ord, M.trafo, p.n, t[0], t[1], U.aGarmin(p.lat, p.lon), p.lat.toFixed(6) + ', ' + p.lon.toFixed(6), p.alt != null ? p.alt + ' m' : '', fechaCO(p.t)]; });
+    return pts.map(p => { const t = TIP[p.k] || ['A8', '']; return [M.insp, M.ord, M.trafo, p.n, t[0], t[1], U.aGarmin(p.lat, p.lon), p.lat.toFixed(6) + ', ' + p.lon.toFixed(6), p.alt != null ? p.alt + ' m' : '', fechaCO(p.t)]; });
   }
   function copiarTexto(t, ok) {
     const fin = () => ok && ok();
@@ -4744,7 +4816,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     function pintar() {
       const d = S.d, R = S.hojas ? filasAmarre(S) : null;
       const nA8 = R ? R.filter(esA8).length : 0, nOC = R ? R.filter(esOC).reduce((n, r) => n + r.q, 0) : 0;
-      let h = '<div class="dvSec">1 · AMARRE DIGITADO (EXCEL)</div><div class="dvGrupo">' +
+      let h = ((S.hojas || S.d) ? '<div class="cxLimp"><button class="dvBtn" data-limpiar title="Quitar el amarre, el plano y el GPX para subir otros">' + ic('x') + 'Limpiar</button></div>' : '') + '<div class="dvSec">1 · AMARRE DIGITADO (EXCEL)</div><div class="dvGrupo">' +
         fila('cxA', 'file', R ? esc(S.tn) : 'Subir el amarre', R ? R.length + ' filas · ' + nA8 + ' A8 · ' + nOC + ' otras cargas' : 'Excel o CSV exportado de LEVANTAMIENTOS', R ? ' listo' : '') + '</div>' +
         '<div class="dvSec">2 · PLANO DEL TÉCNICO (JSON)</div><div class="dvGrupo">' +
         fila('cxF', 'red', d ? esc(S.dn) : 'Subir el archivo del técnico', d ? esc(resumenD(d)) : 'El .json que descargó el técnico al terminar el plano', d ? ' listo' : '') +
@@ -4763,14 +4835,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
           (window.DV_SOLO ? '' : '<div class="dvGrupo" style="margin-top:8px"><button class="dvFila" data-ab><span class="fi">' + ic('red') + '</span><span class="ft"><b>Ver el plano</b><small>Abrirlo en Dibujar la red</small></span><span class="fc">' + ic('chev') + '</span></button></div>');
       }
       if (d && R) {
-        const OC = S.OC = cruceOC(d, R), A8 = S.A8 = cruceA8b(d, R), rv = U.revisarDiagrama(d).filter(r => !/^A8 SIN ORDEN|^CASA SIN POSTE/.test(r[0]));
-        const al = A8.out.filter(x => x.cls !== 'ok').map(x => Object.assign({ g: 'A8' }, x)).concat(OC.out.filter(x => x.cls !== 'ok').map(x => Object.assign({ g: 'Otras cargas' }, x)), rv.map(r => ({ g: 'Plano', cls: 'av', est: r[0], det: r[1] + ' — ' + r[2] })));
+        const ND = S.ND = cruceNodos(d, R), OC = S.OC = cruceOC(d, R), A8 = S.A8 = cruceA8b(d, R), rv = U.revisarDiagrama(d).filter(r => !/^A8 SIN ORDEN|^CASA SIN POSTE/.test(r[0]));
+        const al = ND.out.filter(x => x.cls === 'mal' || x.cls === 'av').map(x => Object.assign({ g: 'Nodos' }, x)).concat(A8.out.filter(x => x.cls !== 'ok').map(x => Object.assign({ g: 'A8' }, x))).concat(OC.out.filter(x => x.cls !== 'ok').map(x => Object.assign({ g: 'Otras cargas' }, x)), rv.map(r => ({ g: 'Plano', cls: 'av', est: r[0], det: r[1] + ' — ' + r[2] })));
         al.sort((a, b) => (a.cls === 'mal' ? 0 : 1) - (b.cls === 'mal' ? 0 : 1));
         S.al = al;
         const ok = n => n.filter(x => x.cls === 'ok').length;
-        h += '<div class="dvSec">3 · RESULTADO DEL CRUCE</div><div class="cxSum"><span class="' + (al.some(x => x.cls === 'mal') ? 'cMal' : al.length ? 'cAv' : 'cOk') + '"><b>' + al.length + '</b>alertas</span><span class="cOk"><b>' + ok(A8.out) + '<small> / ' + nA8 + '</small></b>A8 coinciden</span><span class="cOk"><b>' + ok(OC.out) + '</b>cargas coinciden</span></div>' +
-          '<div class="dvSeg cxSeg">' + [['alertas', 'Alertas (' + al.length + ')'], ['oc', 'Otras cargas'], ['a8', 'Clandestinos A8']].map(([k, t]) => '<button data-ver="' + k + '"' + (S.ver === k ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>';
-        const lista = S.ver === 'alertas' ? al : (S.ver === 'oc' ? OC : A8).out.slice().sort((a, b) => ({ mal: 0, av: 1, ok: 2 }[a.cls] - { mal: 0, av: 1, ok: 2 }[b.cls]));
+        h += '<div class="dvSec">3 · RESULTADO DEL CRUCE</div><div class="cxSum"><span class="' + (al.some(x => x.cls === 'mal') ? 'cMal' : al.length ? 'cAv' : 'cOk') + '"><b>' + al.length + '</b>alertas</span><span class="' + (ok(ND.out) === ND.nA ? 'cOk' : 'cMal') + '"><b>' + ok(ND.out) + '<small> / ' + ND.nA + '</small></b>nodos coinciden</span><span class="cOk"><b>' + ok(A8.out) + '<small> / ' + nA8 + '</small></b>A8 coinciden</span><span class="cOk"><b>' + ok(OC.out) + '</b>cargas coinciden</span></div>' +
+          '<div class="dvSeg cxSeg">' + [['alertas', 'Alertas (' + al.length + ')'], ['nd', 'Nodos'], ['oc', 'Otras cargas'], ['a8', 'Clandestinos A8']].map(([k, t]) => '<button data-ver="' + k + '"' + (S.ver === k ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>';
+        const lista = S.ver === 'alertas' ? al : (S.ver === 'oc' ? OC : S.ver === 'nd' ? ND : A8).out.slice().sort((a, b) => ({ mal: 0, av: 1, ok: 2, nf: 3 }[a.cls] - { mal: 0, av: 1, ok: 2, nf: 3 }[b.cls]));
         h += '<div class="cxRes">' + (lista.length ? lista.map(x => '<div class="cxR c' + x.cls[0].toUpperCase() + x.cls.slice(1) + '"><i></i><span><b>' + (x.g ? '<u>' + x.g + '</u> ' : '') + esc(x.est) + '</b>' + (x.f && S.ver !== 'alertas' ? '<em>' + esc(x.f.slice(1, 8).filter(v => v !== '' && v != null).join(' · ')) + '</em>' : '') + (x.det ? '<small>' + esc(x.det) + '</small>' : '') + '</span></div>').join('') :
           '<div class="cxR cOk"><i></i><span><b>' + (S.ver === 'alertas' ? 'Sin alertas: el plano y el amarre coinciden' : 'Nada para mostrar') + '</b></span></div>') + '</div>' +
           '<button class="dvBtn pri" data-xl>' + ic('file') + 'Descargar el cruce en Excel</button>';
@@ -4817,6 +4889,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       const cp = q('[data-cp]'); if (cp) cp.onclick = () => copiarTexto(tsv(false), () => aviso(S.F.length + ' filas copiadas: pégalas en la hoja de control'));
       const cph = q('[data-cph]'); if (cph) cph.onclick = () => copiarTexto(tsv(true), () => aviso('Copiado con encabezado'));
       const a8 = q('[data-a8]'); if (a8) a8.onchange = () => { S.a8 = a8.checked; pintar(); };
+      const lp = q('[data-limpiar]'); if (lp) lp.onclick = () => {
+        Object.keys(S).forEach(k => delete S[k]); S.ver = 'alertas';
+        pintar(); const sc = el.querySelector('.dvBody') || el; try { sc.scrollTop = 0; } catch (e) { } aviso('Listo: sube el amarre y el plano nuevos');
+      };
       const ab = q('[data-ab]'); if (ab) ab.onclick = () => { window.DV_abrir('red'); window.REDVCR.importarTexto(JSON.stringify(S.d), S.dn, false); };
       B.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { S.ver = b.dataset.ver; pintar(); });
       const aj = q('.cxAj'); if (aj) { aj.open = !!S.aj; aj.ontoggle = () => { S.aj = aj.open; }; }
@@ -4826,7 +4902,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         const hoja = (fil, an) => { const ws = XLSX.utils.aoa_to_sheet(fil); fil[0].forEach((_, c) => { const r = XLSX.utils.encode_cell({ r: 0, c }); if (ws[r]) ws[r].s = hd; }); ws['!cols'] = an.map(w => ({ wch: w })); return ws; };
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, hoja([['GRUPO', 'ALERTA', 'DETALLE']].concat(S.al.length ? S.al.map(x => [x.g, x.est, x.det || '']) : [['', 'SIN ALERTAS', 'El plano y el amarre coinciden']]), [14, 36, 80]), 'ALERTAS');
-        [['OTRAS CARGAS', S.OC], ['A8', S.A8]].forEach(([n, R2]) => XLSX.utils.book_append_sheet(wb, hoja([R2.cab.concat(['DETALLE'])].concat(R2.out.map(x => x.f.concat([x.det || '']))), R2.anchos.concat([60])), n));
+        [['NODOS', S.ND], ['OTRAS CARGAS', S.OC], ['A8', S.A8]].forEach(([n, R2]) => XLSX.utils.book_append_sheet(wb, hoja([R2.cab.concat(['DETALLE'])].concat(R2.out.map(x => x.f.concat([x.det || '']))), R2.anchos.concat([60])), n));
         XLSX.utils.book_append_sheet(wb, hoja([U.CAB_COORD].concat(U.filasCoord(S.d).map(x => x.f)), U.CAB_COORD.map(() => 14)), 'COORDENADAS');
         XLSX.writeFile(wb, 'CRUCE_' + String(S.dn).replace(/[^\w\-]+/g, '_').slice(0, 50) + '.xlsx');
         aviso('Cruce descargado');
@@ -4841,7 +4917,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 (function () {
   'use strict';
   const $ = s => document.querySelector(s);
-  const SVG = {
+  const SVG = { x: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>',
     zap: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
     red: '<circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7 6h10M6.2 7.9l4.6 8.2M17.8 7.9l-4.6 8.2"/>',
     kwh: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -4933,7 +5009,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 6.2<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 6.3<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
