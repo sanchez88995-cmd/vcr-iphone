@@ -4295,15 +4295,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       if (!nodo) { let best = 30; postes.forEach(p => { const d = metros(gb, p); if (d < best) { best = d; nodo = p.id; } }); }
       if (nodo) (gabDe.get(nodo) || gabDe.set(nodo, []).get(nodo)).push(String(gb.n || '').trim().replace(/^GAB(?:INETE)?[\s_#-]*(\d+)$/i, 'G$1'));   // GABINETE_1 → G1
     });
-    const gabTxt = id => (gabDe.get(id) || []).join(', ');
+    // una fila por gabinete: el nodo se repite, el gabinete no
+    const filasT = []; postes.forEach(p => { const gs = gabDe.get(p.id) || []; if (gs.length) gs.forEach(gn => filasT.push({ p, g: gn })); else filasT.push({ p, g: '' }); });
     // la tabla baja por todo el borde del plano (una sola columna larga); solo si no cabe abre otra columna
-    const fsT = 2.05, pT = 1.0, nN = postes.length, alto0 = g.mh - (top || 0) - 1, th = nN + 1 > 2 * Math.floor(alto0 / 3.9) ? 3.5 : 3.9;
+    const fsT = 2.05, pT = 0.9, nN = filasT.length, alto0 = g.mh - (top || 0) - 1, th = nN + 1 > 2 * Math.floor(alto0 / 3.9) ? 3.5 : 3.9;
     const maxF = Math.max(5, Math.floor(alto0 / th) - 1);
     const bloques = Math.max(1, Math.ceil(nN / maxF)), filas = nN ? Math.ceil(nN / bloques) : 3;
-    const AW = (t, pe) => anchoTxt(t, fsT, pe) * 1.12 + 0.6, w1 = Math.min(40, Math.max(AW('NODO', 700), ...postes.map(p => AW(p.n, 400))) + 2 * pT), w2 = AW('ACOMETIDAS', 700) + 2 * pT;
+    const AW = (t, pe) => anchoTxt(t, fsT, pe) * 1.12 + 0.6, w1 = Math.min(40, Math.max(AW('NODO', 700), ...postes.map(p => AW(p.n, 400))) + 2 * pT), w2 = AW('ACOMETIDAS', 700) * 0.88 + 2 * pT;   // encabezados con letra un poco menor para que el cuadro quede delgado
     // GABINETE y CANT MEDIDORES solo salen si el plano tiene gabinetes (la cantidad la llena el técnico a mano)
-    const w3 = gabDe.size ? Math.min(40, Math.max(AW('GABINETE', 700), ...postes.map(p => AW(gabTxt(p.id), 400))) + 2 * pT) : 0, w4 = gabDe.size ? AW('MEDIDORES', 700) + 2 * pT : 0, bw = w1 + w2 + w3 + w4;
-    return { postes, gabTxt, fsT, pT, th, filas, bloques, w1, w2, w3, w4, bw, tw: bw * bloques, alto: th * (filas + 1) };
+    const w3 = gabDe.size ? Math.min(20, Math.max(AW('GAB', 700), ...filasT.map(f => AW(f.g, 400))) + 2 * pT) : 0, w4 = gabDe.size ? AW('MEDIDORES', 700) * 0.88 + 2 * pT : 0, bw = w1 + w2 + w3 + w4;
+    return { filasT, fsT, pT, th, filas, bloques, w1, w2, w3, w4, bw, tw: bw * bloques, alto: th * (filas + 1) };
   }
   function marcoPlano() {
     const l = puntosPlano(); if (!l.length) return null;
@@ -4396,7 +4397,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const tapa = r => ocupa.filter(q => q[0] > r[0] - 4 && q[0] < r[2] + 4 && q[1] > r[1] - 2 && q[1] < r[3] + 2).length;
     const tI = tablaNodos(g), tD = tablaNodos(g, 33), rI = [g.mx, g.my, g.mx + tI.tw, g.my + tI.alto], rD = [g.mx + g.mw - tD.tw, g.my + 33, g.mx + g.mw, g.my + 33 + tD.alto];
     const der = tapa(rD) < tapa(rI), TN = der ? tD : tI, tX = der ? rD[0] : g.mx, tY = der ? rD[1] : g.my;
-    const { postes, gabTxt, fsT, pT, th, filas, bloques, w1, w2, w3, w4, bw, tw } = TN;
+    const { filasT, fsT, pT, th, filas, bloques, w1, w2, w3, w4, bw, tw } = TN;
     const nx = g.mx + g.mw - 16, ny = g.my + 15;
     // cuadro de circuitos subterráneos (color · nombre · nota), abajo a la derecha del plano
     const cirUs = ST.circ.filter(c => ST.seg.some(sg => sg.cir === c.id && esSub(sg.t) && (!ALC || ALC.s.has(sg.id))));
@@ -4433,11 +4434,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       if (b) tabla += '<line x1="' + f2(x0) + '" y1="' + tY + '" x2="' + f2(x0) + '" y2="' + f2(tY + altoT) + '" stroke="#000" stroke-width="0.3"/>';
       tabla += '<line x1="' + f2(x0 + w1) + '" y1="' + tY + '" x2="' + f2(x0 + w1) + '" y2="' + f2(tY + altoT) + '" stroke="#000" stroke-width="0.25"/>' +
         TT(x0 + pT, tY + th * 0.71, 'NODO', 1, '', w1 - 2 * pT) + TT(x0 + w1 + w2 / 2, tY + th * 0.71, 'ACOMETIDAS', 1, 'middle', w2 - 2 * pT) +
-        (w3 ? '<line x1="' + f2(x0 + w1 + w2) + '" y1="' + tY + '" x2="' + f2(x0 + w1 + w2) + '" y2="' + f2(tY + altoT) + '" stroke="#000" stroke-width="0.25"/>' + TT(x0 + w1 + w2 + pT, tY + th * 0.71, 'GABINETE', 1, '', w3 - 2 * pT) +
+        (w3 ? '<line x1="' + f2(x0 + w1 + w2) + '" y1="' + tY + '" x2="' + f2(x0 + w1 + w2) + '" y2="' + f2(tY + altoT) + '" stroke="#000" stroke-width="0.25"/>' + TT(x0 + w1 + w2 + w3 / 2, tY + th * 0.71, 'GAB', 1, 'middle', w3 - 2 * pT) +
           '<line x1="' + f2(x0 + w1 + w2 + w3) + '" y1="' + tY + '" x2="' + f2(x0 + w1 + w2 + w3) + '" y2="' + f2(tY + altoT) + '" stroke="#000" stroke-width="0.25"/>' + TT(x0 + w1 + w2 + w3 + w4 / 2, tY + th * 0.71, 'MEDIDORES', 1, 'middle', w4 - 2 * pT) : '');
     }
     for (let i = 0; i < filas; i++) { const y = tY + th * (i + 1); tabla += '<line x1="' + tX + '" y1="' + f2(y) + '" x2="' + f2(tX + tw) + '" y2="' + f2(y) + '" stroke="#000" stroke-width="0.2"/>'; }
-    postes.forEach((p, i) => { const x0 = tX + Math.floor(i / filas) * bw, y = tY + th * (i % filas + 1); tabla += TT(x0 + pT, y + th * 0.71, p.n, 0, '', w1 - 2 * pT) + (p.acom > 0 ? TT(x0 + w1 + w2 / 2, y + th * 0.71, p.acom, 0, 'middle', w2 - 2 * pT) : '') + (w3 && gabTxt(p.id) ? TT(x0 + w1 + w2 + pT, y + th * 0.71, gabTxt(p.id), 0, '', w3 - 2 * pT) : ''); });
+    filasT.forEach(({ p, g: gn }, i) => { const x0 = tX + Math.floor(i / filas) * bw, y = tY + th * (i % filas + 1); tabla += TT(x0 + pT, y + th * 0.71, p.n, 0, '', w1 - 2 * pT) + (p.acom > 0 ? TT(x0 + w1 + w2 / 2, y + th * 0.71, p.acom, 0, 'middle', w2 - 2 * pT) : '') + (w3 && gn ? TT(x0 + w1 + w2 + w3 / 2, y + th * 0.71, gn, 0, 'middle', w3 - 2 * pT) : ''); });
     tabla += '</g>';
     // norte
     const norte = '<g font-family="Arial,sans-serif" font-weight="700" font-size="4.2" text-anchor="middle"><path d="M' + nx + ' ' + (ny - 9) + 'L' + (nx + 2.4) + ' ' + ny + 'L' + nx + ' ' + (ny + 9) + 'L' + (nx - 2.4) + ' ' + ny + 'Z" fill="#000"/><path d="M' + (nx - 9) + ' ' + ny + 'L' + nx + ' ' + (ny - 2.4) + 'L' + (nx + 9) + ' ' + ny + 'L' + nx + ' ' + (ny + 2.4) + 'Z" fill="#000"/><circle cx="' + nx + '" cy="' + ny + '" r="1.2" fill="#fff" stroke="#000" stroke-width=".3"/><text x="' + nx + '" y="' + (ny - 10.5) + '">N</text><text x="' + nx + '" y="' + (ny + 14) + '">S</text><text x="' + (nx - 12) + '" y="' + (ny + 1.5) + '">W</text><text x="' + (nx + 12) + '" y="' + (ny + 1.5) + '">E</text></g>';
@@ -5111,7 +5112,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 6.9<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 7.0<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
