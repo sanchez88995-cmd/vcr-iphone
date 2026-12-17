@@ -1861,7 +1861,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     MTS: { n: 'MT subterránea', c: 'MT subterránea' },
     ALP: { n: 'Red de alumbrado público', c: 'Alumbrado público' },
     ACO: { n: 'Acometida a cliente', c: 'Acometida' },
-    A8L: { n: 'Conexión clandestina (A8)', c: 'Clandestino' }
+    A8L: { n: 'Línea directa (clandestino A8)', c: 'Línea directa' }
   };
   const TRED = ['BTT', 'BTA', 'BTS', 'ALP', 'MTA', 'MTS'];
   // notas rápidas del poste (las rojas salen en rojo en pantalla y en el plano)
@@ -2059,6 +2059,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
   function kindDeSym(sym) {
     const y = String(sym || '').toLowerCase(); if (!y) return '';
+    if (/residence|house|home|casa|vivienda/.test(y)) return 'A8';   // casita del Garmin = clandestino A8
     if (/triang/.test(y)) return 'TRAFO';
     if (/block|cube|cubo|box/.test(y)) return 'CAJA';
     if (/(navaid|circle|dot|c[ií]rculo|punto|oval)/.test(y) && /black|negro/.test(y)) return 'MT';
@@ -2173,7 +2174,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // ===================================================================
   // MAPA Y CARTOGRAFÍA
   // ===================================================================
-  const map = L.map('map', { zoomControl: false, maxZoom: 22, zoomSnap: 0.25, wheelPxPerZoomLevel: 90 }).setView([3.43, -76.52], 15);
+  const map = L.map('map', { zoomControl: false, maxZoom: 22, zoomSnap: 0.25, wheelPxPerZoomLevel: 90, fadeAnimation: window.RED_MODO === 'pc', markerZoomAnimation: true }).setView([3.43, -76.52], 15);
   L.control.zoom({ position: 'topright' }).addTo(map);
   L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 120 }).addTo(map);
   // ---- fondos (los mismos de Georreferenciación del revisor: Esri, sin clave)
@@ -2203,7 +2204,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       return img;
     }
   });
-  const T_ = (s, o) => new TCache(ESRI + s + '/MapServer/tile/{z}/{y}/{x}', Object.assign({ maxZoom: 22, maxNativeZoom: 19, crossOrigin: true }, o || {}));
+  // teselas: no se piden durante el pellizco (se piden al soltar) y se guardan alrededor para que el paneo no muestre huecos
+  const T_ = (s, o) => new TCache(ESRI + s + '/MapServer/tile/{z}/{y}/{x}', Object.assign({ maxZoom: 22, maxNativeZoom: 19, crossOrigin: true, updateWhenZooming: false, keepBuffer: 3 }, o || {}));
   const IMG = { maxNativeZoom: 18, attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics' }, CAL = { attribution: 'Mapa © Esri, HERE, Garmin, OpenStreetMap' };
   const BASES = {
     hibrido: { n: 'Híbrido', d: 'Satélite con calles y nombres', sw: 'linear-gradient(135deg,#3f5d3b 0 45%,#f4d35e 45% 52%,#5b7a4a 52%)', cap: [['World_Imagery', IMG], ['Reference/World_Transportation'], ['Reference/World_Boundaries_and_Places']], osc: 1, at: 'Esri · Maxar' },
@@ -2993,7 +2995,26 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   }
   // ancho real del texto (Arial) para que el recuadro y los choques sean exactos
   const anchoTxt = (() => { let cx = null; const memo = new Map(); return (t, fs, w) => { const k = w + '|' + t; let v = memo.get(k); if (v == null) { try { cx = cx || document.createElement('canvas').getContext('2d'); cx.font = w + ' 100px Arial,Helvetica,sans-serif'; v = cx.measureText(t).width / 100; } catch (e) { v = t.length * 0.62; } if (memo.size > 4000) memo.clear(); memo.set(k, v); } return v * fs * 1.03; }; })();
-  const solape = (b, cajas) => { let a = 0; for (const q of cajas) { const w = Math.min(b[2], q[2]) - Math.max(b[0], q[0]), h = Math.min(b[3], q[3]) - Math.max(b[1], q[1]); if (w > 0 && h > 0) a += w * h; } return a; };
+  // área que un recuadro tapa de los ya puestos. Con rejilla (índice espacial) para no comparar contra todos:
+  // con muchos postes era lo que más demoraba cada redibujo (el resultado es exactamente el mismo).
+  const solape = (b, cajas) => {
+    let G = cajas.__g;
+    if (!G) { const cs = Math.max(1e-3, (b[2] - b[0]) * 1.5, (b[3] - b[1]) * 3); G = cajas.__g = { cs, m: new Map(), big: [], n: 0, st: new Int32Array(64), t: 0 }; }
+    const cs = G.cs, cel = x => Math.floor(x / cs);
+    for (; G.n < cajas.length; G.n++) {
+      const q = cajas[G.n], i0 = cel(q[0]), i1 = cel(q[2]), j0 = cel(q[1]), j1 = cel(q[3]);
+      if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400 || !isFinite(i0 + i1 + j0 + j1)) { G.big.push(G.n); continue; }
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = i * 131071 + j; let l = G.m.get(k); if (!l) G.m.set(k, l = []); l.push(G.n); }
+    }
+    if (G.st.length < cajas.length) { const s2 = new Int32Array(cajas.length * 2); s2.set(G.st); G.st = s2; }
+    const t = ++G.t; let a = 0;
+    const ver = n => { if (G.st[n] === t) return; G.st[n] = t; const q = cajas[n], w = Math.min(b[2], q[2]) - Math.max(b[0], q[0]), h = Math.min(b[3], q[3]) - Math.max(b[1], q[1]); if (w > 0 && h > 0) a += w * h; };
+    G.big.forEach(ver);
+    const i0 = cel(b[0]), i1 = cel(b[2]), j0 = cel(b[1]), j1 = cel(b[3]);
+    if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) { for (let n = 0; n < cajas.length; n++) ver(n); return a; }
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const l = G.m.get(i * 131071 + j); if (l) for (let z = 0; z < l.length; z++) ver(l[z]); }
+    return a;
+  };
   // devuelve SVG: xy(p) -> [x,y]; u = 1 mm del plano en unidades de salida
   // op = {sel, apag, toques, etq, acom, arrastre, ks (tamaño de postes y símbolos), kt (tamaño de letras), fN/fL (letra fija, vista de trabajo),
   //       caja (letrero en recuadro, como en Georreferenciación), halo (borde blanco para verse sobre el satélite), lim (borde de la hoja), bloq (zonas ocupadas)}
@@ -3034,6 +3055,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         abre = '<path d="M' + f2(a0x) + ' ' + f2(a0y) + 'L' + f2(x1) + ' ' + f2(y1) + 'M' + f2(x2) + ' ' + f2(y2) + 'L' + f2(b0x) + ' ' + f2(b0y) + '" fill="none" stroke="' + ca + '" stroke-width="' + f2((cc ? 0.42 : 0.3) * us) + '"' + da + '/>';
       }
       out.lin += (apag ? '<g opacity=".22">' : '') + trazoRed(s.t, x1, y1, x2, y2, us, cc ? cc.c : null) + abre + (apag ? '</g>' : '');
+      if (s.t === 'A8L' && op.etq !== false) {
+        const tx0 = 'LÍNEA DIRECTA', fz = op.toques ? Math.max(11, 1.8 * ut) : 1.8 * ut, tw = anchoTxt(tx0, fz, 700), Ls = Math.hypot(x2 - x1, y2 - y1);
+        if (Ls > tw + 0.8 * us) {
+          let ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, r = ang * Math.PI / 180, ox2 = Math.sin(r) * 0.55 * fz, oy2 = -Math.cos(r) * 0.55 * fz;
+          out.ter += '<text x="' + f2(mx + ox2) + '" y="' + f2(my + oy2) + '" transform="rotate(' + f2(ang) + ' ' + f2(mx + ox2) + ' ' + f2(my + oy2) + ')" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="' + f2(fz) + '" font-weight="700" fill="#D7261E" stroke="#fff" stroke-width="' + f2(0.45 * fz) + '" paint-order="stroke" stroke-linejoin="round"' + (apag ? ' opacity=".22"' : '') + '>' + tx0 + '</text>';
+        }
+      }
       if (esRed(s.t)) [[a, x1, y1, 1], [b, x2, y2, -1]].forEach(([p, x, y, sg]) => {
         if (!llevaTerminal(s, p, G, TPn, DT)) return;
         const px = -uy, py = ux, tx = x + ux * 0.35 * us * sg, ty = y + uy * 0.35 * us * sg;
@@ -3077,7 +3106,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       out.pts += g0 + (rg ? '<g transform="rotate(' + f2(rg) + ' ' + f2(c[0]) + ' ' + f2(c[1]) + ')">' + symPunto(p.k, c[0], c[1], us) + '</g>' : symPunto(p.k, c[0], c[1], us)) + g1;
       // letrero: número + KVA + cargas (iguales se suman) + notas (las rojas en rojo) + acometidas
       const fueraHoja = op.bloq && op.lim && (c[0] < op.lim[0] || c[1] < op.lim[1] || c[0] > op.lim[2] || c[1] > op.lim[3]);   // en el PDF: poste fuera de la hoja → sin letrero
-      if (op.etq !== false && !fueraHoja && p.k !== 'EMP') {
+      // en pantalla: el letrero de un poste que quedó fuera de la vista no se calcula (es lo más pesado del redibujo)
+      const fueraVista = !op.bloq && op.lim && (c[0] < op.lim[0] - 80 || c[1] < op.lim[1] - 80 || c[0] > op.lim[2] + 80 || c[1] > op.lim[3] + 80);
+      if (op.etq !== false && !fueraHoja && !fueraVista && p.k !== 'EMP') {
         const grp = {}; cs.forEach(cg => { const k = cg.t + '|' + (cg.w || '') + '|' + (cg.txt || ''); grp[k] = grp[k] ? Object.assign({}, grp[k], { q: (grp[k].q || 1) + (cg.q || 1) }) : Object.assign({}, cg); });
         const LN = [{ t: p.n }].concat(p.k === 'TRAFO' && p.kva ? [{ t: p.kva + ' KVA' }] : [], p.ord && p.ord !== p.n ? [{ t: 'ORD ' + p.ord }] : [], p.cli && p.cli !== p.n ? [{ t: p.cli }] : [], Object.values(grp).map(cg => ({ t: notaCarga(cg) })), (p.notas || []).map(nt => ({ t: nt.t, r: nt.r })), op.acom && p.acom ? [{ t: 'ACOM: ' + p.acom }] : []);
         const ancho = Math.max(...LN.map((l, i) => anchoTxt(l.t, i ? fsL : fsN, i ? 600 : 700))) + 2 * pad, alto = fsN * LH + (LN.length - 1) * fsL * LH + 2 * pad;
@@ -3311,7 +3342,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       return aviso('Conectado a ' + p.n + '. Toca el mapa para otra casa');
     }
     if (MODO === 'dibujar') {
-      if (esCasa(p.k)) return aviso('Las casas se conectan con la herramienta A8 / casa');
+      if (esCasa(p.k)) {
+        if (p.k === 'A8' && CUR && P(CUR) && !esCasa(P(CUR).k)) {
+          const a = CUR; if (ST.seg.some(s => (s.a === a && s.b === p.id) || (s.b === a && s.a === p.id))) return aviso('Ese A8 ya está conectado a ' + P(a).n);
+          cambio(() => { ST.seg.push({ id: nid('s'), a, b: p.id, t: 'A8L' }); });
+          return aviso('Línea directa de ' + P(a).n + ' al A8 · sigues desde ' + P(a).n, 2500);
+        }
+        return aviso(p.k === 'A8' ? 'Toca primero el poste y luego el A8: queda la línea directa' : 'Las casas se conectan con la herramienta A8 / casa', 2500);
+      }
       if (!CUR) { CUR = p.id; pintar(); return aviso('Desde ' + p.n + ': toca el siguiente', 1500); }
       if (CUR === p.id) { CUR = null; pintar(); return aviso('Tramo terminado'); }
       const a = CUR, ya = ST.seg.filter(s => esRed(s.t) && ((s.a === a && s.b === p.id) || (s.b === a && s.a === p.id)));
@@ -3495,10 +3533,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     hojaPunto.id = p.id;
     SEL = p.id; redibujar();
     const tramos = ST.seg.filter(s => s.a === p.id || s.b === p.id), casa = esCasa(p.k);
-    const kinds = casa ? ['A8', 'CLI'] : KPOSTE;
+    const kinds = casa ? ['A8', 'CLI'].concat(KPOSTE.filter(k => k !== 'SIN')) : KPOSTE.concat(['A8']);   // un A8 mal puesto se puede volver poste
     $('#hoja').innerHTML =
       '<div class="hd"><span class="sy">' + puntoMuestra(p.k, 26) + '</span><input id="hN" value="' + esc(p.n) + '" autocomplete="off" aria-label="Número"><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div>' +
-      '<div class="kinds">' + kinds.map(k => '<button class="kb' + (p.k === k ? ' on' : '') + '" data-k="' + k + '">' + puntoMuestra(k, 20) + '<span>' + KIND[k].n.replace(/ \(.*\)/, '') + '</span></button>').join('') + '</div>' +
+      '<div class="kinds">' + kinds.map(k => '<button class="kb' + (p.k === k ? ' on' : '') + '" data-k="' + k + '">' + puntoMuestra(k, 20) + '<span>' + (k === 'A8' ? 'A8 clandestino' : KIND[k].n.replace(/ \(.*\)/, '')) + '</span></button>').join('') + '</div>' +
       (casa ? '<div class="fila"><label>Orden</label><input id="hO" inputmode="numeric" autocomplete="off" value="' + esc(p.ord || '') + '" placeholder="N.º de orden del servicio"></div>' +
         '<div class="fila"><label>Nombre</label><input id="hC" autocomplete="off" value="' + esc(p.cli || '') + '" placeholder="Nombre del cliente / suscriptor"></div>' +
         '<div class="tip">' + ic('info', 16) + '<span>La orden y el nombre sirven para el <b>cruce con el amarre</b>: el receptor de coordenadas compara lo digitado con lo que quedó en el diagrama.</span></div>' : '') +
@@ -3538,7 +3576,20 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const kv = H.querySelector('#hK'); if (kv) kv.onchange = () => cambio(() => { P(p.id).kva = kv.value.trim(); });
     const ho = H.querySelector('#hO'); if (ho) ho.onchange = () => cambio(() => { const v = ho.value.replace(/\s+/g, '').toUpperCase(); if (v) P(p.id).ord = v; else delete P(p.id).ord; });
     const hc = H.querySelector('#hC'); if (hc) hc.onchange = () => cambio(() => { const v = hc.value.trim().toUpperCase().replace(/\s+/g, ' '); if (v) P(p.id).cli = v; else delete P(p.id).cli; });
-    H.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { cambio(() => { P(p.id).k = b.dataset.k; ST.seg.forEach(s => { if ((s.a === p.id || s.b === p.id) && !esRed(s.t)) s.t = b.dataset.k === 'A8' ? 'A8L' : 'ACO'; }); }); hojaPunto(P(p.id)); });
+    H.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      cambio(() => {
+        P(p.id).k = k;
+        // A8: todo lo que llega a él queda como línea directa (roja). Si vuelve a ser poste, la línea directa vuelve a ser red.
+        ST.seg.forEach(s => {
+          if (s.a !== p.id && s.b !== p.id) return; const o = P(s.a === p.id ? s.b : s.a);
+          if (k === 'A8') s.t = 'A8L';
+          else if (k === 'CLI') s.t = o && o.k === 'A8' ? 'A8L' : 'ACO';
+          else if (!esRed(s.t)) s.t = o && esCasa(o.k) ? (o.k === 'A8' ? 'A8L' : 'ACO') : (esRed(TIPO) ? TIPO : 'BTT');
+        });
+      });
+      hojaPunto(P(p.id)); if (k === 'A8') aviso('Quedó como A8 (casita roja): su conexión sale como línea directa', 2500);
+    });
     H.querySelectorAll('[data-rot]').forEach(b => b.onclick = () => { cambio(() => { const q = P(p.id); if (b.dataset.rot === 'auto') delete q.rot; else { const base = typeof q.rot === 'number' ? q.rot : (() => { const s = ST.seg.find(x => esRed(x.t) && (x.a === q.id || x.b === q.id)); if (!s) return 0; const o = P(s.a === q.id ? s.b : s.a), mm = mPorGrado(q.lat); let g = Math.atan2(-(o.lat - q.lat) * mm.la, (o.lon - q.lon) * mm.lo) * 180 / Math.PI; g = ((g % 90) + 90) % 90; return g > 45 ? g - 90 : g; })(); q.rot = Math.round((base + (+b.dataset.rot)) * 10) / 10; } }); hojaPunto(P(p.id)); });
     H.querySelectorAll('[data-ac]').forEach(b => b.onclick = () => { cambio(() => { const q = P(p.id); q.acom = Math.max(0, (q.acom || 0) + (+b.dataset.ac)); }); hojaPunto(P(p.id)); });
     H.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { cambio(() => { P(p.id).cargas.splice(+b.dataset.rc, 1); }); hojaPunto(P(p.id)); });
@@ -3651,7 +3702,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     H.querySelector('[data-ok]').onclick = guardarN;
     H.querySelector('[data-del]').onclick = () => { cambio(() => { ST.notas = ST.notas.filter(x => x.id !== nt.id); }); cerrarHoja(); aviso('Nota borrada'); };
   }
-  function abrirHoja(bajo) { const h = $('#hoja'); h.classList.toggle('bajo', !!bajo); h.classList.add('on'); h.scrollTop = 0; }
+  function abrirHoja(bajo) { const h = $('#hoja'); h.classList.toggle('bajo', !!bajo); h.classList.add('on'); h.scrollTop = 0; h.dataset.k = ''; }
   // en celular el panel tapa la mitad de abajo: subir el mapa para que el poste quede visible
   function verArriba(p) {
     if (!ES_MOVIL()) { const q = map.latLngToContainerPoint([p.lat, p.lon]), w = map.getSize().x, lim = w - 520; if (q.x > lim) map.panBy([q.x - lim * 0.6, 0], { animate: true }); return; }
@@ -4136,6 +4187,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     return { N, lat0, lon0, k, g, b: { s: lat0 - hh, n: lat0 + hh, w: lon0 - hw, e: lon0 + hw }, esq: [[lat0 + hh, lon0 - hw], [lat0 + hh, lon0 + hw], [lat0 - hh, lon0 + hw], [lat0 - hh, lon0 - hw]] };
   }
   function hojaPlano() {
+    // al tocar una opción el panel se vuelve a pintar: queda donde estaba (no salta arriba)
+    const H0 = $('#hoja'), mismo = H0.classList.contains('on') && H0.dataset.k === 'plano', sc0 = mismo ? H0.scrollTop : 0;
     const pl = ST.plano, auto = escalaAuto(), N = +pl.escala || auto;
     VERMARCO = true; SEL = null; CUR = null;
     if (ST.plano.centro) { const f0 = marcoPlano(), den = p => p.lat > f0.b.s && p.lat < f0.b.n && p.lon > f0.b.w && p.lon < f0.b.e, pe = puntosEncuadre(); if (f0 && (!pe.some(den) || (!+ST.plano.escala && !pe.every(den)))) delete ST.plano.centro; }
@@ -4160,7 +4213,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       '<div class="fila"><label>Encabezado</label><input id="pH" value="' + esc(pl.enc || 'Detección y Macromedición · Recuperación de Pérdidas') + '"></div></details>' +
       '<div class="acc"><button class="pri" style="flex:1 1 100%" data-pdf>' + ic('download', 18) + 'Generar PDF</button><button data-svg>' + ic('file', 18) + 'Plano editable (SVG)</button><button data-ed>' + ic('save', 18) + 'Archivo final para supervisión (.redvcr)</button><button data-cx>' + ic('target', 18) + 'Coordenadas definitivas (Excel)</button></div>' +
       '<div class="inf">Al terminar el plano sube el <b>archivo final (.redvcr)</b> al Drive: supervisión lo abre en «Cruce y coordenadas» para bajar las coordenadas y validar que no falte ni sobre ninguna. El dibujo sigue editable en «Mis trafos».</div>';
-    abrirHoja(true);
+    abrirHoja(true); H0.dataset.k = 'plano'; if (mismo) { H0.scrollTop = sc0; requestAnimationFrame(() => { H0.scrollTop = sc0; }); }
     const H = $('#hoja');
     H.querySelector('details').ontoggle = e => { hojaPlano.abierto = e.target.open; };
     const lee = () => { cambio(() => { Object.assign(ST.plano, { trafo: H.querySelector('#pT').value.trim(), fecha: H.querySelector('#pF').value.trim(), insp: H.querySelector('#pI').value.trim(), dib: H.querySelector('#pD').value.trim(), gest: H.querySelector('#pG').value.trim(), enc: H.querySelector('#pH').value.trim() }); }); };
@@ -4880,7 +4933,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 6.1<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 6.2<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
