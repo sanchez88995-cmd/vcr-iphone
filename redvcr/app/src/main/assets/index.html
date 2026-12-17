@@ -3062,7 +3062,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         abre = '<path d="M' + f2(a0x) + ' ' + f2(a0y) + 'L' + f2(x1) + ' ' + f2(y1) + 'M' + f2(x2) + ' ' + f2(y2) + 'L' + f2(b0x) + ' ' + f2(b0y) + '" fill="none" stroke="' + ca + '" stroke-width="' + f2((cc ? 0.42 : 0.3) * us) + '"' + da + '/>';
       }
       out.lin += (apag ? '<g opacity=".22">' : '') + trazoRed(s.t, x1, y1, x2, y2, us, cc ? cc.c : null) + abre + (apag ? '</g>' : '');
-      if (s.t === 'A8L' && op.etq !== false) {
+      if (false && s.t === 'A8L') {   // la línea roja va sin texto
         const tx0 = 'LÍNEA DIRECTA', fz = op.toques ? Math.max(11, 1.8 * ut) : 1.8 * ut, tw = anchoTxt(tx0, fz, 700), Ls = Math.hypot(x2 - x1, y2 - y1);
         if (Ls > tw + 0.8 * us) {
           let ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
@@ -3176,7 +3176,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
   let ETQ = localStorage.getItem('redvcr_etq') !== '0';
   const PAPEL = { A2: [594, 420, 'A2 plotter'], A3: [420, 297, 'A3'], DC: [431.8, 279.4, 'Doble carta'], A4: [297, 210, 'A4'], CARTA: [279.4, 215.9, 'Carta'], OFICIO: [330, 216, 'Oficio'] };
-  let MODO = 'ver', TIPO = localStorage.getItem('redvcr_tipo') || 'BTT', CUR = null, SEL = null, ALC = null, CASA = null, VERMARCO = false;
+  let MODO = 'ver', TIPO = localStorage.getItem('redvcr_tipo') || 'BTT', CUR = null, SEL = null, ALC = null, CASA = null, VERMARCO = false, LINEA_A8 = false;
   let MOVER = null;
   // ---- capa de pantalla. VISTA = 'plano': símbolos y letras al tamaño que saldrán en la hoja (1 mm del papel a la escala del plano)
   // vista de trabajo = como en Georreferenciación (símbolos y letreros de tamaño fijo en pantalla);
@@ -3346,6 +3346,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     if (MODO === 'casa' && CASA) {
       if (esCasa(p.k)) return aviso('Toca el POSTE al que está conectado');
       const c = CASA; CASA = null;
+      if (LINEA_A8) {   // botón «línea roja al poste» del A8: una sola línea por A8, y se vuelve a Ver
+        LINEA_A8 = false;
+        cambio(() => { ST.seg = ST.seg.filter(s => !((s.a === c || s.b === c) && (s.t === 'A8L' || s.t === 'ACO'))); ST.seg.push({ id: nid('s'), a: p.id, b: c, t: 'A8L' }); });
+        modo('ver'); return aviso('Línea roja de ' + p.n + ' al A8 ' + P(c).n, 2200);
+      }
       cambio(() => { ST.seg.push({ id: nid('s'), a: p.id, b: c, t: P(c).k === 'A8' ? 'A8L' : 'ACO' }); });
       if (CASA_PUNTO) { CASA_PUNTO = false; modo('punto'); return aviso('Conectado a ' + p.n + '. La orden y el nombre se completan tocando la casa', 3000); }
       return aviso('Conectado a ' + p.n + '. Toca el mapa para otra casa');
@@ -3355,9 +3360,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         if (p.k === 'A8' && CUR && P(CUR) && !esCasa(P(CUR).k)) {
           const a = CUR; if (ST.seg.some(s => (s.a === a && s.b === p.id) || (s.b === a && s.a === p.id))) return aviso('Ese A8 ya está conectado a ' + P(a).n);
           cambio(() => { ST.seg.push({ id: nid('s'), a, b: p.id, t: 'A8L' }); });
-          return aviso('Línea directa de ' + P(a).n + ' al A8 · sigues desde ' + P(a).n, 2500);
+          return aviso('Línea roja de ' + P(a).n + ' al A8 · sigues desde ' + P(a).n, 2500);
         }
-        return aviso(p.k === 'A8' ? 'Toca primero el poste y luego el A8: queda la línea directa' : 'Las casas se conectan con la herramienta A8 / casa', 2500);
+        return aviso(p.k === 'A8' ? 'Toca primero el poste y luego el A8: queda la línea roja' : 'Las casas se conectan con la herramienta A8 / casa', 2500);
       }
       if (!CUR) { CUR = p.id; pintar(); return aviso('Desde ' + p.n + ': toca el siguiente', 1500); }
       if (CUR === p.id) { CUR = null; pintar(); return aviso('Tramo terminado'); }
@@ -3596,6 +3601,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       '<div class="pres">' + NOTAS_RAP.map((n, i) => '<button class="' + (n.r ? 'r' : '') + '" data-np="' + i + '">' + esc(n.t) + '</button>').join('') + '</div>' +
       (!casa ? '<div class="acc" style="margin-top:8px"><button data-pv>' + (ST.pts.some(q => esPV(q.k) && q.pid === p.id) ? '🌳 Quitar poda verde (PV)' : '🌳 Poda verde (PV)') + '</button></div>' : '') +
       (p.ng ? '<div class="inf">Nota del Garmin: <b>' + esc(p.ng) + '</b></div>' : '') +
+      (p.k === 'A8' ? '<div class="acc"><button class="a8l" data-a8l><i style="display:inline-block;width:22px;height:3px;background:#D7261E;border-radius:2px;margin-right:6px;vertical-align:middle"></i>' + (tramos.length ? 'Cambiar poste de la línea roja' : 'Tirar línea roja al poste') + '</button></div>' : '') +
       '<div class="acc"><button data-mv>' + ic('move', 18) + 'Mover</button>' + (p.k === 'TRAFO' ? '<button class="pri" data-a>' + ic('zap', 18) + 'Alcance</button>' : '') + '<button data-cp>' + ic('copy', 18) + 'Coord.</button><button class="bad" data-del aria-label="Borrar">' + ic('trash', 18) + '</button></div>' +
       '<div class="garm"><span class="gl">GARMIN</span><b>' + aGarmin(p.lat, p.lon) + '</b><button data-cg>' + ic('copy', 15) + 'Copiar</button><button data-ec>' + ic('gps', 15) + 'Editar</button></div>' +
       (p.lat0 != null ? '<div class="garm orig"><span class="gl">ORIGINAL</span><span>' + aGarmin(p.lat0, p.lon0) + ' · movido <b>' + fm(metros({ lat: p.lat0, lon: p.lon0 }, p)) + '</b></span><button data-org>' + ic('undo', 15) + 'Volver</button></div>' : '') +
@@ -3603,6 +3609,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     abrirHoja();
     if (mismo) H0.scrollTop = sc; else verArriba(p);
     const H = $('#hoja');
+    const bA8 = H.querySelector('[data-a8l]'); if (bA8) bA8.onclick = () => { cerrarHoja(); modo('casa'); CASA = p.id; LINEA_A8 = true; redibujar(); aviso('Toca el POSTE del que sale la línea roja al A8 ' + p.n, 3000); };
     H.querySelector('[data-c]').onclick = cerrarHoja;
     H.querySelectorAll('[data-lr]').forEach(b => {
       const [t, w] = b.dataset.lr.split('|'); let lp = 0, tm;
@@ -3771,7 +3778,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
   // ---------- barra
   function modo(m) {
-    MODO = m; CUR = null; CASA = null; if (m !== 'casa') CASA_PUNTO = false; document.body.dataset.modo = m; pintar();
+    MODO = m; CUR = null; CASA = null; LINEA_A8 = false; if (m !== 'casa') CASA_PUNTO = false; document.body.dataset.modo = m; pintar();
     if (m === 'dibujar') aviso('Toca un poste y luego el siguiente · mapa vacío = poste nuevo · mismo poste = terminar', 4000);
     if (m === 'lum') aviso('Toca el mapa donde va la luminaria (pared de la fachada o la red). No es coordenada.', 3500);
     if (m === 'punto') aviso('Toca el mapa donde va, usa tu ubicación o escribe la coordenada; luego escoges qué es', 3200);
@@ -5009,7 +5016,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 6.3<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 6.4<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
