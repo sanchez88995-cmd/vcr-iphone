@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><script>window.__VCR_BUILD__='7.0.3999e2434ae8b5bd51b831ff66e79de1cf7b20e8c623fd2a18dfe9d63e18cb8b';</script>
+<head><script>window.__VCR_BUILD__='7.1.3999e2434ae8b5bd51b831ff66e79de1cf7b20e8c623fd2a18dfe9d63e18cb8b';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F2F2F7"><title>VCR Técnico⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠</title>
@@ -1346,7 +1346,7 @@ html.dvOsc #dvGeo iframe{background:#000}
     <button id="bPlano" class="hb" title="Plano a escala (PDF)" aria-label="Plano a escala"><span data-ic="print"></span><span class="tx">Plano PDF</span></button>
     <button id="bMenu" class="hb" title="Más opciones" aria-label="Menú"><span data-ic="menu"></span></button>
     <input id="fCat" type="file" accept=".zip,.vcrcat,.gdbtable,.gdbtablx,.shp,.dbf,.prj,.cpg,.shx,.geojson,.json,.kml,.kmz,.dxf" multiple hidden>
-    <input id="fImp" type="file" accept=".gpx,.kml,.xml,.json,.redvcr,application/gpx+xml,application/vnd.google-earth.kml+xml" multiple hidden>
+    <input id="fImp" type="file" accept=".gpx,.kml,.xml,.json,.redvcr,.txt,.csv,.tsv,text/plain,text/csv,application/gpx+xml,application/vnd.google-earth.kml+xml" multiple hidden>
   </header>
   <div id="mapw">
     <div id="map"></div>
@@ -1392,6 +1392,7 @@ html.dvOsc #dvGeo iframe{background:#000}
   <button data-m="nuevo"><span data-ic="filenew"></span>Trafo nuevo</button>
   <button data-m="garmin"><span data-ic="import"></span>Traer puntos del Garmin</button>
   <button data-m="coord"><span data-ic="gps"></span>Agregar punto por coordenada</button>
+  <button data-m="tipif"><span data-ic="list"></span>Tipificar puntos sin tipo</button>
   <button data-m="offline"><span data-ic="download"></span>Trabajar sin internet</button>
   <div class="tit">Plano y vista</div>
   <button data-m="plano"><span data-ic="print"></span>Plano a escala (PDF)</button>
@@ -2131,16 +2132,104 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       return d < 0.4;
     });
   }
+  // ---- coordenadas en TXT / CSV / pegadas (el mismo lector de Georreferenciación: reconoce las columnas por su contenido)
+  const TXTC = (() => {
+const RE_DDM=/([NS])\s*(\d{1,2})[°º\s]+(\d{1,2}(?:[.,]\d+)?)['′]?\s*,?\s*([EWO])\s*(\d{1,3})[°º\s]+(\d{1,2}(?:[.,]\d+)?)['′]?/i;
+const RE_DMS=/([NS])\s*(\d{1,2})[°º\s]+(\d{1,2})['′\s]+(\d{1,2}(?:[.,]\d+)?)["″]?\s*,?\s*([EWO])\s*(\d{1,3})[°º\s]+(\d{1,2})['′\s]+(\d{1,2}(?:[.,]\d+)?)["″]?/i;
+const RE_DEC=/(-?\d{1,2}[.,]\d{3,})\s*[,;\s]\s*(-?\d{1,3}[.,]\d{3,})/;
+const num=s=>parseFloat(String(s).replace(',','.'));
+function parseCoord(txt){
+  if(!txt)return null;let m,lat,lon;
+  if((m=txt.match(RE_DMS))){lat=+m[2]+ +m[3]/60+num(m[4])/3600;lon=+m[6]+ +m[7]/60+num(m[8])/3600;if(/s/i.test(m[1]))lat=-lat;if(/[wo]/i.test(m[5]))lon=-lon;}
+  else if((m=txt.match(RE_DDM))){lat=+m[2]+num(m[3])/60;lon=+m[5]+num(m[6])/60;if(/s/i.test(m[1]))lat=-lat;if(/[wo]/i.test(m[4]))lon=-lon;}
+  else if((m=txt.match(RE_DEC))){lat=num(m[1]);lon=num(m[2]);if(lon>60)lon=-lon;}
+  else return null;
+  if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180))return null;
+  return [lat,lon];
+}
+// Reconoce cada columna por su contenido: no hace falta pegar los títulos
+const F_RE={
+  conv:c=>/^\s*-?\d{1,2}[.,]\d{3,}\s*[,;\s]\s*-?\d{1,3}[.,]\d{3,}\s*$/.test(c),
+  garmin:c=>RE_DDM.test(c)||RE_DMS.test(c),
+  alt:c=>/^-?\d+(?:[.,]\d+)?\s*m(?:snm)?$/i.test(c),
+  fecha:c=>/\d{1,2}\/\d{1,2}\/\d{2,4}/.test(c),
+  tip:c=>/^(MT|BT|CAJA\w*|CMT|CBT|T|TR|TRAFO|TRANSFORMADOR|PEDESTAL|OC|LUM|LUMINARIA|AP|ALUMBRADO|C\d*|CLIENTE|A-?8)$/i.test(c.replace(/\s+/g,'')),
+  nodo:c=>/^\d+\s*[_-]?\s*ILEG\w*$/i.test(c)||/^\d{5,8}$/.test(c)||/^CAJA[\s_-]*\d+$/i.test(c)||/^(C|A-?8|OC|T|#)\s*-\s*\w+/i.test(c),
+  trafo:c=>/^[A-Z]{1,2}\d{2,6}$/i.test(c),
+  orden:c=>/^\d{3,6}$/.test(c),
+  tec:c=>/[A-Za-zÁÉÍÓÚÑáéíóúñ]{3,}/.test(c)&&!/ILEG/i.test(c)&&!/^[A-Z]{1,2}\d/i.test(c)&&!F_RE.tip(c)
+};
+const STD=['tec','orden','trafo','nodo','obs','garmin','conv','alt','fecha','tip'];
+const FNOM={tec:'TÉCNICO',orden:'ORDEN',trafo:'TRAFO',nodo:'NODO',obs:'OBSERVACIÓN',garmin:'GARMIN',conv:'CONVERTIDAS',alt:'ALTURA',fecha:'FECHA',tip:'TIPIFICACIÓN'};
+function detectCols(tab){
+  const n=Math.max(...tab.map(r=>r.length)),cols=[...Array(n).keys()],tot=tab.length;
+  const ne=c=>tab.map(r=>(r[c]||'').trim()).filter(Boolean);
+  const score=(f,c)=>{const v=ne(c);if(!v.length)return 0;let s=v.filter(F_RE[f]).length/v.length*(v.length/tot);
+    const dif=new Set(v).size;
+    if(f==='nodo')s*=(dif<=1&&v.length>2)?0.2:0.6+0.4*(dif/v.length);
+    if(f==='orden'||f==='trafo'||f==='tec')s*=0.6+0.4*(1-(dif-1)/Math.max(1,v.length));
+    return s;};
+  const ix={},usado=new Set();
+  ['conv','garmin','fecha','alt','tip','nodo','trafo','orden','tec'].forEach(f=>{
+    let best=-1,bs=0.45;
+    cols.forEach(c=>{if(usado.has(c))return;const sc=score(f,c)+(STD[c]===f?0.06:0);if(sc>bs){bs=sc;best=c;}});
+    if(best>=0){ix[f]=best;usado.add(best);}
+  });
+  if(n>=10&&!usado.has(4))ix.obs=4;
+  else{const c=cols.find(c=>!usado.has(c)&&ne(c).some(x=>/[A-Za-z]/.test(x)));if(c!=null)ix.obs=c;}
+  return ix;
+}
+function readRows(text,preferGarmin){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());if(!lines.length)return{pts:[],skipped:0,ix:null,head:false};
+  const split=l=>l.includes('\t')?l.split('\t'):(l.includes(';')?l.split(';'):[l]);
+  const first=split(lines[0]).map(c=>c.trim().toUpperCase());
+  let start=0,ix,head=false;
+  if(!parseCoord(lines[0])&&first.some(c=>/NODO|GARMIN|CONVERTID|COORD|TIPIF/.test(c))){
+    head=true;start=1;const col=re=>first.findIndex(c=>re.test(c));
+    ix={nodo:col(/NODO/),obs:col(/OBSERV/),tip:col(/TIPIF|TIPO/),fecha:col(/FECHA/),trafo:col(/^TRAFO/),orden:col(/ORDEN/),tec:col(/TECNIC/),conv:col(/CONVERTID|DECIMAL/),garmin:col(/GARMIN/),alt:col(/ALTURA/)};
+  }else ix=detectCols(lines.map(l=>split(l).map(c=>c.trim())));
+  const pts=[];let skipped=0;
+  for(let k=start;k<lines.length;k++){
+    const cells=split(lines[k]);const get=f=>{const i=ix[f];return i!=null&&i>=0&&cells[i]!=null?cells[i].trim():'';};
+    let c=null;
+    const order=preferGarmin?['garmin','conv']:['conv','garmin'];
+    for(const f of order){if((c=parseCoord(get(f))))break;}
+    if(!c){for(const cell of cells){if((c=parseCoord(cell)))break;}}
+    if(!c&&cells.length>1){c=parseCoord(cells.join(' '));}
+    if(!c){skipped++;continue;}
+    const pick=f=>{const v=get(f);if(v&&F_RE[f](v))return v;const x=cells.find(x=>F_RE[f](x.trim()));return x?x.trim():(F_RE[f]?'':v);};
+    const obs=get('obs'),tip=(get('tip')||cells.find(x=>F_RE.tip(x.trim()))||'').toUpperCase(),nodo=get('nodo')||String(pts.length+1),tc=get('trafo');
+    pts.push({lat:c[0],lon:c[1],nodo,obs,tip:tip.replace(/\s+/g,''),trafo:/TRAFO|TRANSF/i.test(obs)||/^(TRAFO|TR|T|TRANSFORMADOR)$/.test(tip.replace(/\s+/g,''))||cells.some(x=>/^\s*(TRAFO|TRANSFORMADOR)\s*$/i.test(x))||(!!tc&&nodo.toUpperCase()===tc.toUpperCase()),fecha:pick('fecha'),trafoCode:tc,orden:get('orden'),tec:get('tec'),garmin:pick('garmin'),conv:pick('conv'),alt:pick('alt'),row:k+1});
+  }
+  return{pts,skipped,ix,head};
+}
+    return { readRows, parseCoord };
+  })();
+  const kindDeTip = (tip, esTrafo) => {
+    const t = String(tip || '').toUpperCase().replace(/\s+/g, '');
+    if (esTrafo || /^(T|TR|TRAFO|TRANSFORMADOR)$/.test(t)) return 'TRAFO';
+    if (t === 'MT') return 'MT'; if (t === 'BT') return 'BT';
+    if (/^(CAJA\w*|CBT|CMT)$/.test(t)) return 'CAJA'; if (/^A-?8$/.test(t)) return 'A8'; if (/^(GAB\w*|TABLERO)$/.test(t)) return 'GAB';
+    if (/^(C\d*|CLIENTE)$/.test(t)) return 'CLI';
+    return 'SIN';   // sin tipificar: el usuario lo tipifica a mano
+  };
   function importarTexto(txt, archivo, agregar, preguntar, nuevo) {
     const t = txt.trim();
+    const esTxt = !t.startsWith('{') && !t.startsWith('<');
     if (t.startsWith('{')) {
       const d = JSON.parse(t); if (!d.pts) throw new Error('No es un respaldo de Red VCR');
       libGuardarActual(); cambio(() => { ST = d; if (!ST.tid) ST.tid = nuevoTid(); }); encuadrar();
       return aviso('Respaldo cargado: ' + ST.pts.length + ' puntos, ' + ST.seg.length + ' tramos');
     }
-    const x = new DOMParser().parseFromString(t, 'application/xml');
-    if (x.querySelector('parsererror')) throw new Error('El archivo no se pudo leer');
     const nuevos = [];
+    if (esTxt) {
+      const R = TXTC.readRows(t, false);
+      R.pts.forEach(q => nuevos.push({ n: q.nodo || 'Punto', lat: q.lat, lon: q.lon, sym: '', nota: '', alt: String(q.alt || '').replace(/[^\d.,-]/g, '').replace(',', '.'), t: '', kTxt: kindDeTip(q.tip, q.trafo) }));
+      if (!nuevos.length) throw new Error('No encontré coordenadas en ' + archivo + '. Cada fila debe tener una coordenada (decimal o Garmin N 3°…).');
+    }
+    const x = esTxt ? null : new DOMParser().parseFromString(t, 'application/xml');
+    if (x && x.querySelector('parsererror')) throw new Error('El archivo no se pudo leer');
+    if (x) {
     x.querySelectorAll('wpt').forEach(w => {
       const lat = +w.getAttribute('lat'), lon = +w.getAttribute('lon'); if (!isFinite(lat) || !isFinite(lon)) return;
       const tx = s => { const e = w.querySelector(s); return e ? e.textContent.trim() : ''; };
@@ -2151,9 +2240,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       const [lon, lat] = c.textContent.trim().split(/[\s,]+/).map(Number); if (!isFinite(lat) || !isFinite(lon)) return;
       const nm = pm.querySelector('name'), ds = pm.querySelector('description'), wh = pm.querySelector('when'), al = c.textContent.trim().split(/[\s,]+/)[2]; nuevos.push({ n: nm ? nm.textContent.trim() : 'Punto', lat, lon, sym: '', nota: ds ? ds.textContent.replace(/<[^>]+>/g, ' ').trim() : '', alt: al && +al ? al : '', t: wh ? wh.textContent.trim() : '' });
     });
+    }
     if (!nuevos.length) throw new Error('No encontré puntos en ' + archivo);
     // el mismo GPX otra vez sobre su trafo (mismo nombre): no borra el dibujo, solo completa lo que falte (altura, fecha, puntos nuevos)
-    const nomNuevo = String(archivo || '').replace(/\.(gpx|kml|xml)$/i, '').trim();
+    const nomNuevo = String(archivo || '').replace(/\.(gpx|kml|xml|txt|csv|tsv)$/i, '').trim();
     if (!agregar && ST.pts.length && nomNuevo && nomNuevo.toUpperCase() === String(ST.nombre || '').trim().toUpperCase()) agregar = true;
     // el GPX trae puntos que ya están en el trafo abierto (trabajo de ayer + lo de hoy): se agrega solo lo nuevo
     if (!agregar && !nuevo && ST.pts.length && nuevos.some(q => yaEsta(q))) agregar = true;
@@ -2165,19 +2255,20 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       if (!agregar) {
       const v = ST.plano || {}, guarda = {}; ['dib', 'gest', 'enc', 'papel', 'ks', 'kt', 'fondo', 'notas'].forEach(k => { if (v[k] != null) guarda[k] = v[k]; }); if (!tecnicoPerfil() && v.insp) guarda.insp = v.insp;
       libGuardarActual();
-      ST = { tid: nuevoTid(), nombre: String(archivo || '').replace(/\.(gpx|kml|xml)$/i, '').trim(), pts: [], seg: [], n: ST.n || 0, plano: guarda, notas: [] };
+      ST = { tid: nuevoTid(), nombre: String(archivo || '').replace(/\.(gpx|kml|xml|txt|csv|tsv)$/i, '').trim(), pts: [], seg: [], n: ST.n || 0, plano: guarda, notas: [] };
       ALC = null; CUR = null; SEL = null;
       }
       nuevos.forEach(q => {
         const ya = yaEsta(q);
         if (ya) { let c = 0; if (ya.alt == null && +q.alt > 0) { ya.alt = Math.round(+q.alt); c = 1; } if (!ya.t && q.t) { ya.t = q.t; c = 1; } comp += c; rep++; return; }
-        const np = { id: nid('p'), n: q.n, lat: q.lat, lon: q.lon, k: kindDe(q.n, q.sym), cargas: [], acom: 0, notas: [] }; if (+q.alt > 0) np.alt = Math.round(+q.alt); if (q.t) np.t = q.t; ST.pts.push(np); ag++;
+        const np = { id: nid('p'), n: q.n, lat: q.lat, lon: q.lon, k: q.kTxt || kindDe(q.n, q.sym), cargas: [], acom: 0, notas: [] }; if (+q.alt > 0) np.alt = Math.round(+q.alt); if (q.t) np.t = q.t; ST.pts.push(np); ag++;
         if (q.nota) aplicarNota(np, q.nota);
       });
     });
     encuadrar();
     const sin = ST.pts.filter(p => p.k === 'SIN').length;
     aviso((agregar && habia ? (ag ? ag + ' coordenada' + (ag === 1 ? ' nueva agregada' : 's nuevas agregadas') : 'No había coordenadas nuevas') + (rep ? ' · ' + rep + ' ya estaban (omitidas)' : '') + (comp ? ' · ' + comp + ' completadas con altura y fecha' : '') : ag + ' puntos cargados' + (comp ? ' · ' + comp + ' completados con altura y fecha' : '') + (rep && !comp ? ' · ' + rep + ' repetidos' : '')) + (sin ? ' · ' + sin + ' sin tipificar (gris)' : '') + (habia && !agregar ? ' · se borró el trafo anterior (Deshacer lo recupera)' : ''), 5500);
+    if (sin && esTxt) setTimeout(() => hojaTipificar(), 700);
   }
 
   // ===================================================================
@@ -3884,6 +3975,29 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     try { const c = L.circleMarker([p.lat, p.lon], { radius: 26, color: '#E8541C', weight: 4, fill: false, interactive: false }).addTo(map); let n = 0; const t = setInterval(() => { n++; c.setStyle({ opacity: n % 2 ? 0.15 : 1 }); if (n > 7) { clearInterval(t); map.removeLayer(c); } }, 280); } catch (e) { }
   }
   $('#bBus').onclick = hojaBuscar;
+  // tipificar a mano los puntos que llegaron sin tipo (TXT sin tipificación): va de uno en uno por el mapa
+  function hojaTipificar(desde) {
+    const pend = () => ST.pts.filter(p => p.k === 'SIN');
+    const l = pend(); if (!l.length) { cerrarHoja(); return aviso('No hay puntos sin tipificar', 1800); }
+    let p = desde && P(desde) && P(desde).k === 'SIN' ? P(desde) : l[0];
+    if (!map.getBounds().pad(-0.2).contains([p.lat, p.lon]) || map.getZoom() < 19) map.setView([p.lat, p.lon], Math.max(map.getZoom(), 20), { animate: false });
+    SEL = p.id; redibujar(); verArriba(p);
+    try { const c = L.circleMarker([p.lat, p.lon], { radius: 22, color: '#E8541C', weight: 4, fill: false, interactive: false }).addTo(map); setTimeout(() => map.removeLayer(c), 1500); } catch (e) { }
+    const H = $('#hoja'); abrirHoja();
+    const tipos = ['BT', 'MT', 'TRAFO', 'CAJA', 'GAB', 'A8', 'CLI'].filter(k => KIND[k]);
+    H.innerHTML = '<div class="hd"><span class="sy">' + puntoMuestra('SIN', 24) + '</span><b class="tt">Tipificar: ' + esc(p.n) + '</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div>' +
+      '<p style="margin:2px 2px 8px;opacity:.75">Faltan <b>' + l.length + '</b> sin tipificar. Escoge qué es este punto:</p>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px">' + tipos.map(k => '<button data-tk="' + k + '" style="display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid var(--line,#dde);background:transparent;color:inherit;font:600 14px inherit;cursor:pointer">' + puntoMuestra(k, 22) + '<span>' + esc(k === 'CLI' ? 'Cliente' : k === 'GAB' ? 'Gabinete' : k === 'TRAFO' ? 'Trafo' : k === 'CAJA' ? 'Caja BT' : k) + '</span></button>').join('') + '</div>' +
+      '<div class="acc" style="margin-top:10px"><button data-sk>Saltar este</button><button data-ed>Editar el punto</button></div>';
+    H.querySelector('[data-c]').onclick = () => { SEL = null; cerrarHoja(); redibujar(); };
+    H.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => {
+      cambio(() => { p.k = b.dataset.tk; p.n = nodoIleg(p.n, p.k); });
+      const sig = pend(); if (!sig.length) { SEL = null; cerrarHoja(); redibujar(); return aviso('Listo: todos los puntos quedaron tipificados', 2200); }
+      const i = l.indexOf(p); hojaTipificar((sig.find(q => l.indexOf(q) > i) || sig[0]).id);
+    });
+    H.querySelector('[data-sk]').onclick = () => { const i = l.indexOf(p), sig = l[(i + 1) % l.length]; if (sig === p) return aviso('Es el único que falta', 1500); hojaTipificar(sig.id); };
+    H.querySelector('[data-ed]').onclick = () => tocarPunto(p);
+  }
   $('#nom').onchange = () => cambio(() => { ST.nombre = $('#nom').value.trim(); });
   $('#bImp').onclick = () => $('#fImp').click();
   $('#fImp').onchange = async e => {
@@ -3935,6 +4049,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     trafos: () => hojaTrafos(),
     garmin: () => hojaGarmin(),
     coord: () => hojaEscribir(''),
+    tipif: () => hojaTipificar(),
     coordx: () => coordsExcel(ST),
     offline: () => hojaOffline()
   };
@@ -5113,7 +5228,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 7.0⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 7.1⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
