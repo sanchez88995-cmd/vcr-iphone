@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><script>window.__VCR_BUILD__='7.3.3999e2434ae8b5bd51b831ff66e79de1cf7b20e8c623fd2a18dfe9d63e18cb8b';</script>
+<head><script>window.__VCR_BUILD__='7.4.3999e2434ae8b5bd51b831ff66e79de1cf7b20e8c623fd2a18dfe9d63e18cb8b';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F2F2F7"><title>VCR Técnico⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠</title>
@@ -1394,6 +1394,7 @@ html.dvOsc #dvGeo iframe{background:#000}
   <button data-m="coord"><span data-ic="gps"></span>Agregar punto por coordenada</button>
   <button data-m="tipif"><span data-ic="list"></span>Tipificar puntos sin tipo</button>
   <button data-m="revisar"><span data-ic="alert"></span>Revisar inconsistencias</button>
+  <button data-m="lums"><span data-ic="bulb"></span>Luminarias del plano</button>
   <button data-m="offline"><span data-ic="download"></span>Trabajar sin internet</button>
   <div class="tit">Plano y vista</div>
   <button data-m="plano"><span data-ic="print"></span>Plano a escala (PDF)</button>
@@ -4101,6 +4102,7 @@ function readRows(text,preferGarmin){
     coord: () => hojaEscribir(''),
     tipif: () => hojaTipificar(),
     revisar: () => hojaRevision(),
+    lums: () => hojaLuminarias(),
     coordx: () => coordsExcel(ST),
     offline: () => hojaOffline()
   };
@@ -4448,6 +4450,31 @@ function readRows(text,preferGarmin){
     return NICE.find(v => v >= need) || Math.ceil(need / 500) * 500;
   }
   // tabla NODO / CANT ACOM: todos los nodos de BT ya escritos (la cantidad la llena el técnico a mano); columnas según cuántos nodos haya
+  // luminarias por nodo secundario: [{ p, tec, w, q }] agrupadas por poste, tecnología y potencia
+  function lumPorNodo(d) {
+    const pts = d.pts || [], seg = d.seg || [], byId = id => pts.find(q => q.id === id), postes = pts.filter(p => !esCasa(p.k) && !esLF(p.k) && p.k !== 'EMP' && !esPV(p.k));
+    const acc = new Map(), add = (p, c, q) => { const tec = (CARGAS[c.t] || { nota: c.t }).nota, k = p.id + '|' + tec + '|' + (c.w || 0); const x = acc.get(k) || acc.set(k, { p, tec, w: c.w || 0, q: 0 }).get(k); x.q += q; };
+    postes.forEach(p => (p.cargas || []).forEach(c => { if (esLum(c.t)) add(p, c, c.q || 1); }));
+    pts.filter(l => esLF(l.k) && l.lc).forEach(l => {
+      let po = null; const vis = new Set([l.id]), cola = [l.id];
+      while (cola.length && !po) { const u = cola.shift(); seg.forEach(sg => { if (po || (sg.a !== u && sg.b !== u)) return; const v = sg.a === u ? sg.b : sg.a; if (vis.has(v)) return; vis.add(v); const q = byId(v); if (!q) return; if (postes.includes(q)) po = q; else if (esLF(q.k) || q.k === 'EMP') cola.push(v); }); }
+      if (!po) { let dm = 30; postes.forEach(q => { const m = metros(q, l); if (m < dm) { dm = m; po = q; } }); }
+      if (po) add(po, l.lc, 1);
+    });
+    return [...acc.values()];
+  }
+  function hojaLuminarias() {
+    const L0 = lumPorNodo(ST), DT = distTrafo(), H = $('#hoja'); abrirHoja();
+    const L = L0.sort((a, b) => ((DT[a.p.id] == null ? 1e6 : DT[a.p.id]) - (DT[b.p.id] == null ? 1e6 : DT[b.p.id])) || String(a.p.n).localeCompare(String(b.p.n), 'es', { numeric: true }) || a.tec.localeCompare(b.tec) || a.w - b.w);
+    const tot = L.reduce((n, x) => n + x.q, 0);
+    H.innerHTML = '<div class="hd"><span class="sy">' + ic('bulb', 24) + '</span><b class="tt">Luminarias del plano</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div>' +
+      (L.length ? '<p style="margin:2px 2px 8px;opacity:.8"><b>' + tot + '</b> luminaria(s) en ' + new Set(L.map(x => x.p.id)).size + ' nodo(s). Toca una fila para ir al poste.</p>' +
+      '<div style="max-height:56vh;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr>' + ['Nodo secundario', 'Tecnología', 'Potencia (W)', 'Cant.'].map(t => '<th style="text-align:left;padding:6px 6px;border-bottom:2px solid var(--line,#ccd);font-size:12px">' + t + '</th>').join('') + '</tr></thead><tbody>' +
+      L.map((x, i) => '<tr data-li="' + i + '" style="cursor:pointer"><td style="padding:7px 6px;border-bottom:1px solid var(--line,#e3e3ea);font-weight:600">' + esc(x.p.n) + '</td><td style="padding:7px 6px;border-bottom:1px solid var(--line,#e3e3ea)">' + esc(x.tec) + '</td><td style="padding:7px 6px;border-bottom:1px solid var(--line,#e3e3ea)">' + (x.w || '<b style="color:#C62828">falta</b>') + '</td><td style="padding:7px 6px;border-bottom:1px solid var(--line,#e3e3ea)">' + x.q + '</td></tr>').join('') + '</tbody></table></div>'
+      : '<p style="margin:6px 2px">Este plano todavía no tiene luminarias.</p>');
+    H.querySelector('[data-c]').onclick = cerrarHoja;
+    H.querySelectorAll('[data-li]').forEach(r => r.onclick = () => irANodo(L[+r.dataset.li].p));
+  }
   function tablaNodos(g, top) {
     const DTn = distTrafo(), conBT = new Set(); ST.seg.forEach(sg => { if (/^BT|^ALP/.test(sg.t)) { conBT.add(sg.a); conBT.add(sg.b); } });
     const natural = (a, b) => String(a.n).localeCompare(String(b.n), 'es', { numeric: true });
@@ -4496,6 +4523,7 @@ function readRows(text,preferGarmin){
       '<div class="fila"><label>Escala 1:</label><div class="ws">' + [250, 465, 500, 632, 750, 1000].map(n => '<button class="wb' + (+pl.escala === n ? ' on' : '') + '" data-e="' + n + '">' + n + '</button>').join('') + '<button class="wb' + (!pl.escala ? ' on' : '') + '" data-e="">Auto ' + auto + '</button><input id="pE" inputmode="numeric" value="' + esc(pl.escala && ![250, 465, 500, 632, 750, 1000].includes(+pl.escala) ? pl.escala : '') + '" placeholder="Otra"></div></div>' +
       '<div class="fila"><label>Papel</label><div class="ws">' + Object.keys(PAPEL).map(k => '<button class="wb' + ((pl.papel || 'A3') === k ? ' on' : '') + '" data-pa="' + k + '">' + PAPEL[k][2] + '</button>').join('') + '</div></div>' +
       '<div class="fila"><label>Fondo del plano</label><div class="ws">' + [['calles', 'Calles (recomendado)'], ['mapa', 'El mismo del mapa'], ['blanco', 'Sin fondo']].map(([k, t]) => '<button class="wb' + ((pl.fondo || 'calles') === k ? ' on' : '') + '" data-fp="' + k + '">' + t + '</button>').join('') + '</div></div>' +
+      (lumPorNodo(ST).length ? '<label class="tg"><input type="checkbox" data-lms' + (pl.lums !== false ? ' checked' : '') + '><span><b>Cuadro de luminarias</b><i>Nodo secundario, tecnología, potencia y cantidad</i></span></label>' : '') +
       (ST.pts.filter(p => esCasa(p.k)).length > 1 ? '<label class="tg"><input type="checkbox" data-abr' + (pl.abrir !== false ? ' checked' : '') + '><span><b>Separar las casas (A8) amontonadas</b><i>Solo en el dibujo: el punto GPS no se mueve, queda un puntico y una guía</i></span></label>' : '') +
       (ST.notas && ST.notas.length ? '<label class="tg"><input type="checkbox" data-cn' + (pl.notas ? ' checked' : '') + '><span><b>Incluir mis notas en el plano</b><i>' + ST.notas.length + ' nota(s)</i></span></label>' : '') +
       '<div class="fila"><label>Postes y símbolos</label><div class="ws">' + opc([0.6, 0.8, 1, 1.3, 1.6, 2], 'ks', k.ks) + '</div></div>' +
@@ -4523,6 +4551,7 @@ function readRows(text,preferGarmin){
     H.querySelector('[data-cen]').onclick = () => { const c = map.getCenter(); cambio(() => { ST.plano.centro = [c.lat, c.lng]; }); hojaPlano(); };
     H.querySelector('[data-rc]').onclick = () => { cambio(() => { delete ST.plano.centro; }); hojaPlano(); const f = marcoPlano(); if (f) map.fitBounds(L.latLngBounds(f.esq.map(q => L.latLng(q[0], q[1]))), { paddingTopLeft: [20, 20], paddingBottomRight: ES_MOVIL() ? [20, map.getSize().y * 0.38] : [460, 20] }); };
     H.querySelectorAll('[data-fp]').forEach(b => b.onclick = () => { cambio(() => { ST.plano.fondo = b.dataset.fp; }); hojaPlano(); });
+    const lms = H.querySelector('[data-lms]'); if (lms) lms.onchange = () => cambio(() => { ST.plano.lums = lms.checked; });
     const abr = H.querySelector('[data-abr]'); if (abr) abr.onchange = () => cambio(() => { ST.plano.abrir = abr.checked; });
     const cn = H.querySelector('[data-cn]'); if (cn) cn.onchange = () => cambio(() => { ST.plano.notas = cn.checked; });
     H.querySelector('[data-tpap]').onclick = () => tamanoPapel();
@@ -4605,7 +4634,26 @@ function readRows(text,preferGarmin){
       for (let i = 0; i <= nF; i++) { const y = yA + rh * (i + 2); if (i < nF) k += '<line x1="' + f2(xA) + '" y1="' + f2(y) + '" x2="' + f2(xA + W) + '" y2="' + f2(y) + '" stroke="#000" stroke-width="' + (i ? 0.2 : 0.3) + '"/>'; if (i < cls.length) k += T(xA + 1.5, y + 3.8, cls[i], 0, 'start'); }
       clSvg = k + '</g>';
     }
-    const red = dibujarRed(xy, 1, { ...kPlano(), etq: true, acom: false, apag: null, abrirCasas: ST.plano.abrir !== false, notas: !!ST.plano.notas, lim: [g.mx + 0.5, g.my + 0.5, g.mx + g.mw - 0.5, g.my + g.mh - 0.5], bloq: [[tX - 1, tY, tX + tw + 1, tY + th * (filas + 1) + 1], [nx - 15, ny - 16, nx + 15, ny + 16]].concat(cirBox ? [cirBox] : [], clBox ? [clBox] : []) });
+    let lumBox = null, lumSvg = '';
+    if (ST.plano.lums !== false) {
+      const LN = lumPorNodo(ST), orden = []; filasT.forEach(f => { if (!orden.includes(f.p.id)) orden.push(f.p.id); });
+      LN.sort((a, b) => ((orden.indexOf(a.p.id) + 1 || 1e6) - (orden.indexOf(b.p.id) + 1 || 1e6)) || a.tec.localeCompare(b.tec) || a.w - b.w);
+      if (LN.length) {
+        const AW = (t, pe) => anchoTxt(t, fsT, pe) * 1.12 + 0.6, c1 = Math.min(40, Math.max(AW('NODO SEC.', 700), ...LN.map(x => AW(x.p.n, 400)))) + 2 * pT,
+          c2 = Math.max(AW('TECNOLOGÍA', 700) * 0.88, ...LN.map(x => AW(x.tec, 400))) + 2 * pT, c3 = AW('POTENCIA (W)', 700) * 0.88 + 2 * pT, c4 = AW('CANT.', 700) + 2 * pT, W = c1 + c2 + c3 + c4, Hh = th * (LN.length + 2);
+        const yBajo = tY + th * (filas + 1) + 3, cabe = yBajo + Hh <= (cirBox && cirBox[0] < tX + tw + 2 && cirBox[2] > tX - 2 ? cirBox[1] - 2 : g.my + g.mh - 1);
+        const xL = cabe ? tX : der ? tX - W - 3 : tX + tw + 3, yL = cabe ? yBajo : tY;
+        lumBox = [xL - 1, yL - 1, xL + W + 1, yL + Hh + 1];
+        const TT2 = (x, y, t, b, a, mw) => { t = String(t); const pe = b ? 700 : 400; let z = fsT; const w = anchoTxt(t, z, pe) * 1.12; if (w > mw) z = Math.max(fsT * 0.7, z * mw / w); while (t.length > 1 && anchoTxt(t, z, pe) * 1.12 > mw) t = t.slice(0, -2) + '…'; return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(z) + '" font-weight="' + (b ? 700 : 400) + '"' + (a ? ' text-anchor="' + a + '"' : '') + ' fill="#000">' + esc(t) + '</text>'; };
+        const vl = x => '<line x1="' + f2(x) + '" y1="' + f2(yL + th) + '" x2="' + f2(x) + '" y2="' + f2(yL + Hh) + '" stroke="#000" stroke-width="0.25"/>';
+        let k = '<g font-family="Arial,sans-serif"><rect x="' + f2(xL) + '" y="' + f2(yL) + '" width="' + f2(W) + '" height="' + f2(Hh) + '" fill="#fff" stroke="#000" stroke-width="0.3"/>' + TT2(xL + W / 2, yL + th * 0.71, 'LUMINARIAS', 1, 'middle', W - 2 * pT) +
+          '<line x1="' + f2(xL) + '" y1="' + f2(yL + th) + '" x2="' + f2(xL + W) + '" y2="' + f2(yL + th) + '" stroke="#000" stroke-width="0.3"/>' + vl(xL + c1) + vl(xL + c1 + c2) + vl(xL + c1 + c2 + c3) +
+          TT2(xL + pT, yL + th * 1.71, 'NODO SEC.', 1, '', c1 - 2 * pT) + TT2(xL + c1 + c2 / 2, yL + th * 1.71, 'TECNOLOGÍA', 1, 'middle', c2 - 2 * pT) + TT2(xL + c1 + c2 + c3 / 2, yL + th * 1.71, 'POTENCIA (W)', 1, 'middle', c3 - 2 * pT) + TT2(xL + c1 + c2 + c3 + c4 / 2, yL + th * 1.71, 'CANT.', 1, 'middle', c4 - 2 * pT);
+        LN.forEach((x, i) => { const y = yL + th * (i + 2); k += '<line x1="' + f2(xL) + '" y1="' + f2(y) + '" x2="' + f2(xL + W) + '" y2="' + f2(y) + '" stroke="#000" stroke-width="' + (i ? 0.2 : 0.3) + '"/>' + TT2(xL + pT, y + th * 0.71, x.p.n, 0, '', c1 - 2 * pT) + TT2(xL + c1 + c2 / 2, y + th * 0.71, x.tec, 0, 'middle', c2 - 2 * pT) + TT2(xL + c1 + c2 + c3 / 2, y + th * 0.71, x.w || '', 0, 'middle', c3 - 2 * pT) + TT2(xL + c1 + c2 + c3 + c4 / 2, y + th * 0.71, x.q, 0, 'middle', c4 - 2 * pT); });
+        lumSvg = k + '</g>';
+      }
+    }
+    const red = dibujarRed(xy, 1, { ...kPlano(), etq: true, acom: false, apag: null, abrirCasas: ST.plano.abrir !== false, notas: !!ST.plano.notas, lim: [g.mx + 0.5, g.my + 0.5, g.mx + g.mw - 0.5, g.my + g.mh - 0.5], bloq: [[tX - 1, tY, tX + tw + 1, tY + th * (filas + 1) + 1], [nx - 15, ny - 16, nx + 15, ny + 16]].concat(cirBox ? [cirBox] : [], clBox ? [clBox] : [], lumBox ? [lumBox] : []) });
     const TT = (x, y, t, b, a, mw) => { t = String(t); const pe = b ? 700 : 400; let z = fsT; const w = anchoTxt(t, z, pe) * 1.12; if (w > mw) z = Math.max(fsT * 0.7, z * mw / w); while (t.length > 1 && anchoTxt(t, z, pe) * 1.12 > mw) t = t.slice(0, -2) + '…'; return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(z) + '"' + (b ? ' font-weight="700"' : '') + (a ? ' text-anchor="' + a + '"' : '') + '>' + esc(t) + '</text>'; };
     const altoT = th * (filas + 1);
     let tabla = '<g font-family="Arial,sans-serif"><rect x="' + tX + '" y="' + tY + '" width="' + f2(tw) + '" height="' + f2(altoT) + '" fill="#fff" stroke="#000" stroke-width="0.3"/>';
@@ -4663,7 +4711,7 @@ function readRows(text,preferGarmin){
         return L.map((t, i) => T(c4 + 2, ty + 9.5 + i * 3.6, 2.1, t, 0, '', X0 + WT - c4 - 4)).join(''); })() + '</g>';
     const clip = '<clipPath id="cm"><rect x="' + g.mx + '" y="' + g.my + '" width="' + g.mw + '" height="' + g.mh + '"/></clipPath>';
     return { f, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + g.W + 'mm" height="' + g.H + 'mm" viewBox="0 0 ' + g.W + ' ' + g.H + '"><defs>' + clip + '<filter id="gris"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope=".6" intercept=".4"/><feFuncG type="linear" slope=".6" intercept=".4"/><feFuncB type="linear" slope=".6" intercept=".4"/></feComponentTransfer></filter></defs><rect width="' + g.W + '" height="' + g.H + '" fill="#fff"/>' +
-      '<g clip-path="url(#cm)">' + cat + red + '</g><rect x="' + g.mx + '" y="' + g.my + '" width="' + g.mw + '" height="' + g.mh + '" fill="none" stroke="#000" stroke-width="0.45"/>' + tabla + cirSvg + clSvg + norte + rot + '</svg>' };
+      '<g clip-path="url(#cm)">' + cat + red + '</g><rect x="' + g.mx + '" y="' + g.my + '" width="' + g.mw + '" height="' + g.mh + '" fill="none" stroke="#000" stroke-width="0.45"/>' + tabla + lumSvg + cirSvg + clSvg + norte + rot + '</svg>' };
   }
   // teselas del mapa base dentro del plano (como imágenes incrustadas, a la escala de la hoja)
   // pasa una tesela a gris claro (igual que el filtro de pantalla), para el PDF
@@ -4910,7 +4958,7 @@ function readRows(text,preferGarmin){
       $('header').appendChild(b);
     }
   } catch (e) { }
-  window.REDVCR_UT = { coordsExcel, filasCoord, revisarDiagrama, infoDiagrama, CAB_COORD, aGarmin, leerCualquiera, metros, KIND, CARGAS, notaCarga, esLum, esCasa, ida, SRC, nombreTrafo, libLeer, abrirTrafo: id => { if (window.DV_abrir) window.DV_abrir('red'); abrirTrafo(id); }, actual: () => ST };
+  window.REDVCR_UT = { lumPorNodo, coordsExcel, filasCoord, revisarDiagrama, infoDiagrama, CAB_COORD, aGarmin, leerCualquiera, metros, KIND, CARGAS, notaCarga, esLum, esCasa, ida, SRC, nombreTrafo, libLeer, abrirTrafo: id => { if (window.DV_abrir) window.DV_abrir('red'); abrirTrafo(id); }, actual: () => ST };
   window.REDVCR = { importarTexto, estado: () => ST, alcance, resumen, kindDe, aKML, aGPX, modo, tocarPunto, tocarTramo, verAlcance, deshacer, svgPlano, generarPDF, escalaAuto, marcoPlano, hojaPunto, hojaCarga, hojaPlano, ponerFondo, ponerBase, hojaCapas, catastroDe, CAPAS: () => CAPAS, dibujarRed, VIAS: () => VIAS, cambio, _map: map, cerrarHoja, catb: () => CATBS, catf: () => CATF && { F: CATF, I: CATI, V: CATV }, quitarCat: () => { CATF = null; CATI = null; CATV = []; } };
 
   document.body.dataset.modo = 'ver';
@@ -4945,7 +4993,9 @@ function readRows(text,preferGarmin){
     ['prod', 'Con producto (NO = A8)', /CON\s*PRODUCTO|TIENE\s*PRODUCTO/],
     ['ord', 'Orden', /^(?!.*(TRAFO|PROG)).*(ORDEN|^OT$|SOLICITUD|N.?\s*SERVICIO)/],
     ['nom', 'Nombre', /NOMBRE|SUSCRIPTOR|CLIENTE|USUARIO|PROPIETARIO/],
-    ['nodo', 'Nodo / poste', /NODO|POSTE|APOYO/],
+    ['nodo', 'Nodo / poste', /NODO\s*ACOMETIDA|^NODO$|^(?!.*(PROG|INSP|IDENTIFICAR|TRAFO)).*(NODO|POSTE|APOYO)/],
+    ['trafo', 'Trafo', /^INSP\s*TRAFO$|^PROG\s*TRAFO$|^TRAFO$/],
+    ['obs', 'Observación (CL de PRONE)', /OBSERVAC|^OBS$/],
     ['dir', 'Dirección', /DIRECCION/],
     ['est', 'Estado del amarre', /^AMARRE$|ESTADO\s*(DEL\s*)?AMARRE|^VINCULO$/],
     ['anom', 'Anomalía', /ANOMAL|IRREGULAR|COD.*ANOM/],
@@ -5022,13 +5072,14 @@ function readRows(text,preferGarmin){
 
   // filas del amarre: todas las hojas, columnas adivinadas por hoja
   function filasAmarre(S) {
-    const out = [];
+    const out = [], vistas = new Set();
     (S.hojas || []).forEach(h => {
       const M = h.M; h.T.filas.forEach(f => {
+        const clave = f.join('\u0001'); if (vistas.has(clave)) return; vistas.add(clave);   // hojas repetidas del mismo reporte: cada fila una sola vez
         const g = k => M[k] != null ? String(f[M[k]] || '').trim() : '';
         const todo = norm(f.join(' '));
         const prod = M.prod != null ? norm(g('prod')) : '', a8p = prod === 'NO', nom = /^0*$/.test(g('nom')) ? '' : g('nom');
-        out.push({ hoja: h.n, prod, a8p, oext: digitos(g('oext')), dir: g('dir'), ord: a8p ? digitos(g('oext')) : digitos(g('ord')), est: norm(g('est')), nom, nodo: g('nodo'), anom: g('anom'), desc: g('desc'), w: Math.round(parseFloat(g('pot').replace(',', '.')) || 0), q: parseInt(g('cant')) || 1, todo });
+        out.push({ hoja: h.n, prod, a8p, oext: digitos(g('oext')), dir: g('dir'), ord: a8p ? digitos(g('oext')) : digitos(g('ord')), est: norm(g('est')), nom, nodo: g('nodo'), anom: g('anom'), desc: g('desc'), trafo: norm(g('trafo')).replace(/\s+/g, ''), obs: g('obs'), w: Math.round(parseFloat(g('pot').replace(',', '.')) || 0), q: parseInt(g('cant')) || 1, todo });
       });
     });
     return out;
@@ -5045,7 +5096,8 @@ function readRows(text,preferGarmin){
       if (!r.nodo) return out.push({ cls: 'mal', est: 'CARGA DIGITADA SIN NODO', det: catNom(cat) + (r.w ? ' ' + r.w + 'W' : '') + ' · no se puede ubicar en el plano', f: ['CARGA DIGITADA SIN NODO', '', catNom(cat), r.q, r.w || '', '', '', '', '', ''] });
       const k = n7(r.nodo), x = (am[k] = am[k] || { nodo: r.nodo, c: {} }), y = (x.c[cat] = x.c[cat] || []); for (let i = 0; i < r.q; i++) y.push(r.w);
     });
-    postesDe(d).forEach(p => (p.cargas || []).forEach(c => { const k = n7(p.n), x = (dg[k] = dg[k] || { p, c: {} }), y = (x.c[catPlano(c, U)] = x.c[catPlano(c, U)] || []); for (let i = 0; i < (c.q || 1); i++) y.push(c.w || 0); }));
+    postesDe(d).forEach(p => (p.cargas || []).forEach(c => { if (c.t === 'CL') return;   // las cajas PRONE se cruzan aparte, por el CL de la observación
+      const k = n7(p.n), x = (dg[k] = dg[k] || { p, c: {} }), y = (x.c[catPlano(c, U)] = x.c[catPlano(c, U)] || []); for (let i = 0; i < (c.q || 1); i++) y.push(c.w || 0); }));
     // luminarias sueltas (en fachada o en la red): cuentan en el poste al que están unidas por el alumbrado, o en el más cercano (30 m)
     (d.pts || []).filter(p => p.k === 'LF' && p.lc).forEach(l => {
       const ps = postesDe(d), seg = d.seg || [], byId = id => (d.pts || []).find(q => q.id === id);
@@ -5087,10 +5139,37 @@ function readRows(text,preferGarmin){
     Object.keys(am).forEach(k => {
       const A = am[k], p = P[k], cli = A.n + ' cliente(s)' + (A.a8 ? ' · ' + A.a8 + ' A8' : '');
       if (p) out.push({ cls: 'ok', est: 'COINCIDE', det: '', f: ['COINCIDE', A.nodo, p.n, A.n, p.k] });
-      else out.push({ cls: 'mal', est: 'NODO DEL AMARRE NO ESTÁ EN EL PLANO', det: 'Nodo ' + A.nodo + ' (' + cli + ' en el amarre) no está dibujado en el plano', f: ['NODO DEL AMARRE NO ESTÁ EN EL PLANO', A.nodo, '', A.n, ''] });
+      else {
+        const kd = digitos(k), cerca = Object.keys(P).filter(q => kd && digitos(q).length === kd.length && lev(kd, digitos(q)) === 1 && !am[q]).map(q => P[q].n);
+        out.push({ cls: 'mal', est: 'NODO DEL AMARRE NO ESTÁ EN EL PLANO', det: 'Nodo ' + A.nodo + ' (' + cli + ' en el amarre) no está dibujado en el plano' + (cerca.length ? '. ¿Será el ' + cerca.join(' o el ') + ' del plano? (un dígito distinto)' : ''), f: ['NODO DEL AMARRE NO ESTÁ EN EL PLANO', A.nodo, cerca.join(' / '), A.n, ''] });
+      }
     });
+    const acom = {}; Object.keys(am).forEach(k => { if (P[k]) acom[P[k].id] = am[k].n; });
     Object.keys(P).forEach(k => { if (!am[k]) out.push({ cls: 'nf', est: 'EN EL PLANO · SIN CLIENTES EN EL AMARRE', det: 'Poste ' + P[k].n + ' (' + P[k].k + ')', f: ['EN EL PLANO · SIN CLIENTES EN EL AMARRE', '', P[k].n, 0, P[k].k] }); });
-    return { cab: ['ESTADO', 'NODO AMARRE', 'NODO PLANO', 'CLIENTES EN EL AMARRE', 'TIPO EN EL PLANO'], out, anchos: [40, 14, 14, 12, 12], nA: Object.keys(am).length };
+    return { cab: ['ESTADO', 'NODO AMARRE', 'NODO PLANO', 'CLIENTES EN EL AMARRE', 'TIPO EN EL PLANO'], out, anchos: [40, 14, 14, 12, 12], nA: Object.keys(am).length, acom };
+  }
+  // cajas PRONE: el CL-#### que el técnico escribe en la observación tiene que estar en el plano junto al mismo nodo
+  const serialCL = t => { const m = String(t || '').toUpperCase().match(/(?:^|[^A-Z0-9])(?:CL|PRONE)\s*[-#:._]?\s*(\d{2,7})(?![0-9])/); return m ? String(+m[1]) : ''; };
+  function cruceCL(d, R) {
+    const out = [], pl = {}, am = {};
+    postesDe(d).forEach(p => (p.cargas || []).forEach(c => { if (c.t === 'CL') { const sn = serialCL(c.txt || ''); if (sn) (pl[sn] = pl[sn] || []).push(p); } }));
+    R.forEach(r => {
+      if (/NO\s*PERTENECE|NO\s*ENCONTRADO|RETIRAR/.test(r.est || '')) return;
+      const sn = serialCL(r.obs);
+      if (!sn) { if (/\bCL\b|PRONE/i.test(r.obs || '')) out.push({ cls: 'av', est: 'OBSERVACIÓN CON CL SIN NÚMERO', det: (r.nom || 'Cliente') + (r.nodo ? ' · nodo ' + r.nodo : '') + ': «' + r.obs + '»', f: ['OBSERVACIÓN CON CL SIN NÚMERO', '', r.nodo, 1, '', r.obs] }); return; }
+      const x = am[sn] = am[sn] || { n: 0, nodos: {} }; x.n++; if (r.nodo) x.nodos[n7(r.nodo)] = r.nodo;
+    });
+    Object.keys(am).forEach(sn => {
+      const A = am[sn], ps = pl[sn] || [], nds = Object.keys(A.nodos), cl = 'CL-' + sn;
+      if (!ps.length) return out.push({ cls: 'mal', est: 'CAJA PRONE NO ESTÁ EN EL PLANO', det: cl + ' está en la observación de ' + A.n + ' cliente(s)' + (nds.length ? ' del nodo ' + Object.values(A.nodos).join(', ') : '') + ', pero no está dibujada en el plano', f: ['CAJA PRONE NO ESTÁ EN EL PLANO', cl, Object.values(A.nodos).join(' / '), A.n, '', ''] });
+      if (nds.length > 1) out.push({ cls: 'av', est: 'CAJA PRONE CON VARIOS NODOS EN EL AMARRE', det: cl + ' aparece con los nodos ' + Object.values(A.nodos).join(', '), f: ['CAJA PRONE CON VARIOS NODOS EN EL AMARRE', cl, Object.values(A.nodos).join(' / '), A.n, ps.map(p => p.n).join(' / '), ''] });
+      const bien = !nds.length || ps.some(p => nds.includes(n7(p.n)));
+      if (!nds.length) out.push({ cls: 'av', est: 'CAJA PRONE SIN NODO EN EL AMARRE', det: cl + ': los clientes no tienen nodo; en el plano está en el poste ' + ps.map(p => p.n).join(', '), f: ['CAJA PRONE SIN NODO EN EL AMARRE', cl, '', A.n, ps.map(p => p.n).join(' / '), ''] });
+      else if (!bien) out.push({ cls: 'mal', est: 'CAJA PRONE EN OTRO NODO', det: cl + ': en el amarre va con el nodo ' + Object.values(A.nodos).join(', ') + ' y en el plano está en el poste ' + ps.map(p => p.n).join(', '), f: ['CAJA PRONE EN OTRO NODO', cl, Object.values(A.nodos).join(' / '), A.n, ps.map(p => p.n).join(' / '), ''] });
+      else out.push({ cls: 'ok', est: 'COINCIDE', det: '', f: ['COINCIDE', cl, Object.values(A.nodos).join(' / '), A.n, ps.map(p => p.n).join(' / '), ''] });
+    });
+    Object.keys(pl).forEach(sn => { if (!am[sn]) out.push({ cls: 'av', est: 'CAJA PRONE SIN CLIENTES EN EL AMARRE', det: 'CL-' + sn + ' está en el plano (poste ' + pl[sn].map(p => p.n).join(', ') + ') pero ningún cliente la tiene en la observación', f: ['CAJA PRONE SIN CLIENTES EN EL AMARRE', 'CL-' + sn, '', 0, pl[sn].map(p => p.n).join(' / '), ''] }); });
+    return { cab: ['ESTADO', 'CAJA', 'NODO AMARRE', 'CLIENTES', 'POSTE EN EL PLANO', 'OBSERVACIÓN'], out, anchos: [40, 12, 16, 10, 18, 40], n: Object.keys(am).length + Object.keys(pl).filter(sn => !am[sn]).length };
   }
   // A8: reutiliza el cruce por orden / nombre con las filas ya clasificadas
   function cruceA8b(d, R) {
@@ -5165,16 +5244,24 @@ function readRows(text,preferGarmin){
           (window.DV_SOLO ? '' : '<div class="dvGrupo" style="margin-top:8px"><button class="dvFila" data-ab><span class="fi">' + ic('red') + '</span><span class="ft"><b>Ver el plano</b><small>Abrirlo en Dibujar la red</small></span><span class="fc">' + ic('chev') + '</span></button></div>');
       }
       if (d && R) {
-        const ND = S.ND = cruceNodos(d, R), OC = S.OC = cruceOC(d, R), A8 = S.A8 = cruceA8b(d, R), rv = U.revisarDiagrama(d).filter(r => !/^A8 SIN ORDEN|^CASA SIN POSTE/.test(r[0]));
+        const ND = S.ND = cruceNodos(d, R), OC = S.OC = cruceOC(d, R), A8 = S.A8 = cruceA8b(d, R), CL = S.CL = cruceCL(d, R), rv = U.revisarDiagrama(d).filter(r => !/^A8 SIN ORDEN|^CASA SIN POSTE/.test(r[0]));
         const al = ND.out.filter(x => x.cls === 'mal' || x.cls === 'av').map(x => Object.assign({ g: 'Nodos' }, x)).concat(A8.out.filter(x => x.cls !== 'ok').map(x => Object.assign({ g: 'A8' }, x))).concat(OC.out.filter(x => x.cls !== 'ok').map(x => Object.assign({ g: 'Otras cargas' }, x)), rv.map(r => ({ g: 'Plano', cls: 'av', est: r[0], det: r[1] + ' — ' + r[2] })));
+        CL.out.filter(x => x.cls !== 'ok').forEach(x => al.push(Object.assign({ g: 'Cajas PRONE' }, x)));
         al.sort((a, b) => (a.cls === 'mal' ? 0 : 1) - (b.cls === 'mal' ? 0 : 1));
+        // el amarre tiene que ser del mismo trafo que el plano
+        const trA = [...new Set(R.map(r => r.trafo).filter(Boolean))], trP = String(S.M3 && S.M3.trafo || '').toUpperCase().replace(/\s+/g, '');
+        if (trA.length && trP && !trA.includes(trP)) al.unshift({ g: 'Trafo', cls: 'mal', est: 'EL AMARRE ES DE OTRO TRAFO', det: 'El amarre es del trafo ' + trA.join(', ') + ' y el plano es del ' + trP + '. Revisa que subiste el amarre y el plano del mismo transformador.' });
+        // acometidas: el número de clientes del amarre por nodo se escribe en la tabla de nodos del plano
+        let nAc = 0; (d.pts || []).forEach(p => { if (ND.acom[p.id] != null) { if (p.acom !== ND.acom[p.id]) { p.acom = ND.acom[p.id]; } nAc++; } });
+        S.nAc = nAc;
         S.al = al;
         const ok = n => n.filter(x => x.cls === 'ok').length;
         h += '<div class="dvSec">3 · RESULTADO DEL CRUCE</div><div class="cxSum"><span class="' + (al.some(x => x.cls === 'mal') ? 'cMal' : al.length ? 'cAv' : 'cOk') + '"><b>' + al.length + '</b>alertas</span><span class="' + (ok(ND.out) === ND.nA ? 'cOk' : 'cMal') + '"><b>' + ok(ND.out) + '<small> / ' + ND.nA + '</small></b>nodos coinciden</span><span class="cOk"><b>' + ok(A8.out) + '<small> / ' + nA8 + '</small></b>A8 coinciden</span><span class="cOk"><b>' + ok(OC.out) + '</b>cargas coinciden</span></div>' +
-          '<div class="dvSeg cxSeg">' + [['alertas', 'Alertas (' + al.length + ')'], ['nd', 'Nodos'], ['oc', 'Otras cargas'], ['a8', 'Clandestinos A8']].map(([k, t]) => '<button data-ver="' + k + '"' + (S.ver === k ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>';
-        const lista = S.ver === 'alertas' ? al : (S.ver === 'oc' ? OC : S.ver === 'nd' ? ND : A8).out.slice().sort((a, b) => ({ mal: 0, av: 1, ok: 2, nf: 3 }[a.cls] - { mal: 0, av: 1, ok: 2, nf: 3 }[b.cls]));
+          '<div class="dvSeg cxSeg">' + [['alertas', 'Alertas (' + al.length + ')'], ['nd', 'Nodos'], ['oc', 'Otras cargas'], ['a8', 'Clandestinos A8']].concat(CL.n ? [['cl', 'Cajas PRONE']] : []).map(([k, t]) => '<button data-ver="' + k + '"' + (S.ver === k ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>';
+        const lista = S.ver === 'alertas' ? al : (S.ver === 'oc' ? OC : S.ver === 'nd' ? ND : S.ver === 'cl' ? CL : A8).out.slice().sort((a, b) => ({ mal: 0, av: 1, ok: 2, nf: 3 }[a.cls] - { mal: 0, av: 1, ok: 2, nf: 3 }[b.cls]));
         h += '<div class="cxRes">' + (lista.length ? lista.map(x => '<div class="cxR c' + x.cls[0].toUpperCase() + x.cls.slice(1) + '"><i></i><span><b>' + (x.g ? '<u>' + x.g + '</u> ' : '') + esc(x.est) + '</b>' + (x.f && S.ver !== 'alertas' ? '<em>' + esc(x.f.slice(1, 8).filter(v => v !== '' && v != null).join(' · ')) + '</em>' : '') + (x.det ? '<small>' + esc(x.det) + '</small>' : '') + '</span></div>').join('') :
           '<div class="cxR cOk"><i></i><span><b>' + (S.ver === 'alertas' ? 'Sin alertas: el plano y el amarre coinciden' : 'Nada para mostrar') + '</b></span></div>') + '</div>' +
+          (S.nAc ? '<div class="cxNota">ACOMETIDAS: ' + S.nAc + ' nodo(s) del plano quedaron con su número de clientes del amarre en la tabla de nodos.</div><button class="dvBtn" data-dpl>' + ic('file') + 'Descargar el plano con las acometidas</button>' : '') +
           '<button class="dvBtn pri" data-xl>' + ic('file') + 'Descargar el cruce en Excel</button>';
         if (S.hojas) h += '<details class="cxAj"><summary>Columnas del amarre (se detectan solas)</summary>' + S.hojas.map((hj, i) => '<div class="cxCols"><b class="cxHn">' + esc(hj.n) + ' · ' + hj.T.filas.length + ' filas</b>' + COLS.filter(c => c[0] !== 'lat' && c[0] !== 'lon').map(([k, n]) => '<div class="cxCol"><label>' + n + '</label><select data-h="' + i + '" data-col="' + k + '"><option value="">— no tiene —</option>' + hj.T.cab.map((c, j) => '<option value="' + j + '"' + (hj.M[k] === j ? ' selected' : '') + '>' + esc(c || ('Columna ' + (j + 1))) + '</option>').join('') + '</select></div>').join('') + '</div>').join('') + '</details>';
       } else if (!d) h += '<div class="cxVacio">' + ic('cruce') + '<b>Sube el amarre y el plano</b><span>Se cruzan solos: las <b>otras cargas</b> digitadas (luminarias, cámaras, cajas PRONE…) contra las dibujadas en cada poste, y los <b>clandestinos A8</b> (con producto «NO») por su orden externa, que tiene que estar en el plano. Si falta un A8 o un dato sale una alerta.</span></div>';
@@ -5223,6 +5310,7 @@ function readRows(text,preferGarmin){
         Object.keys(S).forEach(k => delete S[k]); S.ver = 'alertas';
         pintar(); const sc = el.querySelector('.dvBody') || el; try { sc.scrollTop = 0; } catch (e) { } aviso('Listo: sube el amarre y el plano nuevos');
       };
+      const dpl = q('[data-dpl]'); if (dpl) dpl.onclick = () => { const b = new Blob([JSON.stringify(S.d)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'PLANO_' + String(S.dn).replace(/[^\w\-]+/g, '_').slice(0, 60) + '.redvcr.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); aviso('Plano descargado con las acometidas del amarre'); };
       const ab = q('[data-ab]'); if (ab) ab.onclick = () => { window.DV_abrir('red'); window.REDVCR.importarTexto(JSON.stringify(S.d), S.dn, false); };
       B.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { S.ver = b.dataset.ver; pintar(); });
       const aj = q('.cxAj'); if (aj) { aj.open = !!S.aj; aj.ontoggle = () => { S.aj = aj.open; }; }
@@ -5232,7 +5320,7 @@ function readRows(text,preferGarmin){
         const hoja = (fil, an) => { const ws = XLSX.utils.aoa_to_sheet(fil); fil[0].forEach((_, c) => { const r = XLSX.utils.encode_cell({ r: 0, c }); if (ws[r]) ws[r].s = hd; }); ws['!cols'] = an.map(w => ({ wch: w })); return ws; };
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, hoja([['GRUPO', 'ALERTA', 'DETALLE']].concat(S.al.length ? S.al.map(x => [x.g, x.est, x.det || '']) : [['', 'SIN ALERTAS', 'El plano y el amarre coinciden']]), [14, 36, 80]), 'ALERTAS');
-        [['NODOS', S.ND], ['OTRAS CARGAS', S.OC], ['A8', S.A8]].forEach(([n, R2]) => XLSX.utils.book_append_sheet(wb, hoja([R2.cab.concat(['DETALLE'])].concat(R2.out.map(x => x.f.concat([x.det || '']))), R2.anchos.concat([60])), n));
+        [['NODOS', S.ND], ['OTRAS CARGAS', S.OC], ['A8', S.A8]].concat(S.CL && S.CL.n ? [['CAJAS PRONE', S.CL]] : []).forEach(([n, R2]) => XLSX.utils.book_append_sheet(wb, hoja([R2.cab.concat(['DETALLE'])].concat(R2.out.map(x => x.f.concat([x.det || '']))), R2.anchos.concat([60])), n));
         XLSX.utils.book_append_sheet(wb, hoja([U.CAB_COORD].concat(U.filasCoord(S.d).map(x => x.f)), U.CAB_COORD.map(() => 14)), 'COORDENADAS');
         XLSX.writeFile(wb, 'CRUCE_' + String(S.dn).replace(/[^\w\-]+/g, '_').slice(0, 50) + '.xlsx');
         aviso('Cruce descargado');
@@ -5339,7 +5427,7 @@ function readRows(text,preferGarmin){
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 7.3⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 7.4⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
