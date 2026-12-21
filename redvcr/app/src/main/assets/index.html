@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><script>window.__VCR_BUILD__='7.4.3999e2434ae8b5bd51b831ff66e79de1cf7b20e8c623fd2a18dfe9d63e18cb8b';</script>
+<head><script>window.__VCR_BUILD__='7.5.3999e2434ae8b5bd51b831ff66e79de1cf7b20e8c623fd2a18dfe9d63e18cb8b';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F2F2F7"><title>VCR Técnico⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠</title>
@@ -1394,7 +1394,7 @@ html.dvOsc #dvGeo iframe{background:#000}
   <button data-m="coord"><span data-ic="gps"></span>Agregar punto por coordenada</button>
   <button data-m="tipif"><span data-ic="list"></span>Tipificar puntos sin tipo</button>
   <button data-m="revisar"><span data-ic="alert"></span>Revisar inconsistencias</button>
-  <button data-m="lums"><span data-ic="bulb"></span>Luminarias del plano</button>
+  <button data-m="lums"><span data-ic="bulb"></span>Luminarias del trafo</button>
   <button data-m="offline"><span data-ic="download"></span>Trabajar sin internet</button>
   <div class="tit">Plano y vista</div>
   <button data-m="plano"><span data-ic="print"></span>Plano a escala (PDF)</button>
@@ -4467,12 +4467,15 @@ function readRows(text,preferGarmin){
     const L0 = lumPorNodo(ST), DT = distTrafo(), H = $('#hoja'); abrirHoja();
     const L = L0.sort((a, b) => ((DT[a.p.id] == null ? 1e6 : DT[a.p.id]) - (DT[b.p.id] == null ? 1e6 : DT[b.p.id])) || String(a.p.n).localeCompare(String(b.p.n), 'es', { numeric: true }) || a.tec.localeCompare(b.tec) || a.w - b.w);
     const tot = L.reduce((n, x) => n + x.q, 0);
-    H.innerHTML = '<div class="hd"><span class="sy">' + ic('bulb', 24) + '</span><b class="tt">Luminarias del plano</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div>' +
+    const trf = (ST.plano && ST.plano.trafo) || ST.trafoId || (ST.pts.find(p => p.k === 'TRAFO') || {}).n || ST.nombre || '';
+    H.innerHTML = '<div class="hd"><span class="sy">' + ic('bulb', 24) + '</span><b class="tt">Luminarias del trafo ' + esc(trf) + '</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div>' +
       (L.length ? '<p style="margin:2px 2px 8px;opacity:.8"><b>' + tot + '</b> luminaria(s) en ' + new Set(L.map(x => x.p.id)).size + ' nodo(s). Toca una fila para ir al poste.</p>' +
       '<div style="max-height:56vh;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr>' + ['Nodo secundario', 'Tecnología', 'Potencia (W)', 'Cant.'].map(t => '<th style="text-align:left;padding:6px 6px;border-bottom:2px solid var(--line,#ccd);font-size:12px">' + t + '</th>').join('') + '</tr></thead><tbody>' +
       L.map((x, i) => '<tr data-li="' + i + '" style="cursor:pointer"><td style="padding:7px 6px;border-bottom:1px solid var(--line,#e3e3ea);font-weight:600">' + esc(x.p.n) + '</td><td style="padding:7px 6px;border-bottom:1px solid var(--line,#e3e3ea)">' + esc(x.tec) + '</td><td style="padding:7px 6px;border-bottom:1px solid var(--line,#e3e3ea)">' + (x.w || '<b style="color:#C62828">falta</b>') + '</td><td style="padding:7px 6px;border-bottom:1px solid var(--line,#e3e3ea)">' + x.q + '</td></tr>').join('') + '</tbody></table></div>'
+      + '<div class="acc" style="margin-top:10px"><button data-lcp>' + ic('list', 18) + 'Copiar la tabla</button></div>'
       : '<p style="margin:6px 2px">Este plano todavía no tiene luminarias.</p>');
     H.querySelector('[data-c]').onclick = cerrarHoja;
+    const lcp = H.querySelector('[data-lcp]'); if (lcp) lcp.onclick = () => { const t = [['TRAFO ' + trf], ['NODO SECUNDARIO', 'TECNOLOGÍA', 'POTENCIA (W)', 'CANT.']].concat(L.map(x => [x.p.n, x.tec, x.w || '', x.q])).map(r => r.join('\t')).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => aviso('Tabla copiada: pégala en Excel o WhatsApp', 2200)).catch(() => { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); aviso('Tabla copiada', 1800); } catch (e) { } ta.remove(); }); };
     H.querySelectorAll('[data-li]').forEach(r => r.onclick = () => irANodo(L[+r.dataset.li].p));
   }
   function tablaNodos(g, top) {
@@ -4523,7 +4526,6 @@ function readRows(text,preferGarmin){
       '<div class="fila"><label>Escala 1:</label><div class="ws">' + [250, 465, 500, 632, 750, 1000].map(n => '<button class="wb' + (+pl.escala === n ? ' on' : '') + '" data-e="' + n + '">' + n + '</button>').join('') + '<button class="wb' + (!pl.escala ? ' on' : '') + '" data-e="">Auto ' + auto + '</button><input id="pE" inputmode="numeric" value="' + esc(pl.escala && ![250, 465, 500, 632, 750, 1000].includes(+pl.escala) ? pl.escala : '') + '" placeholder="Otra"></div></div>' +
       '<div class="fila"><label>Papel</label><div class="ws">' + Object.keys(PAPEL).map(k => '<button class="wb' + ((pl.papel || 'A3') === k ? ' on' : '') + '" data-pa="' + k + '">' + PAPEL[k][2] + '</button>').join('') + '</div></div>' +
       '<div class="fila"><label>Fondo del plano</label><div class="ws">' + [['calles', 'Calles (recomendado)'], ['mapa', 'El mismo del mapa'], ['blanco', 'Sin fondo']].map(([k, t]) => '<button class="wb' + ((pl.fondo || 'calles') === k ? ' on' : '') + '" data-fp="' + k + '">' + t + '</button>').join('') + '</div></div>' +
-      (lumPorNodo(ST).length ? '<label class="tg"><input type="checkbox" data-lms' + (pl.lums !== false ? ' checked' : '') + '><span><b>Cuadro de luminarias</b><i>Nodo secundario, tecnología, potencia y cantidad</i></span></label>' : '') +
       (ST.pts.filter(p => esCasa(p.k)).length > 1 ? '<label class="tg"><input type="checkbox" data-abr' + (pl.abrir !== false ? ' checked' : '') + '><span><b>Separar las casas (A8) amontonadas</b><i>Solo en el dibujo: el punto GPS no se mueve, queda un puntico y una guía</i></span></label>' : '') +
       (ST.notas && ST.notas.length ? '<label class="tg"><input type="checkbox" data-cn' + (pl.notas ? ' checked' : '') + '><span><b>Incluir mis notas en el plano</b><i>' + ST.notas.length + ' nota(s)</i></span></label>' : '') +
       '<div class="fila"><label>Postes y símbolos</label><div class="ws">' + opc([0.6, 0.8, 1, 1.3, 1.6, 2], 'ks', k.ks) + '</div></div>' +
@@ -4551,7 +4553,6 @@ function readRows(text,preferGarmin){
     H.querySelector('[data-cen]').onclick = () => { const c = map.getCenter(); cambio(() => { ST.plano.centro = [c.lat, c.lng]; }); hojaPlano(); };
     H.querySelector('[data-rc]').onclick = () => { cambio(() => { delete ST.plano.centro; }); hojaPlano(); const f = marcoPlano(); if (f) map.fitBounds(L.latLngBounds(f.esq.map(q => L.latLng(q[0], q[1]))), { paddingTopLeft: [20, 20], paddingBottomRight: ES_MOVIL() ? [20, map.getSize().y * 0.38] : [460, 20] }); };
     H.querySelectorAll('[data-fp]').forEach(b => b.onclick = () => { cambio(() => { ST.plano.fondo = b.dataset.fp; }); hojaPlano(); });
-    const lms = H.querySelector('[data-lms]'); if (lms) lms.onchange = () => cambio(() => { ST.plano.lums = lms.checked; });
     const abr = H.querySelector('[data-abr]'); if (abr) abr.onchange = () => cambio(() => { ST.plano.abrir = abr.checked; });
     const cn = H.querySelector('[data-cn]'); if (cn) cn.onchange = () => cambio(() => { ST.plano.notas = cn.checked; });
     H.querySelector('[data-tpap]').onclick = () => tamanoPapel();
@@ -4635,7 +4636,7 @@ function readRows(text,preferGarmin){
       clSvg = k + '</g>';
     }
     let lumBox = null, lumSvg = '';
-    if (ST.plano.lums !== false) {
+    if (ST.plano.lumsPdf === true) {   // las luminarias van en su apartado, fuera del plano
       const LN = lumPorNodo(ST), orden = []; filasT.forEach(f => { if (!orden.includes(f.p.id)) orden.push(f.p.id); });
       LN.sort((a, b) => ((orden.indexOf(a.p.id) + 1 || 1e6) - (orden.indexOf(b.p.id) + 1 || 1e6)) || a.tec.localeCompare(b.tec) || a.w - b.w);
       if (LN.length) {
@@ -5427,7 +5428,7 @@ function readRows(text,preferGarmin){
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 7.4⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 7.5⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
