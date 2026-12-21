@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><script>window.__VCR_BUILD__='7.5.3999e2434ae8b5bd51b831ff66e79de1cf7b20e8c623fd2a18dfe9d63e18cb8b';</script>
+<head><script>window.__VCR_BUILD__='7.6.3999e2434ae8b5bd51b831ff66e79de1cf7b20e8c623fd2a18dfe9d63e18cb8b';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F2F2F7"><title>VCR Técnico⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠</title>
@@ -4478,6 +4478,50 @@ function readRows(text,preferGarmin){
     const lcp = H.querySelector('[data-lcp]'); if (lcp) lcp.onclick = () => { const t = [['TRAFO ' + trf], ['NODO SECUNDARIO', 'TECNOLOGÍA', 'POTENCIA (W)', 'CANT.']].concat(L.map(x => [x.p.n, x.tec, x.w || '', x.q])).map(r => r.join('\t')).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => aviso('Tabla copiada: pégala en Excel o WhatsApp', 2200)).catch(() => { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); aviso('Tabla copiada', 1800); } catch (e) { } ta.remove(); }); };
     H.querySelectorAll('[data-li]').forEach(r => r.onclick = () => irANodo(L[+r.dataset.li].p));
   }
+  function acomDesdeAmarre(volver) {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,.xls,.csv,.txt'; inp.style.display = 'none'; document.body.appendChild(inp);
+    inp.onchange = async () => {
+      const f = inp.files[0]; inp.remove(); if (!f) return;
+      try {
+        const N = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+        const n7 = s => { const t = String(s == null ? '' : s).trim(), d = t.replace(/\D+/g, ''); if (/^\d{1,3}$/.test(t)) return String(+t) + 'ILEGIBLE'; if (d.length >= 5 && !/ILEG/i.test(t)) return d; const m = N(t).replace(/\s+/g, '').match(/^0*(\d{1,3})ILEG/); return m ? String(+m[1]) + 'ILEGIBLE' : N(t).replace(/\s+/g, ''); };
+        let hojas = [];
+        if (/\.(csv|txt)$/i.test(f.name)) { const t = await f.text(); hojas.push(t.split(/\r?\n/).map(l => l.split(l.includes('\t') ? '\t' : l.includes(';') ? ';' : ','))); }
+        else { const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array' }); wb.SheetNames.forEach(n => hojas.push(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false }))); }
+        const cnt = {}, vistas = new Set(); let trA = new Set(), filas = 0;
+        hojas.forEach(F => {
+          F = F.map(r => (r || []).map(v => v == null ? '' : String(v).trim())); const ih = F.findIndex(r => r.filter(v => /[A-Za-z]/.test(v)).length >= 2); if (ih < 0) return;
+          const cab = F[ih].map(N), col = re => cab.findIndex(h => re.test(h));
+          let iN = col(/^NODO ACOMETIDA$/); if (iN < 0) iN = col(/^NODO$/); if (iN < 0) iN = cab.findIndex(h => /NODO|POSTE|APOYO/.test(h) && !/PROG|INSP|IDENTIFICAR|TRAFO/.test(h));
+          const iE = col(/^AMARRE$|ESTADO (DEL )?AMARRE/), iT = col(/^INSP TRAFO$|^PROG TRAFO$|^TRAFO$/);
+          if (iN < 0) return;
+          F.slice(ih + 1).forEach(r => {
+            if (!r.some(Boolean)) return; const k = r.join('\u0001'); if (vistas.has(k)) return; vistas.add(k);
+            if (iE >= 0 && /NO PERTENECE|NO ENCONTRADO|RETIRAR/.test(N(r[iE]))) return;
+            if (iT >= 0 && r[iT]) trA.add(N(r[iT]).replace(/\s+/g, ''));
+            if (!r[iN]) return; filas++; const x = n7(r[iN]); cnt[x] = (cnt[x] || 0) + 1;
+          });
+        });
+        if (!filas) throw new Error('No encontré la columna del nodo (nodo_acometida) en ' + f.name);
+        // postes que tienen gabinete: sus acometidas se llenan a mano
+        const conGab = new Set(); ST.pts.filter(p => p.k === 'GAB').forEach(g => ST.seg.forEach(sg => { if (sg.a !== g.id && sg.b !== g.id) return; const o = P(sg.a === g.id ? sg.b : sg.a); if (o && o.k !== 'GAB') conGab.add(o.id); }));
+        const nodos = ST.pts.filter(p => ['BT', 'MT', 'SIN', 'TRAFO', 'CAJA'].includes(p.k));
+        const enPlano = new Set(), lleno = [], gab = [];
+        cambio(() => nodos.forEach(p => { const k = n7(p.n); if (cnt[k] == null) return; enPlano.add(k); if (conGab.has(p.id)) { gab.push(p.n); return; } p.acom = cnt[k]; lleno.push(p.n); }));
+        const faltan = Object.keys(cnt).filter(k => !enPlano.has(k));
+        const trP = String((ST.plano && ST.plano.trafo) || ST.trafoId || '').toUpperCase().replace(/\s+/g, ''), otro = trA.size && trP && !trA.has(trP);
+        const H = $('#hoja'); abrirHoja();
+        H.innerHTML = '<div class="hd"><span class="sy">' + ic('file', 24) + '</span><b class="tt">Acometidas del amarre</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div>' +
+          (otro ? '<p style="margin:4px 2px;padding:8px 10px;border-radius:10px;background:rgba(229,115,115,.14);color:#C62828"><b>Ojo: el amarre es del trafo ' + esc([...trA].join(', ')) + ' y el plano del ' + esc(trP) + '.</b> Revisa que sea el Excel correcto.</p>' : '') +
+          '<p style="margin:6px 2px"><b>' + lleno.length + '</b> nodo(s) quedaron con su cantidad de acometidas en la tabla del plano (' + filas + ' clientes del amarre).</p>' +
+          (gab.length ? '<p style="margin:6px 2px;color:#B26A00"><b>Con gabinete, llenar a mano:</b> ' + esc(gab.join(', ')) + '</p>' : '') +
+          (faltan.length ? '<p style="margin:6px 2px;color:#C62828"><b>' + faltan.length + ' nodo(s) del amarre no están en el plano:</b> ' + esc(faltan.map(k => k.replace(/ILEGIBLE$/, '_ILEGIBLE') + ' (' + cnt[k] + ')').join(', ')) + '</p>' : '<p style="margin:6px 2px;color:#2E7D32"><b>Todos los nodos del amarre están en el plano.</b></p>') +
+          '<div class="acc" style="margin-top:10px"><button class="pri" data-vp>Volver al plano</button></div>';
+        H.querySelector('[data-c]').onclick = cerrarHoja; H.querySelector('[data-vp]').onclick = () => volver && volver();
+      } catch (e) { alert('No pude leer el amarre: ' + (e.message || e)); }
+    };
+    inp.click();
+  }
   function tablaNodos(g, top) {
     const DTn = distTrafo(), conBT = new Set(); ST.seg.forEach(sg => { if (/^BT|^ALP/.test(sg.t)) { conBT.add(sg.a); conBT.add(sg.b); } });
     const natural = (a, b) => String(a.n).localeCompare(String(b.n), 'es', { numeric: true });
@@ -4539,6 +4583,7 @@ function readRows(text,preferGarmin){
       '<div class="fila"><label>Gestor</label><input id="pG" value="' + esc(pl.gest || '') + '"></div>' +
       '<div class="fila"><label>Contrato</label><input id="pCt" value="' + esc(pl.contrato == null ? '500-PS-3324-2025' : pl.contrato) + '"></div>' +
       '<div class="fila"><label>Encabezado</label><input id="pH" value="' + esc(pl.enc || 'Detección y Macromedición · Recuperación de Pérdidas') + '"></div></details>' +
+      '<div class="acc"><button style="flex:1 1 100%" data-acx>' + ic('file', 18) + 'Acometidas desde el amarre (Excel)' + (ST.pts.some(p => p.acom > 0) ? ' · ' + ST.pts.filter(p => p.acom > 0).length + ' nodos' : '') + '</button></div>' +
       '<div class="acc"><button class="pri" style="flex:1 1 100%" data-pdf>' + ic('download', 18) + 'Generar PDF</button><button data-svg>' + ic('file', 18) + 'Plano editable (SVG)</button><button data-ed>' + ic('save', 18) + 'Archivo final para supervisión (.redvcr)</button><button data-cx>' + ic('target', 18) + 'Coordenadas definitivas (Excel)</button></div>' +
       '<div class="inf">Al terminar el plano sube el <b>archivo final (.redvcr)</b> al Drive: supervisión lo abre en «Cruce y coordenadas» para bajar las coordenadas y validar que no falte ni sobre ninguna. El dibujo sigue editable en «Mis trafos».</div>';
     abrirHoja(true); H0.dataset.k = 'plano'; if (mismo) { H0.scrollTop = sc0; requestAnimationFrame(() => { H0.scrollTop = sc0; }); }
@@ -4553,6 +4598,7 @@ function readRows(text,preferGarmin){
     H.querySelector('[data-cen]').onclick = () => { const c = map.getCenter(); cambio(() => { ST.plano.centro = [c.lat, c.lng]; }); hojaPlano(); };
     H.querySelector('[data-rc]').onclick = () => { cambio(() => { delete ST.plano.centro; }); hojaPlano(); const f = marcoPlano(); if (f) map.fitBounds(L.latLngBounds(f.esq.map(q => L.latLng(q[0], q[1]))), { paddingTopLeft: [20, 20], paddingBottomRight: ES_MOVIL() ? [20, map.getSize().y * 0.38] : [460, 20] }); };
     H.querySelectorAll('[data-fp]').forEach(b => b.onclick = () => { cambio(() => { ST.plano.fondo = b.dataset.fp; }); hojaPlano(); });
+    const acx = H.querySelector('[data-acx]'); if (acx) acx.onclick = () => { lee(); acomDesdeAmarre(() => hojaPlano()); };
     const abr = H.querySelector('[data-abr]'); if (abr) abr.onchange = () => cambio(() => { ST.plano.abrir = abr.checked; });
     const cn = H.querySelector('[data-cn]'); if (cn) cn.onchange = () => cambio(() => { ST.plano.notas = cn.checked; });
     H.querySelector('[data-tpap]').onclick = () => tamanoPapel();
@@ -5428,7 +5474,7 @@ function readRows(text,preferGarmin){
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 7.5⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 7.6⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
