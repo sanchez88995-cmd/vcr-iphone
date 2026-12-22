@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><script>window.__VCR_BUILD__='7.9.05c98fd4808a6dcc516d9a91679c05cfbf8e126a8a99b88d283bf459f9264006';</script>
+<head><script>window.__VCR_BUILD__='8.0.05c98fd4808a6dcc516d9a91679c05cfbf8e126a8a99b88d283bf459f9264006';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F2F2F7"><title>VCR Técnico⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠</title>
@@ -1409,6 +1409,7 @@ html.dvOsc #dvGeo iframe{background:#000}
   <button data-m="coord"><span data-ic="gps"></span>Agregar punto por coordenada</button>
   <button data-m="tipif"><span data-ic="list"></span>Tipificar puntos sin tipo</button>
   <button data-m="revisar"><span data-ic="alert"></span>Revisar inconsistencias</button>
+  <button data-m="a8am"><span data-ic="file"></span>A8 desde el amarre (Excel)</button>
   <button data-m="lums"><span data-ic="bulb"></span>Luminarias del trafo</button>
   <button data-m="offline"><span data-ic="download"></span>Trabajar sin internet</button>
   <div class="tit">Plano y vista</div>
@@ -2057,7 +2058,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     m[ST.tid] = { id: ST.tid, nombre: nombreTrafo(ST), t: Date.now(), np: ST.pts.filter(p => !noPoste(p.k)).length, ns: ST.seg.length, d: ST };
     libEscribir(m);
   }
-  function cambio(fn) { HIS.push(JSON.stringify(ST)); if (HIS.length > 200) HIS.shift(); REH = []; fn(); normal(); guardar(); pintar(); }
+  function cambio(fn) { HIS.push(JSON.stringify(ST)); if (HIS.length > 200) HIS.shift(); REH = []; fn(); normal(); autoA8(); guardar(); pintar(); }
   function deshacer() { if (!HIS.length) return aviso('Nada para deshacer'); REH.push(JSON.stringify(ST)); ST = JSON.parse(HIS.pop()); normal(); CUR = null; guardar(); cerrarHoja(); pintar(); aviso('Deshecho'); }
   function rehacer() { if (!REH.length) return aviso('Nada para rehacer'); HIS.push(JSON.stringify(ST)); ST = JSON.parse(REH.pop()); normal(); CUR = null; guardar(); cerrarHoja(); pintar(); }
 
@@ -3597,7 +3598,9 @@ function readRows(text,preferGarmin){
       if (CASA) return aviso('Ahora toca el poste al que se conecta');
       let np; const k = $('#casaTipo').value;
       cambio(() => { np = { id: nid('p'), n: k === 'A8' ? 'A8' : 'C-', lat: ll.lat, lon: ll.lng, k, man: 1, cargas: [], acom: 0 }; ST.pts.push(np); });
-      CASA = np.id; redibujar(); aviso('Ahora toca el poste del que se conecta');
+      CASA = np.id; redibujar(); const aMano = () => { CASA = np.id; redibujar(); aviso('Ahora toca el poste del que se conecta'); };
+      if (k === 'A8' && pendA8(np.id).length) { CASA = null; return elegirA8(np.id, null, aMano); }
+      aMano();
     } else if (MODO === 'lum') {
       const lc = (lumRec()[0] && { t: lumRec()[0][0], w: lumRec()[0][1] }) || hojaLF.ult || { t: 'LED', w: 60 };
       let np; cambio(() => { np = { id: nid('p'), n: notaCarga(lc), lat: ll.lat, lon: ll.lng, k: 'LF', lc: Object.assign({}, lc), rot: hojaLF.rot || 0, man: 1, cargas: [], acom: 0, notas: [] }; ST.pts.push(np); });
@@ -3678,6 +3681,8 @@ function readRows(text,preferGarmin){
         if (T && T.value.trim() && !noPoste(kk)) { aplicarNota(q, T.value); }
       });
       hojaQue.pid = null; SEL = null; cerrarHoja();
+      if (kk === 'A8' && mapaA8() && lineasA8(P(p.id)).length) return aviso('A8 ' + n + ' conectado con el amarre', 2400);
+      if (kk === 'A8' && pendA8(p.id).length) return elegirA8(p.id, null, () => { modo('casa'); CASA = p.id; CASA_PUNTO = true; $('#casaTipo').value = kk; redibujar(); aviso('Ahora toca el POSTE del que se conecta', 2600); });
       if (esCasa(kk)) { modo('casa'); CASA = p.id; CASA_PUNTO = true; $('#casaTipo').value = kk; redibujar(); return aviso('Ahora toca el POSTE del que se conecta', 2600); }
       aviso((KIND[kk] || KIND.SIN).n.replace(/ \(.*\)/, '') + ' ' + n + ' listo · toca el mapa para el siguiente', 2400);
     };
@@ -3791,7 +3796,7 @@ function readRows(text,preferGarmin){
     H.querySelectorAll('[data-cq]').forEach(b => b.onclick = () => { const [i, d] = b.dataset.cq.split('|'); cambio(() => { const c = P(p.id).cargas[+i]; if (!c) return; c.q = (c.q || 1) + (+d); if (c.q < 1) P(p.id).cargas.splice(+i, 1); else if (c.q === 1) delete c.q; }); hojaPunto(P(p.id)); });
     const inp = H.querySelector('#hN'); inp.onchange = () => { const v = nodoIleg(inp.value, p.k); if (v && v !== p.n) { cambio(() => { P(p.id).n = v; }); if (v !== inp.value.trim()) { inp.value = v; aviso('Quedó como ' + v, 1600); } } };
     const kv = H.querySelector('#hK'); if (kv) kv.onchange = () => cambio(() => { P(p.id).kva = kv.value.trim(); });
-    const ho = H.querySelector('#hO'); if (ho) ho.onchange = () => cambio(() => { const v = ho.value.replace(/\s+/g, '').toUpperCase(); if (v) P(p.id).ord = v; else delete P(p.id).ord; });
+    const ho = H.querySelector('#hO'); if (ho) ho.onchange = () => { let r = ''; cambio(() => { const q = P(p.id), v = ho.value.replace(/\s+/g, '').toUpperCase(); if (v) q.ord = v; else delete q.ord; if (v && q.k === 'A8') r = conectarA8(q, true); }); const M = mapaA8(), k = M && M[ordenA8(P(p.id))]; if (r === 'nuevo' || r === 'cambio' || r === 'ya') aviso('Conectado al nodo ' + verNodo(k) + ' por el amarre', 2400); else if (r === 'sinnodo') aviso('El nodo ' + verNodo(k) + ' no está en el plano: al crearlo se conecta solo', 4000); else if (r === 'noam') aviso('Esa orden no está entre los A8 del amarre', 3000); };
     const hc = H.querySelector('#hC'); if (hc) hc.onchange = () => cambio(() => { const v = hc.value.trim().toUpperCase().replace(/\s+/g, ' '); if (v) P(p.id).cli = v; else delete P(p.id).cli; });
     H.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
       const k = b.dataset.k;
@@ -4077,9 +4082,9 @@ function readRows(text,preferGarmin){
     if (!navigator.geolocation) return aviso('Este equipo no da la ubicación');
     aviso('Buscando ubicación…');
     navigator.geolocation.getCurrentPosition(pos => {
-      const { latitude: lat, longitude: lon, accuracy } = pos.coords;
+      const { latitude: lat, longitude: lon, accuracy, altitude } = pos.coords;
       map.setView([lat, lon], 19);
-      if (confirm('Precisión ±' + Math.round(accuracy) + ' m. ¿Poner un poste aquí?')) { let np; cambio(() => { np = { id: nid('p'), n: 'GPS' + (ST.pts.filter(p => /^GPS/.test(p.n)).length + 1), lat, lon, k: 'BT', man: 1, cargas: [], acom: 0 }; ST.pts.push(np); }); hojaPunto(P(np.id)); }
+      if (confirm('Precisión ±' + Math.round(accuracy) + ' m. ¿Poner un poste aquí?')) { let np; cambio(() => { np = { id: nid('p'), n: 'GPS' + (ST.pts.filter(p => /^GPS/.test(p.n)).length + 1), lat, lon, k: 'BT', man: 1, cargas: [], acom: 0 }; if (altitude != null && isFinite(altitude)) np.alt = Math.round(altitude); ST.pts.push(np); }); hojaPunto(P(np.id)); }
     }, err => aviso('Sin ubicación: ' + err.message), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
   };
 
@@ -4118,6 +4123,7 @@ function readRows(text,preferGarmin){
     tipif: () => hojaTipificar(),
     revisar: () => hojaRevision(),
     lums: () => hojaLuminarias(),
+    a8am: () => hojaA8(),
     coordx: () => coordsExcel(ST),
     offline: () => hojaOffline(),
     facil: () => { const on = !document.body.classList.contains('facil'); document.body.classList.toggle('facil', on); try { localStorage.setItem('dvcr_facil', on ? '1' : '0'); } catch (e) { } aviso(on ? 'Modo fácil activado: botones grandes' : 'Modo fácil desactivado', 2000); }
@@ -4206,7 +4212,7 @@ function readRows(text,preferGarmin){
         if (!noPoste(k)) ng.cargas.forEach(c => np.cargas.push(c));
         ST.pts.push(np);
         if (!noPoste(k) && ng.pv) ponerPV(np);
-        if (k === 'A8' || k === 'CLI') { const ps = posteCerca(np, 40); if (ps) ST.seg.push({ id: nid('s'), a: ps.id, b: np.id, t: k === 'A8' ? 'A8L' : 'ACO' }); }
+        if ((k === 'A8' && !(mapaA8() || {})[ordenA8(np)]) || k === 'CLI') { const ps = posteCerca(np, 40); if (ps) ST.seg.push({ id: nid('s'), a: ps.id, b: np.id, t: k === 'A8' ? 'A8L' : 'ACO' }); }
       }); });
       return lista.length;
     };
@@ -4495,25 +4501,136 @@ function readRows(text,preferGarmin){
     const lcp = H.querySelector('[data-lcp]'); if (lcp) lcp.onclick = () => { const t = [['TRAFO ' + trf], ['NODO SECUNDARIO', 'TECNOLOGÍA', 'POTENCIA (W)', 'CANT.']].concat(L.map(x => [x.p.n, x.tec, x.w || '', x.q])).map(r => r.join('\t')).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => aviso('Tabla copiada: pégala en Excel o WhatsApp', 2200)).catch(() => { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); aviso('Tabla copiada', 1800); } catch (e) { } ta.remove(); }); };
     H.querySelectorAll('[data-li]').forEach(r => r.onclick = () => irANodo(L[+r.dataset.li].p));
   }
+  // ---------- A8 (clandestinos) conectados solos con el amarre: orden externa → nodo_acometida, por trafo
+  const LSA8 = 'dvcr_amarreA8';
+  let AMA8 = null; try { AMA8 = JSON.parse(localStorage.getItem(LSA8) || 'null'); } catch (e) { }
+  const nAm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+  const nodoAm = s => { const t = String(s == null ? '' : s).trim().replace(/^(?:\d+[_\s-]+)?[A-Z]{1,2}\d{3,}[_\s-]+/i, ''), d = t.replace(/\D+/g, ''); if (/^\d{1,3}$/.test(t)) return String(+t) + 'ILEGIBLE'; if (d.length >= 5 && !/ILEG/i.test(t)) return d; const m = nAm(t).replace(/\s+/g, '').match(/^0*(\d{1,3})ILEG/); return m ? String(+m[1]) + 'ILEGIBLE' : nAm(t).replace(/\s+/g, ''); };
+  const codTr = x => { const ts = String(x || '').toUpperCase().split(/[\s_\-]+/).filter(Boolean); return ts.find(v => /^[A-Z]{1,2}\d{3,}$/.test(v)) || ts[0] || ''; };
+  const verNodo = k => String(k).replace(/ILEGIBLE$/, '_ILEGIBLE');
+  function partirCSV(t) {   // respeta las comillas (una observación puede traer comas o saltos de línea)
+    t = t.replace(/^\uFEFF/, ''); const l0 = t.split(/\r?\n/)[0] || '', sep = l0.includes('\t') && !l0.includes(',') && !l0.includes(';') ? '\t' : (l0.split(';').length > l0.split(',').length ? ';' : ',');
+    const R = []; let r = [], c = '', q = false;
+    for (let i = 0; i < t.length; i++) { const h = t[i]; if (q) { if (h === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += h; } else if (h === '"' && !c.trim()) { q = true; c = ''; } else if (h === sep) { r.push(c); c = ''; } else if (h === '\n') { r.push(c.replace(/\r$/, '')); R.push(r); r = []; c = ''; } else c += h; }
+    if (c || r.length) { r.push(c); R.push(r); } return R;
+  }
+  async function hojasAmarre(f) {
+    if (/\.(csv|txt)$/i.test(f.name)) return [partirCSV(await f.text())];
+    const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array' }); return wb.SheetNames.map(n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false }));
+  }
+  const trafosPlano = () => [ST.plano && ST.plano.trafo, ST.trafoId, ST.nombre].concat(ST.pts.filter(p => p.k === 'TRAFO').map(p => p.n)).map(codTr).filter(Boolean);
+  const trafoA8 = () => { if (!AMA8 || !AMA8.t) return ''; const c = trafosPlano().find(v => AMA8.t[v]); return c || (ST.amTr && AMA8.t[ST.amTr] ? ST.amTr : ''); };
+  const mapaA8 = () => { const t = trafoA8(); return t ? AMA8.t[t] : null; };
+  const limpiaOrd = s => String(s == null ? '' : s).replace(/\D+/g, '').replace(/^0+/, '');
+  const ordenA8 = p => { if (p.ord) return limpiaOrd(p.ord); const m = String(p.n || '').match(/\d{5,}/g); return m ? limpiaOrd(m[m.length - 1]) : ''; };
+  function posteNodo(k, p) { let b = null, d0 = Infinity; ST.pts.forEach(q => { if (noPoste(q.k) || q.k === 'EMP' || nodoAm(q.n) !== k) return; const d = metros(p, q); if (d < d0) { d0 = d; b = q; } }); return b; }
+  const lineasA8 = p => ST.seg.filter(s => { if (s.a !== p.id && s.b !== p.id) return false; const o = P(s.a === p.id ? s.b : s.a); return o && !esCasa(o.k); });
+  // conecta un A8 al nodo de su orden. fuerza = si ya estaba en otro poste, manda el amarre
+  function conectarA8(p, fuerza) {
+    const M = mapaA8(); if (!M) return 'sinam'; const o = ordenA8(p); if (!o) return 'sinord'; const k = M[o]; if (!k) return 'noam';
+    const ps = posteNodo(k, p), L = lineasA8(p); if (!ps) return 'sinnodo';
+    const bien = L.some(s => { const v = s.a === p.id ? s.b : s.a; if (v === ps.id) return true; const g = P(v); return g && g.k === 'GAB' && ST.seg.some(x => (x.a === v && x.b === ps.id) || (x.b === v && x.a === ps.id)); });
+    if (bien) return 'ya'; if (L.length && !fuerza) return 'otro';
+    ST.seg = ST.seg.filter(s => !L.includes(s)); ST.seg.push({ id: nid('s'), a: ps.id, b: p.id, t: 'A8L' }); return L.length ? 'cambio' : 'nuevo';
+  }
+  // después de cualquier cambio: el A8 con orden y sin línea se conecta apenas exista su nodo
+  function autoA8() { if (!mapaA8()) return; ST.pts.forEach(p => { if (p.k === 'A8' && !(MODO === 'casa' && LINEA_A8 && CASA === p.id) && !lineasA8(p).length) conectarA8(p); }); }
+  const usadasA8 = menos => new Set(ST.pts.filter(p => p.k === 'A8' && p.id !== menos).map(ordenA8).filter(Boolean));
+  const pendA8 = menos => { const M = mapaA8(); if (!M) return []; const U = usadasA8(menos); return Object.keys(M).filter(o => !U.has(o)); };
+  function cargarA8() {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,.xls,.csv,.txt'; inp.style.display = 'none'; document.body.appendChild(inp);
+    inp.onchange = async () => {
+      const f = inp.files[0]; inp.remove(); if (!f) return;
+      try {
+        const T = {}; let cols = false;
+        (await hojasAmarre(f)).forEach(F => {
+          F = F.map(r => Array.from(r || [], v => v == null ? '' : String(v).trim())); const ih = F.findIndex(r => r.some(v => /^ORDEN EXTERNA$|^ORDEN$/.test(nAm(v)))); if (ih < 0) return;
+          const cab = F[ih].map(nAm), col = re => cab.findIndex(h => re.test(h));
+          let iO = col(/^ORDEN EXTERNA$/); if (iO < 0) iO = col(/^ORDEN$/); let iN = col(/^NODO ACOMETIDA$/); if (iN < 0) iN = col(/^NODO$/);
+          const iI = col(/^INSP TRAFO$/), iP = col(/^PROG TRAFO$|^TRAFO$/), iE = col(/^AMARRE$/), iA = cab.map((h, i) => /^ANOMALIA/.test(h) ? i : -1).filter(i => i >= 0);
+          if (iO < 0 || iN < 0) return; cols = true;
+          F.slice(ih + 1).forEach(r => {
+            const o = limpiaOrd(r[iO]), k = nodoAm(r[iN]); if (!o || !k) return; const est = iE >= 0 ? nAm(r[iE]) : '';
+            if (/NO PERTENECE|NO ENCONTRADO|RETIRAR/.test(est)) return;
+            if (iA.length ? !iA.some(i => /(^| )A8( |$)|CLANDESTINO/.test(nAm(r[i]))) : (iE >= 0 && !/ADICION/.test(est))) return;
+            const t = codTr((iI >= 0 && r[iI]) || (iP >= 0 && r[iP]) || '') || 'SIN TRAFO'; (T[t] = T[t] || {})[o] = k;
+          });
+        });
+        if (!cols) throw new Error('no encontré las columnas orden_externa y nodo_acometida en ' + f.name);
+        if (!Object.keys(T).length) throw new Error('el archivo no trae ningún A8');
+        AMA8 = { f: f.name, t: Object.assign({}, (AMA8 && AMA8.t) || {}, T) };
+        try { localStorage.setItem(LSA8, JSON.stringify(AMA8)); } catch (e) { aviso('No se pudo guardar el amarre en el equipo', 3000); }
+        aplicarA8();
+      } catch (e) { alert('No pude leer el amarre: ' + (e.message || e)); }
+    };
+    inp.click();
+  }
+  function aplicarA8() {
+    if (!mapaA8()) return hojaA8();
+    const C = { nuevo: 0, cambio: 0 }, antes = JSON.stringify(ST.seg);
+    const corre = () => ST.pts.filter(p => p.k === 'A8').forEach(p => { const r = conectarA8(p, true); if (C[r] != null) C[r]++; });
+    const n0 = ST.n, s0 = ST.seg.slice(); corre();
+    if (JSON.stringify(ST.seg) !== antes) { ST.seg = s0; ST.n = n0; C.nuevo = C.cambio = 0; cambio(corre); }
+    hojaA8(C);
+  }
+  function hojaA8(C) {
+    const M = mapaA8(), tr = trafoA8(), H = $('#hoja'); SEL = null; abrirHoja();
+    const cab = '<div class="hd"><span class="sy">' + puntoMuestra('A8', 24) + '</span><b class="tt">A8 desde el amarre' + (tr ? ' · ' + esc(tr) : '') + '</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div>';
+    const btn = '<div class="acc" style="margin-top:10px"><button class="pri" data-car>' + ic('file', 18) + (AMA8 ? 'Cargar otro amarre' : 'Cargar el amarre (Excel o CSV)') + '</button></div>';
+    const lista = (t, c) => '<p style="margin:6px 2px;color:' + c + '">' + t + '</p>';
+    if (!M) {
+      const ts = AMA8 ? Object.keys(AMA8.t) : [];
+      H.innerHTML = cab + (ts.length ? '<p style="margin:6px 2px;color:#C62828"><b>El trafo de este plano (' + esc(trafosPlano()[0] || 'sin nombre') + ') no está en el amarre cargado.</b> Si es uno de estos, tócalo:</p><div class="pres">' + ts.map(t => '<button data-t="' + esc(t) + '">' + esc(t) + ' · ' + Object.keys(AMA8.t[t]).length + ' A8</button>').join('') + '</div>'
+        : '<p style="margin:6px 2px">Carga el amarre y cada A8 se conecta solo al nodo de su <b>orden externa</b>.</p>') + btn;
+    } else {
+      const A = ST.pts.filter(p => p.k === 'A8'), por = {}; A.forEach(p => { const o = ordenA8(p); if (o) (por[o] = por[o] || []).push(p); });
+      const O = Object.keys(M).sort((a, b) => verNodo(M[a]).localeCompare(verNodo(M[b]), 'es', { numeric: true }) || a - b);
+      const sinO = A.filter(p => !ordenA8(p)), noAm = A.filter(p => ordenA8(p) && !M[ordenA8(p)]), rep = Object.keys(por).filter(o => por[o].length > 1);
+      const est = o => { const q = por[o]; if (!q) return ['Falta marcarlo', '#B26A00']; if (!posteNodo(M[o], q[0])) return ['El nodo no está en el plano', '#C62828']; return q.every(p => conectarA8(p) === 'ya') ? ['Conectado', '#2E7D32'] : ['Está en otro poste', '#C62828']; };
+      const E = O.map(est), ok = E.filter(e => e[0] === 'Conectado').length, td = 'style="padding:7px 6px;border-bottom:1px solid var(--line,#e3e3ea)"';
+      H.innerHTML = cab + '<p style="margin:6px 2px"><b>' + ok + ' de ' + O.length + '</b> A8 del amarre conectados a su nodo.' + (C && (C.nuevo || C.cambio) ? ' Ahora: ' + C.nuevo + ' conectado(s)' + (C.cambio ? ' y ' + C.cambio + ' cambiado(s) de poste' : '') + '.' : '') + '</p>' +
+        (sinO.length ? lista('<b>' + sinO.length + ' A8 sin orden:</b> toca para escogerla', '#C62828') + '<div class="pres">' + sinO.map((p, i) => '<button data-so="' + p.id + '">' + esc(p.n) + ' #' + (i + 1) + '</button>').join('') + '</div>' : '') +
+        (noAm.length ? lista('<b>Orden que no está entre los A8 del amarre:</b> ' + esc(noAm.map(ordenA8).join(', ')), '#C62828') : '') +
+        (rep.length ? lista('<b>Orden repetida en varios A8:</b> ' + esc(rep.join(', ')), '#C62828') : '') +
+        '<div style="max-height:46vh;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr>' + ['Orden externa', 'Nodo', 'Estado'].map(t => '<th style="text-align:left;padding:6px;border-bottom:2px solid var(--line,#ccd);font-size:12px">' + t + '</th>').join('') + '</tr></thead><tbody>' +
+        O.map((o, i) => '<tr data-o="' + o + '"><td ' + td + '><b>' + o + '</b></td><td ' + td + '>' + esc(verNodo(M[o])) + '</td><td ' + td + '><span style="color:' + E[i][1] + ';font-weight:600">' + E[i][0] + '</span></td></tr>').join('') + '</tbody></table></div>' +
+        (pendA8().length ? '<div class="acc" style="margin-top:10px"><button class="pri" data-mar>' + ic('plus', 18) + 'Marcar los A8 que faltan</button></div>' : '') + btn.replace('class="pri" ', '');
+      H.querySelectorAll('[data-o]').forEach(r => r.onclick = () => { const q = por[r.dataset.o]; if (q) irANodo(q[0]); });
+      H.querySelectorAll('[data-so]').forEach(b => b.onclick = () => elegirA8(b.dataset.so, () => hojaA8()));
+      const mr = H.querySelector('[data-mar]'); if (mr) mr.onclick = () => { cerrarHoja(); $('#casaTipo').value = 'A8'; modo('casa'); aviso('Toca el mapa donde está el A8 y escoge su orden', 3000); };
+    }
+    H.querySelector('[data-c]').onclick = cerrarHoja; H.querySelector('[data-car]').onclick = cargarA8;
+    H.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { ST.amTr = b.dataset.t; guardar(); aplicarA8(); });
+  }
+  // al marcar un A8: escoger su orden; primero salen las de los nodos más cercanos
+  function elegirA8(id, luego, aMano) {
+    const p = P(id), M = mapaA8(); if (!p || !M) return; const H = $('#hoja'); SEL = id; redibujar(); abrirHoja();
+    const L = pendA8(id).map(o => { const q = posteNodo(M[o], p); return { o, k: M[o], d: q ? metros(p, q) : Infinity }; }).sort((a, b) => (a.d === b.d ? a.o - b.o : a.d - b.d));
+    H.innerHTML = '<div class="hd"><span class="sy">' + puntoMuestra('A8', 24) + '</span><b class="tt">¿Cuál A8 es?</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div>' +
+      '<div class="fila"><label>Orden</label><input id="eO" inputmode="numeric" autocomplete="off" placeholder="Busca la orden externa o el nodo"></div>' +
+      '<div id="eL" style="max-height:40vh;overflow:auto"></div><div class="acc" style="margin-top:8px"><button data-man>' + (aMano ? 'No está: conectar a mano' : 'Dejar sin orden') + '</button></div>';
+    const eL = H.querySelector('#eL'), eO = H.querySelector('#eO');
+    const pinta = () => { const f = eO.value.trim().toUpperCase(); const V = L.filter(x => !f || x.o.includes(f) || x.k.includes(f)); eL.innerHTML = V.length ? V.map(x => '<button data-eo="' + x.o + '" style="display:flex;width:100%;min-height:52px;align-items:center;gap:10px;padding:8px 12px;margin:0 0 6px;border:1px solid var(--line,#d5d9e0);border-radius:12px;background:transparent;color:inherit;font-size:16px;text-align:left"><b style="flex:0 0 auto">' + x.o + '</b><span style="flex:1">Nodo ' + esc(verNodo(x.k)) + '</span><small style="color:' + (x.d < Infinity ? 'inherit' : '#C62828') + '">' + (x.d < Infinity ? Math.round(x.d) + ' m' : 'sin nodo en el plano') + '</small></button>').join('') : '<div class="inf">Ninguna orden pendiente con ese número.</div>';
+      eL.querySelectorAll('[data-eo]').forEach(b => b.onclick = () => { let r; const o = b.dataset.eo; cambio(() => { const q = P(id); q.ord = o; r = conectarA8(q, true); }); cerrarHoja(); if (luego) luego(); aviso(r === 'sinnodo' ? 'Orden ' + o + ' guardada. El nodo ' + verNodo(M[o]) + ' no está en el plano: al crearlo se conecta solo' : 'A8 ' + o + ' conectado al nodo ' + verNodo(M[o]), r === 'sinnodo' ? 4500 : 2600); }); };
+    eO.oninput = pinta; pinta();
+    const man = () => { cerrarHoja(); if (aMano) aMano(); else if (luego) luego(); }; H.querySelector('[data-c]').onclick = man; H.querySelector('[data-man]').onclick = man;
+  }
   function acomDesdeAmarre(volver) {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,.xls,.csv,.txt'; inp.style.display = 'none'; document.body.appendChild(inp);
     inp.onchange = async () => {
       const f = inp.files[0]; inp.remove(); if (!f) return;
       try {
-        const N = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
-        const n7 = s => { const t = String(s == null ? '' : s).trim().replace(/^(?:\d+[_\s-]+)?E\d+[_\s-]+/i, ''), d = t.replace(/\D+/g, ''); if (/^\d{1,3}$/.test(t)) return String(+t) + 'ILEGIBLE'; if (d.length >= 5 && !/ILEG/i.test(t)) return d; const m = N(t).replace(/\s+/g, '').match(/^0*(\d{1,3})ILEG/); return m ? String(+m[1]) + 'ILEGIBLE' : N(t).replace(/\s+/g, ''); };
-        let hojas = [];
-        if (/\.(csv|txt)$/i.test(f.name)) { const t = await f.text(); hojas.push(t.split(/\r?\n/).map(l => l.split(l.includes('\t') ? '\t' : l.includes(';') ? ';' : ','))); }
-        else { const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array' }); wb.SheetNames.forEach(n => hojas.push(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false }))); }
+        const N = nAm, n7 = nodoAm, hojas = await hojasAmarre(f);
         const cnt = {}, vistas = new Set(); let trA = new Set(), filas = 0;
         hojas.forEach(F => {
           F = F.map(r => (r || []).map(v => v == null ? '' : String(v).trim())); const ih = F.findIndex(r => r.filter(v => /[A-Za-z]/.test(v)).length >= 2); if (ih < 0) return;
           const cab = F[ih].map(N), col = re => cab.findIndex(h => re.test(h));
           let iN = col(/^NODO ACOMETIDA$/); if (iN < 0) iN = col(/^NODO$/); if (iN < 0) iN = cab.findIndex(h => /NODO|POSTE|APOYO/.test(h) && !/PROG|INSP|IDENTIFICAR|TRAFO/.test(h));
-          const iE = col(/^AMARRE$|ESTADO (DEL )?AMARRE/), iT = col(/^INSP TRAFO$|^PROG TRAFO$|^TRAFO$/);
+          const iE = col(/^AMARRE$|ESTADO (DEL )?AMARRE/), iT = col(/^INSP TRAFO$|^PROG TRAFO$|^TRAFO$/), iO = col(/^ORDEN EXTERNA$/), iU = col(/^NOMBRE USUARIO$/);
+          const soloTr = iT >= 0 && F.slice(ih + 1).map(r => codTr(r[iT])).find(v => v && trafosPlano().includes(v));   // el archivo puede traer varios trafos
           if (iN < 0) return;
           F.slice(ih + 1).forEach(r => {
-            if (!r.some(Boolean)) return; const k = r.join('\u0001'); if (vistas.has(k)) return; vistas.add(k);
+            if (!r.some(Boolean)) return; if (soloTr && codTr(r[iT]) !== soloTr) return; const k = iO >= 0 && r[iO] ? [iT >= 0 ? r[iT] : '', r[iO], r[iN], iU >= 0 ? r[iU] : ''].join('\u0001') : r.join('\u0001'); if (vistas.has(k)) return; vistas.add(k);
             if (iE >= 0 && /NO PERTENECE|NO ENCONTRADO|RETIRAR/.test(N(r[iE]))) return;
             if (iT >= 0 && r[iT]) trA.add(N(r[iT]).replace(/\s+/g, ''));
             if (!r[iN]) return; filas++; const x = n7(r[iN]); cnt[x] = (cnt[x] || 0) + 1;
@@ -4526,7 +4643,7 @@ function readRows(text,preferGarmin){
         const enPlano = new Set(), lleno = [], gab = [];
         cambio(() => nodos.forEach(p => { const k = n7(p.n); if (cnt[k] == null) return; enPlano.add(k); if (conGab.has(p.id)) { gab.push(p.n); return; } p.acom = cnt[k]; lleno.push(p.n); }));
         const faltan = Object.keys(cnt).filter(k => !enPlano.has(k));
-        const eT = x => { const ts = String(x || '').toUpperCase().split(/[\s_\-]+/).filter(Boolean); return ts.find(v => /^E\d+$/.test(v)) || ts[0] || ''; };
+        const eT = codTr;
         const trP = eT((ST.plano && ST.plano.trafo) || ST.trafoId || ''), otro = trA.size && trP && ![...trA].some(v => eT(v) === trP);
         const H = $('#hoja'); abrirHoja();
         H.innerHTML = '<div class="hd"><span class="sy">' + ic('file', 24) + '</span><b class="tt">Acometidas del amarre</b><button class="x" data-c aria-label="Cerrar">' + ic('x') + '</button></div>' +
@@ -5050,7 +5167,7 @@ function readRows(text,preferGarmin){
   }
   function lev(a, b) { if (Math.abs(a.length - b.length) > 1) return 9; const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; for (let j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return d[a.length][b.length]; }
   // nodo: los dígitos (5580951) o el texto (3_ILEGIBLE). En el amarre los ilegibles vienen solo con el número (1, 2, 3): son 1_ILEGIBLE, 2_ILEGIBLE…
-  const n7 = s => { const t = String(s == null ? '' : s).trim().replace(/^(?:\d+[_\s-]+)?E\d+[_\s-]+/i, ''), d = digitos(t); if (d.length >= 5) return d; if (/^\d{1,3}$/.test(t)) return String(+t) + 'ILEGIBLE'; const n = norm(t).replace(/\s+/g, ''); const m = n.match(/^0*(\d{1,3})ILEG/); return m ? String(+m[1]) + 'ILEGIBLE' : n; };
+  const n7 = s => { const t = String(s == null ? '' : s).trim().replace(/^(?:\d+[_\s-]+)?[A-Z]{1,2}\d{3,}[_\s-]+/i, ''), d = digitos(t); if (d.length >= 5) return d; if (/^\d{1,3}$/.test(t)) return String(+t) + 'ILEGIBLE'; const n = norm(t).replace(/\s+/g, ''); const m = n.match(/^0*(\d{1,3})ILEG/); return m ? String(+m[1]) + 'ILEGIBLE' : n; };
 
   // ---------- columnas del amarre (se adivinan por el encabezado; se pueden cambiar)
   const COLS = [
@@ -5314,7 +5431,7 @@ function readRows(text,preferGarmin){
         CL.out.filter(x => x.cls !== 'ok').forEach(x => al.push(Object.assign({ g: 'Cajas PRONE' }, x)));
         al.sort((a, b) => (a.cls === 'mal' ? 0 : 1) - (b.cls === 'mal' ? 0 : 1));
         // el amarre tiene que ser del mismo trafo que el plano
-        const eT = x => { const ts = String(x || '').toUpperCase().split(/[\s_\-]+/).filter(Boolean); return ts.find(v => /^E\d+$/.test(v)) || ts[0] || ''; };
+        const eT = x => { const ts = String(x || '').toUpperCase().split(/[\s_\-]+/).filter(Boolean); return ts.find(v => /^[A-Z]{1,2}\d{3,}$/.test(v)) || ts[0] || ''; };
         const trA = [...new Set(R.map(r => eT(r.trafo)).filter(Boolean))], trP = eT(S.M3 && S.M3.trafo || '');
         if (trA.length && trP && !trA.includes(trP)) al.unshift({ g: 'Trafo', cls: 'mal', est: 'EL AMARRE ES DE OTRO TRAFO', det: 'El amarre es del trafo ' + trA.join(', ') + ' y el plano es del ' + trP + '. Revisa que subiste el amarre y el plano del mismo transformador.' });
         // acometidas: el número de clientes del amarre por nodo se escribe en la tabla de nodos del plano
@@ -5493,7 +5610,7 @@ function readRows(text,preferGarmin){
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 7.9⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 8.0⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
