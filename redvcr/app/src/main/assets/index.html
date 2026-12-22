@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><script>window.__VCR_BUILD__='7.7.3999e2434ae8b5bd51b831ff66e79de1cf7b20e8c623fd2a18dfe9d63e18cb8b';</script>
+<head><script>window.__VCR_BUILD__='7.8.05c98fd4808a6dcc516d9a91679c05cfbf8e126a8a99b88d283bf459f9264006';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F2F2F7"><title>VCR Técnico⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠</title>
@@ -1283,6 +1283,19 @@ html.dvOsc .dvSeg button.on svg{color:#fff}
 .dvKit button i{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 .dvKit button[aria-checked=true]{box-shadow:0 0 0 2px var(--ac) inset;border-color:var(--ac)}
 .cxLimp{display:flex;justify-content:flex-end;margin:-4px 0 6px}.cxLimp .dvBtn{min-height:36px;padding:6px 14px}
+
+/* ===== MODO FÁCIL (body.facil): botones grandes para demos y gente nueva ===== */
+body.facil footer{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+body.facil .tb-row{gap:6px}
+body.facil .tb-row button{min-height:70px;font-size:13.5px;font-weight:700;border-radius:16px;gap:5px}
+body.facil .tb-row button .ic{width:30px;height:30px}
+body.facil .tb-row button.on{box-shadow:0 4px 14px rgba(14,36,56,.3)}
+body.facil .tb-row [data-modo="lum"],body.facil .tb-row [data-modo="nota"],body.facil .tb-row [data-modo="mover"],body.facil .tb-row #bRedo,body.facil .tb-row .sep{display:none}
+body.facil .tb-row #bUndo{flex:0 0 66px;min-height:70px;background:#FDECEA;color:var(--bad)}
+body.facil #fab button{width:54px;height:54px}
+body.facil #fab button .ic{width:26px;height:26px}
+/* respuesta al toque en toda la app */
+.tb-row button:active,#fab button:active,.ch:active,.kb:active,.acc button:active,.lrap button:active,#menu button:active{transform:scale(.95)}
 </style><style id="dvosc">/* ===== MODO OSCURO (html.dvOsc) · se pone encima de cualquier tema de color ===== */
 html.dvOsc{color-scheme:dark;
   --tx:#F2F2F7;--tx2:#D1D1D6;--mu:#9A9AA1;--sep:rgba(84,84,88,.55);--fill:rgba(118,118,128,.24);--fill2:rgba(118,118,128,.36);
@@ -1387,6 +1400,8 @@ html.dvOsc #dvGeo iframe{background:#000}
   </footer>
 </div>
 <div id="menu">
+  <button data-m="facil"><span data-ic="hand"></span>Modo fácil (botones grandes)</button>
+  <hr>
   <div class="tit">Trafo</div>
   <button data-m="trafos"><span data-ic="save"></span>Mis trafos (guardados)</button>
   <button data-m="nuevo"><span data-ic="filenew"></span>Trafo nuevo</button>
@@ -4104,8 +4119,10 @@ function readRows(text,preferGarmin){
     revisar: () => hojaRevision(),
     lums: () => hojaLuminarias(),
     coordx: () => coordsExcel(ST),
-    offline: () => hojaOffline()
+    offline: () => hojaOffline(),
+    facil: () => { const on = !document.body.classList.contains('facil'); document.body.classList.toggle('facil', on); try { localStorage.setItem('dvcr_facil', on ? '1' : '0'); } catch (e) { } aviso(on ? 'Modo fácil activado: botones grandes' : 'Modo fácil desactivado', 2000); }
   };
+  if (localStorage.getItem('dvcr_facil') === '1') document.body.classList.add('facil');
   $$('#menu [data-m]').forEach(b => b.onclick = () => { $('#menu').classList.remove('on'); MENU[b.dataset.m](); });
 
   // ===================================================================
@@ -5476,7 +5493,7 @@ function readRows(text,preferGarmin){
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 7.7⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 7.8⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
