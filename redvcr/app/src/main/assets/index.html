@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><script>window.__VCR_BUILD__='7.8.05c98fd4808a6dcc516d9a91679c05cfbf8e126a8a99b88d283bf459f9264006';</script>
+<head><script>window.__VCR_BUILD__='7.9.05c98fd4808a6dcc516d9a91679c05cfbf8e126a8a99b88d283bf459f9264006';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F2F2F7"><title>VCR Técnico⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠</title>
@@ -4925,7 +4925,7 @@ function readRows(text,preferGarmin){
     const I = infoDiagrama(d), lum = p => (p.cargas || []).filter(c => esLum(c.t)), r1 = v => Math.round(v * 100) / 100;
     return I.pts.filter(p => p.k !== 'EMP' && !esLF(p.k)).sort((a, b) => (ORDK.indexOf(a.k) - ORDK.indexOf(b.k)) || String(a.n).localeCompare(String(b.n), 'es', { numeric: true })).map((p, i) => {
       const c = ida(p.lat, p.lon, SRC.cali), t = ida(p.lat, p.lon, SRC.ctm12);
-      return { p, f: [i + 1, p.n, (KIND[p.k] || KIND.SIN).n.toUpperCase(), +p.lat.toFixed(7), +p.lon.toFixed(7), aGarmin(p.lat, p.lon), r1(c[0]), r1(c[1]), r1(t[0]), r1(t[1]), I.tr[p.id] || (I.unidos.has(p.id) ? 'SIN TRAFO' : 'SIN CONECTAR'),
+      return { p, f: [i + 1, p.n, (KIND[p.k] || KIND.SIN).n.toUpperCase(), +p.lat.toFixed(7), +p.lon.toFixed(7), (p.alt != null && p.alt !== '' ? +p.alt : ''), aGarmin(p.lat, p.lon), r1(c[0]), r1(c[1]), r1(t[0]), r1(t[1]), I.tr[p.id] || (I.unidos.has(p.id) ? 'SIN TRAFO' : 'SIN CONECTAR'),
         lum(p).map(c => notaCarga(c)).join(' / '), (p.cargas || []).filter(c => c.t === 'CL').map(c => c.txt || 'CL').join(' / '), (p.cargas || []).filter(c => !esLum(c.t) && c.t !== 'CL').map(c => notaCarga(c)).join(' / '),
         p.ord || '', p.cli || '', I.poste[p.id] || '', p.acom || '', p.lat0 != null ? Math.round(metros({ lat: p.lat0, lon: p.lon0 }, p) * 10) / 10 : '', (p.notas || []).map(n => n.t).join(' / ')] };
     });
@@ -4989,13 +4989,13 @@ function readRows(text,preferGarmin){
     });
     return out;
   }
-  const CAB_COORD = ['N°', 'NODO / NOMBRE', 'TIPO', 'LATITUD', 'LONGITUD', 'GARMIN (GRADOS MINUTOS)', 'ESTE MAGNA CALI', 'NORTE MAGNA CALI', 'ESTE CTM12', 'NORTE CTM12', 'TRAFO', 'LUMINARIAS', 'CAJA PRONE (CL)', 'OTRAS CARGAS', 'ORDEN', 'NOMBRE CLIENTE', 'POSTE', 'ACOMETIDAS', 'MOVIDO (m)', 'NOTAS'];
+  const CAB_COORD = ['N°', 'NODO / NOMBRE', 'TIPO', 'LATITUD', 'LONGITUD', 'ALTURA (m)', 'GARMIN (GRADOS MINUTOS)', 'ESTE MAGNA CALI', 'NORTE MAGNA CALI', 'ESTE CTM12', 'NORTE CTM12', 'TRAFO', 'LUMINARIAS', 'CAJA PRONE (CL)', 'OTRAS CARGAS', 'ORDEN', 'NOMBRE CLIENTE', 'POSTE', 'ACOMETIDAS', 'MOVIDO (m)', 'NOTAS'];
   function coordsExcel(d, extra) {
     if (typeof XLSX === 'undefined') return alert('Falta la librería de Excel');
     const hd = { font: { bold: true, color: { rgb: 'FFFFFF' }, name: 'Arial' }, fill: { fgColor: { rgb: '2A2E33' } }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
     const hoja = (fil, anchos) => { const ws = XLSX.utils.aoa_to_sheet(fil); fil[0].forEach((_, c) => { const r = XLSX.utils.encode_cell({ r: 0, c }); if (ws[r]) ws[r].s = hd; }); ws['!cols'] = anchos.map(w => ({ wch: w })); return ws; };
     const F = filasCoord(d), wb = XLSX.utils.book_new(), nombre = String(d.nombre || nombreTrafo(d) || 'VCR').replace(/[^\w\-]+/g, '_').slice(0, 60);
-    XLSX.utils.book_append_sheet(wb, hoja([CAB_COORD].concat(F.map(x => x.f)), [5, 18, 22, 12, 13, 24, 14, 14, 14, 14, 16, 26, 14, 20, 12, 26, 14, 11, 11, 30]), 'COORDENADAS');
+    XLSX.utils.book_append_sheet(wb, hoja([CAB_COORD].concat(F.map(x => x.f)), [5, 18, 22, 12, 13, 11, 24, 14, 14, 14, 14, 16, 26, 14, 20, 12, 26, 14, 11, 11, 30]), 'COORDENADAS');
     const cnt = {}; F.forEach(x => { cnt[x.p.k] = (cnt[x.p.k] || 0) + 1; });
     const lum = F.reduce((n, x) => n + (x.p.cargas || []).filter(c => esLum(c.t)).reduce((m, c) => m + (c.q || 1), 0), 0), cl = F.reduce((n, x) => n + (x.p.cargas || []).filter(c => c.t === 'CL').length, 0);
     const res = [['CONCEPTO', 'CANTIDAD']].concat(ORDK.filter(k => cnt[k]).map(k => [KIND[k].n.toUpperCase(), cnt[k]]), [['TOTAL PUNTOS CON COORDENADA', F.length], ['LUMINARIAS', lum], ['CAJAS PRONE (CL)', cl]]);
@@ -5493,7 +5493,7 @@ function readRows(text,preferGarmin){
         '<div class="dvSec">CAMPO</div><div class="dvGrupo">' + fila('trf', 'list', 'Mis trafos', 'Dibujos guardados en este equipo') +
         (SUP && window.DV_GEO_B64 ? fila('geo', 'geo', 'Georreferenciación', 'Postes del amarre en el mapa, fotos y revisión') : '') + '</div>' +
         (SUP ? '<div class="dvSec">SUPERVISIÓN</div><div class="dvGrupo">' + fila('cruce', 'cruce', 'Cruce y coordenadas', 'Diagrama del técnico contra el amarre · coordenadas definitivas') + '</div>' : '') + calc) +
-    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 7.8⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠<br>Ingeniería DISICO S.A.</div></div>';
+    '<div class="dvPie">Detección VCR ' + (APP === 'tec' ? 'Técnico' : APP === 'sup' ? (SOLO ? 'Supervisor · Cruce' : 'Supervisor') : '') + ' · versión 7.9⁠​‌​​​​​‌​‌‌‌​‌​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌​​‌​​‌​​​​​​‌‌​​​‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​​‌​​​​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​‌​​‌​‌‌​​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​​‌​​​​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​‌​​​‌‌​​​​‌​​‌​​​​​​‌‌​​​​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌‌‌​‌​​​‌​​​​​​‌​​​​‌‌‌‌​​​​‌‌‌​‌​‌​​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​​‌​​​​​​‌​‌​​‌‌‌‌​​​​‌‌‌​‌​​​​‌​‌‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌​​​​‌‌​​‌​‌​‌‌‌‌​‌​​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​​‌​‌‌​​​​‌​​​​​​‌​​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​‌​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌​‌​​‌‌‌​​​​‌‌‌​‌‌​​‌‌​‌‌​‌‌‌​​​‌​​​​​​‌​‌​‌‌​​‌​​​​‌‌​‌​‌​​‌​​​‌​‌‌​​​​‌​​​​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌‌​​​‌‌​‌‌‌‌​​‌​​​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌​​‌​‌‌​‌‌‌‌​​‌​‌‌​​​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌‌​⁠<br>Ingeniería DISICO S.A.</div></div>';
   document.body.appendChild(ini);
   ini.querySelectorAll('[data-m]').forEach(b => b.onclick = () => abrir(b.dataset.m));
   ponerTema(ls.get('dvcr_tema', 'naranja'));
